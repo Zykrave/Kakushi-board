@@ -2,7 +2,7 @@
   "id": "builtin.samsung",
   "name": "Samsung One UI",
   "version": "2.0",
-  "author": "Expressive Keyboard",
+  "author": "Kakushi-board",
   "description": "Как клавиатура Samsung: светлые плоские клавиши со скруглением, серые служебные, синий акцент One UI. Светлый и тёмный вариант, в настройках — синий Enter и контуры.",
   "icon": "📱",
   "skin": {

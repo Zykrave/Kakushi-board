@@ -263,7 +263,7 @@ internal fun TypingPage(settings: KeyboardSettings, part: SettingsPage) {
         ChoiceItem(
             Icons.Rounded.AutoFixHigh, "Кто исправляет",
             when (AiProvider.from(settings.aiProvider)) {
-                AiProvider.AUTO -> tr("Сначала сервис с ключом, потом LanguageTool")
+                AiProvider.AUTO -> tr("Первый настроенный сервис ИИ по ключу")
                 AiProvider.GEMINI -> tr("Google Gemini — бесплатный ключ в Google AI Studio")
                 AiProvider.CLAUDE -> tr("Claude от Anthropic — платный ключ")
                 AiProvider.OPENAI -> tr("OpenAI — платный ключ")

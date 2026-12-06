@@ -212,30 +212,6 @@ internal fun FontPage(settings: KeyboardSettings) {
     }
 }
 
-/** Раздел «Форма кнопок». */
-@Composable
-internal fun ButtonShapesPage(settings: KeyboardSettings) {
-    val context = LocalContext.current
-    // волнистая форма «печенек»: кнопки меню и микрофона, подсказка над клавишей (если у темы нет своих)
-    SettingsSection("Форма кнопок") {
-        GroupItem { Column(Modifier.padding(vertical = 16.dp)) { ShapePicker(settings) } }
-        // у готовых форм (сердце, ромб, стрелка…) и круга волн нет
-        val tunable = ExpressiveShapePreset.fromId(settings.shapePreset).tunable
-        if (tunable) SliderItem(
-            icon = Icons.Rounded.AutoAwesome, title = "Количество волн",
-            value = settings.waveCount.toFloat(), range = 4f..18f, steps = 13,
-            format = { "${it.roundToInt()}" },
-            onCommit = { v -> KeyboardPrefs.edit(context) { putInt("wave_count", v.roundToInt()) } }
-        )
-        if (tunable) SliderItem(
-            icon = Icons.Rounded.Tune, title = "Глубина волн",
-            value = settings.waveAmplitudePercent, range = 0f..14f,
-            format = { "${it.roundToInt()}%" },
-            onCommit = { v -> KeyboardPrefs.edit(context) { putFloat("wave_amplitude_percent", v) } }
-        )
-    }
-}
-
 // ----------------------------------------------------------------------- цвета и фон
 
 private data class ColorTarget(val key: String, val title: String)
@@ -264,17 +240,6 @@ internal fun ColorsPage(settings: KeyboardSettings) {
                 ),
                 Modifier.padding(horizontal = 16.dp, vertical = 10.dp), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant
             )
-        }
-    }
-    SettingsSection("Формы") {
-        GroupItem {
-            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                ShapeAmountPicker(settings)
-                Text(
-                    tr("«Печеньки», цветы и клевер из Material 3 Expressive. «Только акценты» оставляет их у меню, микрофона и главной карточки, «Без форм» убирает совсем."),
-                    Modifier.padding(horizontal = 4.dp), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant
-                )
-            }
         }
     }
     SettingsSection("Палитра") {
@@ -375,20 +340,12 @@ internal fun BackgroundPage(settings: KeyboardSettings) {
             importing = true
             try {
                 val ok = withContext(Dispatchers.IO + kotlinx.coroutines.NonCancellable) {
-                    val type = runCatching { context.contentResolver.getType(uri) }.getOrNull()
-                    when {
-                        type?.startsWith("video/") != true && importBackground(context, uri) -> {
-                            KeyboardPrefs.setBackgroundImage(context, video = false)
-                            true
-                        }
-                        type?.startsWith("image/") != true && importBackgroundVideo(context, uri) -> {
-                            KeyboardPrefs.setBackgroundImage(context, video = true)
-                            true
-                        }
-                        else -> false
-                    }
+                    if (importBackground(context, uri)) {
+                        KeyboardPrefs.setBackgroundImage(context)
+                        true
+                    } else false
                 }
-                if (!ok) Toast.makeText(context, tr("Не удалось открыть фото или видео"), Toast.LENGTH_LONG).show()
+                if (!ok) Toast.makeText(context, tr("Не удалось открыть фото"), Toast.LENGTH_LONG).show()
             } finally {
                 importing = false
             }
@@ -421,8 +378,8 @@ internal fun BackgroundPage(settings: KeyboardSettings) {
         ActionItem(
             icon = Icons.Rounded.Wallpaper,
             title = if (settings.hasBackgroundImage) "Сменить фон" else "Выбрать фон",
-            subtitle = if (importing) "Загрузка…" else "Фото или видео из галереи",
-            onClick = { if (!importing) bgLauncher.launch(arrayOf("image/*", "video/*")) },
+            subtitle = if (importing) "Загрузка…" else "Фото из галереи",
+            onClick = { if (!importing) bgLauncher.launch(arrayOf("image/*")) },
             trailing = if (settings.hasBackgroundImage) {
                 {
                     IconButton(enabled = !importing, onClick = { KeyboardPrefs.clearBackgroundImage(context) }) {
@@ -434,14 +391,12 @@ internal fun BackgroundPage(settings: KeyboardSettings) {
         AnimatedVisibility(settings.hasBackgroundImage) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 val frame = settings.photoFrame
-                val video = settings.hasBackgroundVideo
-                val image = if (video) null else rememberBackgroundBitmap(settings.bgImageVersion)
-                if (video || image != null) {
+                val image = rememberBackgroundBitmap(settings.bgImageVersion)
+                if (image != null) {
                     val palette = rememberKeyPalette(settings)
                     Box(Modifier.fillMaxWidth().height(128.dp).clip(RoundedCornerShape(20.dp)).background(palette.background)) {
                         val alpha = 1f - settings.bgTransparency
-                        if (video) KeyboardVideo(settings, Modifier.matchParentSize(), alpha)
-                        else if (image != null) KeyboardPhoto(image, settings, Modifier.matchParentSize(), alpha)
+                        KeyboardPhoto(image, settings, Modifier.matchParentSize(), alpha)
                         Box(Modifier.matchParentSize().background(palette.background.copy(alpha = settings.bgDim)))
                     }
                 }
@@ -474,12 +429,10 @@ internal fun BackgroundPage(settings: KeyboardSettings) {
                     format = { "${(it * 100).roundToInt()}%" },
                     onCommit = { v -> KeyboardPrefs.edit(context) { putFloat("bg_dim", v) } }
                 )
-                if (!video) {
-                    ToggleItem(Icons.Rounded.BlurOn, "Статическое размытие фото", null, settings.staticPhotoBlur) {
-                        KeyboardPrefs.edit(context) { putBoolean("static_photo_blur", it) }
-                    }
+                ToggleItem(Icons.Rounded.BlurOn, "Статическое размытие фото", null, settings.staticPhotoBlur) {
+                    KeyboardPrefs.edit(context) { putBoolean("static_photo_blur", it) }
                 }
-                if (!video && (settings.staticPhotoBlur || Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)) {
+                if (settings.staticPhotoBlur || Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                     SliderItem(
                         icon = Icons.Rounded.BlurOn, title = "Размытие",
                         value = settings.bgBlurDp, range = 0f..24f,

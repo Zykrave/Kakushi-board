@@ -8,7 +8,7 @@ app/src/main/assets/fonts/
 dist/
 .kotlin/
 
-# ключи подписи никогда не коммитим (signing/rotation.lineage — только публичные сертификаты, его можно)
+# ключи подписи никогда не коммитим
 keystore/
 *.jks
 *.keystore
@@ -20,7 +20,8 @@ CLAUDE.local.md
 AGENTS.md
 .claude/
 
-# отрендеренные видео и кадры для публикаций — генерируются tools/video
-tools/video/out-*.mp4
-tools/video/chk*.png
-tools/video/render.log
+*.p12
+keystore.properties
+*.apk
+*.aab
+captures/

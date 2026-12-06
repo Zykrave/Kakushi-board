@@ -2,7 +2,7 @@
   "id": "builtin.datetime",
   "name": "Дата и время",
   "version": "1.0",
-  "author": "Expressive Keyboard",
+  "author": "Kakushi-board",
   "description": "Вставка даты и времени, сокращения :date, :time, :now",
   "icon": "📅",
   "actions": [

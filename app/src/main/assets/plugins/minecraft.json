@@ -2,7 +2,7 @@
   "id": "builtin.minecraft",
   "name": "Minecraft",
   "version": "1.0",
-  "author": "Expressive Keyboard",
+  "author": "Kakushi-board",
   "description": "Каменные кнопки из пикселей с объёмной кромкой на фоне из земли, пиксельный шрифт с тенью, зелёный Enter. В настройках темы — доски, глубинный сланец и незер.",
   "icon": "⛏️",
   "skin": {

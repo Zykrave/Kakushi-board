@@ -180,10 +180,9 @@ enum class SettingsPage(val title: String, val subtitle: String, val icon: Image
     THEMES("Темы", "Светлая или тёмная; Minecraft, Samsung, Nothing, стекло; настройки темы и свои темы", Icons.Rounded.Style, ExpressiveShapePreset.FLOWER_6),
     THEME_EDITOR("Редактор темы", "Всё оформление: фон, клавиши, форма, тени, шрифт", Icons.Rounded.Brush, ExpressiveShapePreset.SUNNY_8),
     COLORS("Цвета", "Палитра Material You и цвета клавиш", Icons.Rounded.ColorLens, ExpressiveShapePreset.FLOWER_6),
-    BACKGROUND("Фон клавиатуры", "Фото или видео из галереи", Icons.Rounded.Image, ExpressiveShapePreset.FLOWER_6),
+    BACKGROUND("Фон клавиатуры", "Фото из галереи", Icons.Rounded.Image, ExpressiveShapePreset.FLOWER_6),
     EMOJI_STYLE("Эмодзи и иконки", "Стиль и размер эмодзи, свои иконки", Icons.Rounded.EmojiEmotions, ExpressiveShapePreset.SUNNY_8),
     FONT("Шрифт", "Начертание, толщина, размер букв и свой шрифт", Icons.Rounded.TextFields, ExpressiveShapePreset.SUNNY_8),
-    BUTTON_SHAPES("Форма кнопок", "«Печеньки», цветы, волны и готовые фигуры", Icons.Rounded.Interests, ExpressiveShapePreset.COOKIE_12),
     SIZE("Размер и положение", "Высота, ширина, плавающий режим и режим одной руки", Icons.Rounded.Straighten, ExpressiveShapePreset.CLOVER_4),
     KEYS("Клавиши и кнопки", "Ряд цифр, кнопки у пробела, символы при удержании", Icons.Rounded.Keyboard, ExpressiveShapePreset.CLOVER_4),
     LAYOUT("Свои места клавиш", "Поменяйте местами любые клавиши: буквы, цифры, пробел, запятую, эмодзи…", Icons.Rounded.SwapHoriz, ExpressiveShapePreset.SUNNY_8),
@@ -364,7 +363,7 @@ private fun SettingsPageScaffold(
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val cs = MaterialTheme.colorScheme
     var testText by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
-    val showTest = page in setOf(SettingsPage.SIZE, SettingsPage.KEYS, SettingsPage.FONT, SettingsPage.BUTTON_SHAPES, SettingsPage.LAYOUT, SettingsPage.LANGUAGES,
+    val showTest = page in setOf(SettingsPage.SIZE, SettingsPage.KEYS, SettingsPage.FONT, SettingsPage.LAYOUT, SettingsPage.LANGUAGES,
         SettingsPage.GESTURES, SettingsPage.TYPING, SettingsPage.FEEDBACK, SettingsPage.ANIMATIONS)
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -436,7 +435,6 @@ private fun SettingsPageScaffold(
                         IconsPage(settings)
                     }
                     SettingsPage.FONT -> FontPage(settings)
-                    SettingsPage.BUTTON_SHAPES -> ButtonShapesPage(settings)
                     SettingsPage.SIZE -> KeyboardSizePage(settings)
                     SettingsPage.KEYS -> KeysPage(settings, onNavigate)
                     SettingsPage.LAYOUT -> LayoutEditorPage(settings)
@@ -531,7 +529,7 @@ private fun HomePage(settings: KeyboardSettings, onNavigate: (SettingsPage) -> U
         return
     }
     var i = 0
-    val expressive = settings.designStyle == DesignStyle.EXPRESSIVE.id && settings.shapeAmount == ShapeAmount.FULL
+    val expressive = false
     if (!imeEnabled || !imeSelected) HeroCard(
         spec = rememberSpec(settings),
         imeEnabled = imeEnabled,
@@ -619,7 +617,7 @@ internal fun PreviewSection(settings: KeyboardSettings) {
 private enum class SettingsTab(val title: String, val icon: ImageVector, val pages: List<SettingsPage>) {
     APPEARANCE("Внешний вид", Icons.Rounded.Palette, listOf(
         SettingsPage.THEMES, SettingsPage.COLORS, SettingsPage.BACKGROUND,
-        SettingsPage.FONT, SettingsPage.BUTTON_SHAPES, SettingsPage.ANIMATIONS, SettingsPage.EMOJI_STYLE
+        SettingsPage.FONT, SettingsPage.ANIMATIONS, SettingsPage.EMOJI_STYLE
     )),
     KEYBOARD("Клавиатура", Icons.Rounded.Keyboard, listOf(
         SettingsPage.KEYS, SettingsPage.SIZE, SettingsPage.LAYOUT, SettingsPage.LONG_PRESS, SettingsPage.TOOLBAR,

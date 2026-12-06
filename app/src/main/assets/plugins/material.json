@@ -2,7 +2,7 @@
   "id": "builtin.material",
   "name": "Material 3 · Google",
   "version": "2.1",
-  "author": "Expressive Keyboard",
+  "author": "Kakushi-board",
   "description": "Клавиатура по гайдлайнам Material 3 от Google, как в Gboard: цвета Material You, клавиши-прямоугольники со скруглением, тональные служебные клавиши, подсказки текстом.",
   "icon": "🟣",
   "enabledByDefault": true,

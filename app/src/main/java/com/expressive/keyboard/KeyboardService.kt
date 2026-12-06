@@ -3435,19 +3435,6 @@ class ComposeKeyboardService : InputMethodService(),
                     pluginKey(ic, a.key)
                     kb.pluginStatus = "✓ ${tr(a.title)}"
                 }
-                PluginActionType.HTTP -> {
-                    val t = takeTarget(ic, a.scope)
-                    kb.pluginStatus = "⏳ ${tr(a.title)}…"
-                    serviceScope.launch {
-                        val r = PluginHttp.run(a, t?.text.orEmpty(), clip)
-                        val ic2 = currentInputConnection ?: return@launch
-                        r.onSuccess { out ->
-                            if (a.output == "replace" && t != null && targetStillValid(ic2, t)) replaceTarget(ic2, t, out)
-                            else commitText(out)
-                            kb.pluginStatus = "✓ ${tr(a.title)}"
-                        }.onFailure { kb.pluginStatus = "✕ ${tr(a.title)}: ${it.message ?: tr("ошибка сети")}" }
-                    }
-                }
             }
         }.onFailure { kb.pluginStatus = "✕ ${tr(a.title)}: ${it.message ?: tr("ошибка")}" }
     }

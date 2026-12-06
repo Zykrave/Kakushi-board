@@ -2,7 +2,7 @@
   "id": "builtin.text-tools",
   "name": "Текст",
   "version": "1.0",
-  "author": "Expressive Keyboard",
+  "author": "Kakushi-board",
   "description": "Преобразования выделенного текста или последнего слова: регистр, раскладка, транслит, кавычки",
   "icon": "✨",
   "actions": [

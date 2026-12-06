@@ -2,7 +2,7 @@
   "id": "builtin.navigation",
   "name": "Правка",
   "version": "1.0",
-  "author": "Expressive Keyboard",
+  "author": "Kakushi-board",
   "description": "Выделение, копирование, вставка, отмена и перемещение курсора",
   "icon": "✂️",
   "actions": [

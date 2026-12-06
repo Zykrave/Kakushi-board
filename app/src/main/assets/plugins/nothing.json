@@ -2,7 +2,7 @@
   "id": "builtin.nothing",
   "name": "Nothing",
   "version": "2.0",
-  "author": "Expressive Keyboard",
+  "author": "Kakushi-board",
   "description": "В стиле Nothing: чистый монохром, буквы из точек как на точечной матрице, едва заметная точечная сетка и красный Enter. Тёмная и светлая версия; контуры из точек — в настройках темы.",
   "icon": "⚪",
   "skin": {

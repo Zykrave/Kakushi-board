@@ -189,11 +189,10 @@ fun KeyboardRoot(
         val palette = rememberKeyPalette(settings)
         val baseFont = LocalKeyFont.current
         val font = remember(baseFont, skin) { skin?.fontFamily(baseFont) ?: baseFont }
-        val video = settings.hasBackgroundVideo
-        val image = if (settings.hasBackgroundImage && (!video || skin?.usesGlass == true)) {
-            rememberBackgroundBitmap(settings.bgImageVersion, video)
+        val image = if (settings.hasBackgroundImage) {
+            rememberBackgroundBitmap(settings.bgImageVersion)
         } else null
-        val hasMedia = video || image != null
+        val hasMedia = image != null
         val density = LocalDensity.current
         SideEffect { PatternTiles.density = density.density }
         val backdrop = remember { Backdrop() }
@@ -275,8 +274,7 @@ fun KeyboardRoot(
                         Canvas(Modifier.matchParentSize().graphicsLayer { alpha = bgAlpha }) { drawSkinBackground(skin, size) }
                     }
                     if (hasMedia && bgAlpha > 0.01f) {
-                        if (video) KeyboardVideo(settings, Modifier.matchParentSize(), bgAlpha)
-                        else if (image != null) KeyboardPhoto(image, settings, Modifier.matchParentSize(), bgAlpha)
+                        if (image != null) KeyboardPhoto(image, settings, Modifier.matchParentSize(), bgAlpha)
                         if (settings.bgDim > 0f) Box(Modifier.matchParentSize().background(palette.background.copy(alpha = settings.bgDim * bgAlpha)))
                     }
                     // фон — до самых краёв экрана, клавиши — в стороне от выреза камеры, боковой панели навигации

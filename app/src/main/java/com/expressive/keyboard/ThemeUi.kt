@@ -193,7 +193,7 @@ internal fun SkinMiniPreview(
     compact: Boolean = false,
     showLabels: Boolean = true,
     clipShape: Shape = RoundedCornerShape(20.dp),
-    media: ImageBitmap? = rememberBackgroundBitmap(settings.bgImageVersion, settings.hasBackgroundVideo)
+    media: ImageBitmap? = rememberBackgroundBitmap(settings.bgImageVersion)
 ) {
     val shown = remember(skin, settings) { skin?.applyColors(settings) ?: settings }
     val palette = rememberKeyPalette(shown)
@@ -550,7 +550,7 @@ internal fun ThemesPage(settings: KeyboardSettings, onNavigate: (SettingsPage) -
     val scope = rememberCoroutineScope()
     val dark = keyboardIsDark(settings)
     val plugins = PluginRepository.plugins
-    val media = rememberBackgroundBitmap(settings.bgImageVersion, settings.hasBackgroundVideo)
+    val media = rememberBackgroundBitmap(settings.bgImageVersion)
     var confirmDelete by remember { mutableStateOf<KeyboardPlugin?>(null) }
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri != null) scope.launch {
@@ -576,7 +576,7 @@ internal fun ThemesPage(settings: KeyboardSettings, onNavigate: (SettingsPage) -
                     pair.forEach { (title, subtitle, skinId) ->
                         val design = DesignStyle.entries.firstOrNull { it.skin == skinId }
                         val previewSettings = remember(settings, design, skinId) {
-                            settings.copy(skinPlugin = skinId, designStyle = design?.id ?: DesignStyle.EXPRESSIVE.id,
+                            settings.copy(skinPlugin = skinId, designStyle = design?.id ?: "CUSTOM",
                                 shapePreset = design?.shape?.id ?: settings.shapePreset,
                                 cornerRadiusDp = design?.corner ?: settings.cornerRadiusDp)
                         }

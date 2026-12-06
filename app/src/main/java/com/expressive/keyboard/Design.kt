@@ -55,10 +55,6 @@ enum class DesignStyle(
     val corner: Float,
     val weight: Int
 ) {
-    EXPRESSIVE(
-        "EXPRESSIVE", "Material 3 Expressive", "Волнистые «печеньки» и морфинг формы",
-        "", ExpressiveShapePreset.COOKIE_12, "ROUNDED", 16f, 700
-    ),
     MATERIAL(
         "MATERIAL", "Material 3 · Google", "Как Gboard: цвета Material You, строгие клавиши, подсказки текстом",
         "builtin.material", ExpressiveShapePreset.CIRCLE, "SYSTEM", 8f, 500
@@ -91,7 +87,7 @@ enum class DesignStyle(
     }
 
     companion object {
-        fun fromId(id: String) = entries.firstOrNull { it.id == id } ?: EXPRESSIVE
+        fun fromId(id: String) = entries.firstOrNull { it.id == id } ?: MATERIAL
     }
 }
 
@@ -255,7 +251,7 @@ private fun DrawScope.drawMiniKeyboard(d: DesignStyle, dark: Boolean, primary: C
     }
     val y = pad + 3 * (rowH + gap)
     val unit = (w - pad * 2 - gap * 3) / 8f
-    val pill = if (d == DesignStyle.EXPRESSIVE || d == DesignStyle.GLASS) rowH / 2f else r
+    val pill = if (d == DesignStyle.GLASS) rowH / 2f else r
     key(Offset(pad, y), Size(unit * 1.5f, rowH), SolidColor(funcColor), r, funcOutline ?: outline)
     key(Offset(pad + unit * 1.5f + gap, y), Size(unit * 4.5f, rowH), SolidColor(keyColor), pill, outline)
     val ex = pad + unit * 6f + gap * 2

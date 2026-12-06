@@ -158,13 +158,13 @@ data class KeyboardSettings(
     val themeMode: String = "SYSTEM",
     val keyHeightDp: Float = 54f,
     val headerHeightDp: Float = 48f,                // толщина верхней панели
-    val cornerRadiusDp: Float = 16f,
+    val cornerRadiusDp: Float = 8f,
     val keySpacingDp: Float = 5f,
     val rowSpacingDp: Float = 8f,
     val bottomOffsetDp: Float = DEFAULT_BOTTOM_OFFSET_DP,
-    val shapePreset: String = ExpressiveShapePreset.COOKIE_12.id,
+    val shapePreset: String = ExpressiveShapePreset.CIRCLE.id,
     val waveCount: Int = 12,
-    val waveAmplitudePercent: Float = 6f,
+    val waveAmplitudePercent: Float = 0f,
     val showNumberRow: Boolean = false,
     val showKeyBorders: Boolean = false,
     val keyPreview: Boolean = true,
@@ -205,7 +205,6 @@ data class KeyboardSettings(
     val bgTransparency: Float = 0f,
     // --- фон ---
     val bgImageVersion: Long = 0L,
-    val bgIsVideo: Boolean = false,
     val bgDim: Float = 0.35f,
     val photoFrame: PhotoFrame = PhotoFrame(),
     val bgBlurDp: Float = 0f,
@@ -342,7 +341,7 @@ data class KeyboardSettings(
     val autoPair: Boolean = false,                // ( → () и курсор внутрь
     val incognito: Boolean = false,               // не учить слова и не запоминать буфер
     // --- оформление из плагина ---
-    val skinPlugin: String = "",
+    val skinPlugin: String = "builtin.material",
     /** Настройки тем: JSON { "id темы": { "id настройки": значение } }. */
     val skinOptions: String = "",
     // --- языки и подсказки ---
@@ -391,7 +390,7 @@ data class KeyboardSettings(
     val emojiReturnToKeyboard: Boolean = false,
     // --- интерфейс ---
     val appLanguage: String = "SYSTEM",           // SYSTEM | ru | en
-    val designStyle: String = "EXPRESSIVE",
+    val designStyle: String = "MATERIAL",
     /** Сколько выразительных форм: FULL, ACCENTS или NONE (см. ShapeAmount). */
     val shapeAmount: String = ShapeAmount.FULL,
     /** Не хранится: клавиатура в альбомной ориентации — ниже клавиши и шапка. */
@@ -402,7 +401,6 @@ data class KeyboardSettings(
     val userLayoutMap: Map<String, List<String>> by lazy { UserLayouts.parse(userLayouts) }
 
     val hasBackgroundImage: Boolean get() = bgImageVersion != 0L
-    val hasBackgroundVideo: Boolean get() = hasBackgroundImage && bgIsVideo
 
     /**
      * Акцент, который выбрал сам пользователь: «Акцент» в цветах или «Свой цвет» палитры.
@@ -534,14 +532,14 @@ object KeyboardPrefs {
             // до 96 dp — для планшетов (на телефоне ползунок доходит до 68)
             keyHeightDp = p.getFloat("key_height_dp", 54f).coerceIn(32f, 96f),
             headerHeightDp = p.getFloat("header_height_dp", 48f).coerceIn(40f, 60f),
-            cornerRadiusDp = p.getFloat("corner_radius_dp", 16f).coerceIn(6f, 30f),
+            cornerRadiusDp = p.getFloat("corner_radius_dp", 8f).coerceIn(6f, 30f),
             keySpacingDp = p.getFloat("key_spacing_dp", 5f).coerceIn(2f, 8f),
             rowSpacingDp = p.getFloat("row_spacing_dp", 8f).coerceIn(2f, 12f),
             bottomOffsetDp = p.getFloat("bottom_offset_dp", DEFAULT_BOTTOM_OFFSET_DP).coerceIn(BOTTOM_OFFSET_RANGE),
-            shapePreset = p.getString("accent_shape_preset", ExpressiveShapePreset.COOKIE_12.id)
-                ?: ExpressiveShapePreset.COOKIE_12.id,
+            shapePreset = p.getString("accent_shape_preset", ExpressiveShapePreset.CIRCLE.id)
+                ?: ExpressiveShapePreset.CIRCLE.id,
             waveCount = p.getInt("wave_count", 12).coerceIn(4, 18),
-            waveAmplitudePercent = p.getFloat("wave_amplitude_percent", 6f).coerceIn(0f, 14f),
+            waveAmplitudePercent = p.getFloat("wave_amplitude_percent", 0f).coerceIn(0f, 14f),
             showNumberRow = p.getBoolean("show_number_row", false),
             showKeyBorders = p.getBoolean("show_key_borders", false),
             keyPreview = p.getBoolean("key_preview", true),
@@ -574,8 +572,7 @@ object KeyboardPrefs {
             keyOpacity = p.getFloat("key_opacity", 1f).coerceIn(0.2f, 1f),
             keyBackground = p.getBoolean("key_background", true),
             bgTransparency = p.getFloat("bg_transparency", 0f).coerceIn(0f, 1f),
-            bgImageVersion = p.getLong("bg_image_version", 0L),
-            bgIsVideo = p.getBoolean("bg_is_video", false),
+            bgImageVersion = if (p.getBoolean("bg_is_video", false)) 0L else p.getLong("bg_image_version", 0L),
             bgDim = p.getFloat("bg_dim", 0.35f).coerceIn(0f, 0.9f),
             photoFrame = PhotoFrame(
                 mode = PhotoFit.entries.firstOrNull { it.name == p.getString("photo_fit", "COVER") } ?: PhotoFit.COVER,
@@ -683,7 +680,7 @@ object KeyboardPrefs {
                 ?: if (p.getLong("custom_sound_version", 0L) != 0L) "CUSTOM" else "SYSTEM",
             autoPair = p.getBoolean("auto_pair", false),
             incognito = p.getBoolean("incognito", false),
-            skinPlugin = p.getString("skin_plugin", "") ?: "",
+            skinPlugin = (p.getString("skin_plugin", "builtin.material") ?: "builtin.material").ifEmpty { "builtin.material" },
             skinOptions = p.getString("skin_options", "") ?: "",
             languages = p.getString("languages", "en")?.ifBlank { "en" } ?: "en",
             autoCorrectStrength = p.getString("auto_correct_strength", "NORMAL") ?: "NORMAL",
@@ -715,7 +712,7 @@ object KeyboardPrefs {
             emojiSizeDp = p.getFloat("emoji_size_dp", 32f).takeIf { it.isFinite() }?.coerceIn(24f, 56f) ?: 32f,
             emojiReturnToKeyboard = p.getBoolean("emoji_return_keyboard", false),
             appLanguage = p.getString("app_language", null).let { if (it == "ru" || it == "en") it else "SYSTEM" },
-            designStyle = p.getString("design_style", "EXPRESSIVE") ?: "EXPRESSIVE",
+            designStyle = (p.getString("design_style", "MATERIAL") ?: "MATERIAL").let { if (it == "EXPRESSIVE") "MATERIAL" else it },
             shapeAmount = p.getString("shape_amount", ShapeAmount.FULL) ?: ShapeAmount.FULL
         )
     }
@@ -785,19 +782,16 @@ object KeyboardPrefs {
     }
 
     const val BG_IMAGE_FILENAME = "keyboard_background.jpg"
-    const val BG_VIDEO_FILENAME = "keyboard_background.video"
 
-    fun setBackgroundImage(context: Context, video: Boolean) {
+    fun setBackgroundImage(context: Context) {
         edit(context) {
             putLong("bg_image_version", System.currentTimeMillis())
-            putBoolean("bg_is_video", video)
+            remove("bg_is_video")
         }
-        File(context.filesDir, if (video) BG_IMAGE_FILENAME else BG_VIDEO_FILENAME).delete()
     }
 
     fun clearBackgroundImage(context: Context) {
         File(context.filesDir, BG_IMAGE_FILENAME).delete()
-        File(context.filesDir, BG_VIDEO_FILENAME).delete()
         edit(context) {
             putLong("bg_image_version", 0L)
             remove("bg_is_video")

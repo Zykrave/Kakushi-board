@@ -848,7 +848,6 @@ internal val ES_STRINGS: Map<String, String> = hashMapOf(
     "Кнопка ИИ на панели инструментов исправляет выделенный текст, а если ничего не выделено — весь текст в поле. «Авто»: сначала на телефоне (Gemini Nano), если он умеет; иначе сервис, для которого задан ключ; иначе бесплатная проверка LanguageTool. Облачные сервисы получают исправляемый текст." to "El botón de IA de la barra corrige el texto seleccionado, o todo el campo si no hay selección. «Auto»: primero en el teléfono (Gemini Nano) si puede; si no, un servicio con clave configurada; si no, la revisión gratuita de LanguageTool. Los servicios en la nube reciben el texto que se corrige.",
     "Авто" to "Auto",
     "Кто исправляет" to "Quién corrige el texto",
-    "Сначала сервис с ключом, потом LanguageTool" to "Primero un servicio con clave, luego LanguageTool",
     "готово" to "listo",
     "Google Gemini — бесплатный ключ в Google AI Studio" to "Google Gemini — clave gratuita en Google AI Studio",
     "Claude от Anthropic — платный ключ" to "Claude de Anthropic — clave de pago",

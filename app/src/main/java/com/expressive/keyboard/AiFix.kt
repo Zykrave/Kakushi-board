@@ -15,7 +15,7 @@ import java.net.URLEncoder
 //  • Gemini Nano прямо на телефоне (AICore): без ключа и интернета, но не на всех телефонах и не для всех языков;
 //  • Gemini API (бесплатный ключ из Google AI Studio), Claude API, OpenAI, Groq — по ключу пользователя;
 //  • LanguageTool — бесплатно и без ключа, но это не ИИ.
-// «Авто»: Nano, если умеет; иначе первый сервис с ключом; иначе LanguageTool.
+// «Авто»: первый настроенный ИИ-сервис с ключом (включая свой). LanguageTool — только при явном выборе.
 // ============================================================================
 
 enum class AiProvider(val id: String, val title: String) {
@@ -303,9 +303,12 @@ object AiFix {
             if (text.isBlank()) return@withContext Result.failure(IllegalArgumentException(tr("Нет текста")))
             if (text.length > MAX_CHARS) return@withContext Result.failure(IllegalArgumentException(tr("Слишком длинный текст")))
             val order = when (keys.provider) {
-                AiProvider.AUTO -> llmOrder(keys) + AiTarget(AiProvider.LANGUAGETOOL)
+                AiProvider.AUTO -> llmOrder(keys)
                 AiProvider.CUSTOM -> listOf(AiTarget(AiProvider.CUSTOM, keys.selectedCustom))
                 else -> listOf(AiTarget(keys.provider))
+            }
+            if (order.isEmpty()) {
+                return@withContext Result.failure(IllegalStateException(tr("Нужен ключ ИИ: Настройки → Набор текста → ключ Gemini (бесплатно)")))
             }
             var last: Throwable? = null
             for (p in order) {

@@ -120,8 +120,6 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
-import java.net.HttpURLConnection
-import java.net.URL
 import java.net.URLEncoder
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
@@ -138,12 +136,12 @@ import kotlin.math.sqrt
 // 12. ПЛАГИНЫ
 // Плагин — это JSON-файл (.json), который можно импортировать в настройках.
 // Код плагины не исполняют: только декларативные действия (вставка по шаблону,
-// преобразование текста, системные клавиши, HTTP-запрос с разрешения "network"),
+// преобразование текста, системные клавиши),
 // сокращения (автозамена по пробелу), наборы символов, темы, оформление (skin),
 // любые настройки, свои раскладки и варианты при удержании. Формат — PLUGINS.md.
 // ============================================================================
 
-enum class PluginActionType { INSERT, TRANSFORM, KEY, HTTP }
+enum class PluginActionType { INSERT, TRANSFORM, KEY }
 
 @Immutable
 data class PluginAction(
@@ -158,16 +156,10 @@ data class PluginAction(
     val replacement: String = "",
     val key: String = "",
     val scope: String = "auto",           // auto (выделение → слово) | word | text | selection
-    val url: String = "",
-    val method: String = "GET",
-    val body: String = "",
-    val headers: Map<String, String> = emptyMap(),
-    val jsonPath: String = "",
-    val output: String = "replace",       // replace | insert
     val pinned: Boolean = false           // кнопка прямо на панели инструментов
 )
 
-/** Настройка мода из блока "config": видна в карточке мода, скрипт читает её через kb.config(id). */
+/** Настройка плагина из блока "config": видна в карточке плагина. */
 @Immutable
 data class ModOption(
     val id: String,
@@ -207,14 +199,14 @@ object ModConfig {
         return normalize(o, all[o.id]) ?: o.default
     }
 
-    /** Увеличивается при любой смене значений, в том числе из скрипта: карточка мода показывает новые. */
+    /** Увеличивается при любой смене значений: карточка плагина показывает новые. */
     var revision by mutableIntStateOf(0)
         private set
 
     fun all(context: Context, plugin: KeyboardPlugin): Map<String, Any?> =
         plugin.config.filter { it.hasValue }.associate { it.id to get(context, plugin, it) }
 
-    /** Значение под тип настройки: скрипт мог передать 1 в переключатель или строку в ползунок. */
+    /** Приводит значение к типу настройки. */
     internal fun normalize(o: ModOption, v: Any?): Any? = when {
         v == null -> null
         o.type == "image" -> UserPictures.token(o.id, v) ?: ""
@@ -302,9 +294,7 @@ data class KeyboardPlugin(
     val settings: Map<String, Any> = emptyMap(),
     val layouts: Map<String, List<KeyRow>> = emptyMap(),
     val variants: Map<String, List<String>> = emptyMap(),
-    /** JavaScript мода (см. ScriptEngine.kt). */
     val script: String? = null,
-    /** Файлы из архива .zip: путь → base64. Скрипт читает их через kb.asset(). */
     val files: Map<String, String> = emptyMap(),
     /** Замена иконок: слот → эмодзи/текст или data:image/…;base64. */
     val icons: Map<String, String> = emptyMap(),
@@ -318,7 +308,6 @@ data class KeyboardPlugin(
     val config: List<ModOption> = emptyList(),
     val display: String? = null
 ) {
-    val usesNetwork: Boolean get() = "network" in permissions && (actions.any { it.type == PluginActionType.HTTP } || script != null)
     /** Есть что применить кнопкой «Применить оформление». */
     val hasLook: Boolean get() = theme != null || skin != null || settings.isNotEmpty()
     val summary: String
@@ -348,7 +337,7 @@ object PluginParser {
     )
     val LAYOUT_IDS = setOf("symbols", "symbols2")
     private val LANG_ID = Regex("^[a-z]{2,3}([-_][a-z0-9]{2,8})?$")
-    val PERMISSIONS = setOf("network", "read_text", "clipboard", "launch", "ai", "sensors", "microphone", "app_info",
+    val PERMISSIONS = setOf("read_text", "clipboard", "launch", "ai", "sensors", "microphone", "app_info",
         "media", "settings_layout", "toolbar_layout", "screen")
     val KEYS = setOf(
         "tab", "enter", "left", "right", "up", "down", "home", "end", "select_all", "copy", "cut",
@@ -366,6 +355,7 @@ object PluginParser {
         val name = o.optString("name").trim()
         require(name.isNotEmpty()) { "Нужно поле name" }
         val perms = o.optJSONArray("permissions")?.let { a -> (0 until a.length()).map { a.optString(it) }.toSet() } ?: emptySet()
+        require("network" !in perms) { "Разрешение «network» не поддерживается" }
 
         val actions = ArrayList<PluginAction>()
         o.optJSONArray("actions")?.let { arr ->
@@ -378,8 +368,7 @@ object PluginParser {
                     "insert" -> PluginActionType.INSERT
                     "transform" -> PluginActionType.TRANSFORM
                     "key" -> PluginActionType.KEY
-                    "http" -> PluginActionType.HTTP
-                    else -> throw IllegalArgumentException("Действие «$title»: type = insert | transform | key | http")
+                    else -> throw IllegalArgumentException("Действие «$title»: type = insert | transform | key")
                 }
                 val transform = a.optString("transform").lowercase()
                 if (type == PluginActionType.TRANSFORM) require(transform in TRANSFORMS) { "«$title»: неизвестное преобразование $transform" }
@@ -388,13 +377,6 @@ object PluginParser {
                 }
                 val key = a.optString("key").lowercase()
                 if (type == PluginActionType.KEY) require(key in KEYS) { "«$title»: неизвестная клавиша $key" }
-                val url = a.optString("url").trim()
-                if (type == PluginActionType.HTTP) {
-                    require("network" in perms) { "«$title»: для http нужно \"permissions\": [\"network\"]" }
-                    require(url.startsWith("https://")) { "«$title»: url должен начинаться с https://" }
-                }
-                val headers = HashMap<String, String>()
-                a.optJSONObject("headers")?.let { h -> h.keys().forEach { k -> headers[k] = h.optString(k) } }
                 actions += PluginAction(
                     title = title.take(40),
                     icon = iconSpec(a.optString("icon").ifBlank { defaultIcon(type) }),
@@ -407,12 +389,6 @@ object PluginParser {
                     replacement = a.optString("replacement"),
                     key = key,
                     scope = a.optString("scope", "auto").lowercase().let { if (it in setOf("auto", "word", "text", "selection")) it else "auto" },
-                    url = url,
-                    method = a.optString("method", "GET").uppercase().let { if (it == "POST") "POST" else "GET" },
-                    body = a.optString("body"),
-                    headers = headers,
-                    jsonPath = a.optString("jsonPath"),
-                    output = if (a.optString("output") == "insert") "insert" else "replace",
                     pinned = a.optBoolean("pinned", false)
                 )
             }
@@ -623,7 +599,6 @@ object PluginParser {
         return o.toString()
     }
 
-    /** Архив .zip: plugin.json (или manifest.json) + main.js (или поле "main") + любые файлы (картинки, данные). */
     fun jsToJson(raw: String): String = raw
 
     /** Эмодзи/текст обрезается до 8 символов; "@значок" и data:image — целиком. */
@@ -633,7 +608,6 @@ object PluginParser {
         PluginActionType.INSERT -> "@edit"
         PluginActionType.TRANSFORM -> "@magic"
         PluginActionType.KEY -> "@keyboard"
-        PluginActionType.HTTP -> "@language"
     }
 }
 
@@ -641,10 +615,10 @@ object PluginParser {
 object PluginTemplates {
     private val VAR = Regex("\\{([a-z_]+)(?::([^}]*))?\\}")
 
-    fun expand(template: String, text: String = "", clipboard: String = "", urlEncode: Boolean = false): String =
+    fun expand(template: String, text: String = "", clipboard: String = ""): String =
         VAR.replace(template) { m ->
             val arg = m.groupValues[2]
-            val value = when (m.groupValues[1]) {
+            when (m.groupValues[1]) {
                 "date" -> fmt(arg.ifEmpty { "dd.MM.yyyy" })
                 "time" -> fmt(arg.ifEmpty { "HH:mm" })
                 "datetime" -> fmt(arg.ifEmpty { "dd.MM.yyyy HH:mm" })
@@ -655,7 +629,6 @@ object PluginTemplates {
                 "newline" -> "\n"
                 else -> return@replace m.value
             }
-            if (urlEncode) URLEncoder.encode(value, "UTF-8") else value
         }
 
     private fun fmt(pattern: String): String =
@@ -802,51 +775,6 @@ object Calc {
         if (v.isInfinite()) "∞"
         else if (v == Math.rint(v) && abs(v) < 1e15) v.toLong().toString()
         else java.math.BigDecimal(v).round(java.math.MathContext(12)).stripTrailingZeros().toPlainString()
-}
-
-object PluginHttp {
-    private fun extract(json: String, path: String): String {
-        if (path.isBlank()) return json.trim()
-        var node: Any? = if (json.trimStart().startsWith("[")) JSONArray(json) else JSONObject(json)
-        for (seg in path.split('.')) {
-            node = when (val n = node) {
-                is JSONObject -> n.opt(seg)
-                is JSONArray -> seg.toIntOrNull()?.let { n.opt(it) }
-                else -> null
-            } ?: throw IllegalStateException("В ответе нет «$path»")
-        }
-        return node.toString()
-    }
-
-    suspend fun run(a: PluginAction, text: String, clipboard: String): Result<String> = withContext(Dispatchers.IO) {
-        runCatching {
-            val url = PluginTemplates.expand(a.url, text, clipboard, urlEncode = true)
-            require(url.startsWith("https://")) { "Разрешены только https-запросы" }
-            val conn = URL(url).openConnection() as HttpURLConnection
-            try {
-                conn.connectTimeout = 8000
-                conn.readTimeout = 8000
-                conn.requestMethod = a.method
-                conn.setRequestProperty("User-Agent", "ExpressiveKeyboard-Plugin")
-                a.headers.forEach { (k, v) -> conn.setRequestProperty(k, PluginTemplates.expand(v, text, clipboard)) }
-                if (a.method == "POST") {
-                    conn.doOutput = true
-                    if (a.headers.keys.none { it.equals("Content-Type", true) }) conn.setRequestProperty("Content-Type", "application/json; charset=utf-8")
-                    conn.outputStream.use { it.write(PluginTemplates.expand(a.body, text, clipboard).toByteArray()) }
-                }
-                val code = conn.responseCode
-                if (code !in 200..299) throw IllegalStateException("Сервер ответил $code")
-                val raw = conn.inputStream.bufferedReader().use { r ->
-                    val buf = CharArray(64 * 1024)
-                    val n = r.read(buf)
-                    if (n <= 0) "" else String(buf, 0, n)
-                }
-                extract(raw, a.jsonPath)
-            } finally {
-                conn.disconnect()
-            }
-        }
-    }
 }
 
 object PluginRepository {

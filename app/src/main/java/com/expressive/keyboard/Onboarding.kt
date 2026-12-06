@@ -162,7 +162,7 @@ object Onboarding {
     fun finish(context: Context) = KeyboardPrefs.prefs(context).edit().putBoolean(KEY, true).apply()
 }
 
-private enum class OnbStep { WELCOME, ENABLE, THEME, SHAPES, FEATURES, DONE }
+private enum class OnbStep { WELCOME, ENABLE, THEME, FEATURES, DONE }
 
 @Composable
 fun OnboardingScreen(settings: KeyboardSettings, onFinish: () -> Unit) {
@@ -208,7 +208,6 @@ fun OnboardingScreen(settings: KeyboardSettings, onFinish: () -> Unit) {
                             OnbStep.WELCOME -> WelcomeStep(settings)
                             OnbStep.ENABLE -> EnableStep()
                             OnbStep.THEME -> ThemeStep(settings)
-                            OnbStep.SHAPES -> ShapesStep(settings)
                             OnbStep.FEATURES -> FeaturesStep(settings)
                             OnbStep.DONE -> DoneStep(settings)
                         }
@@ -340,15 +339,6 @@ private fun ThemeStep(settings: KeyboardSettings) {
     }
 }
 
-@Composable
-private fun ShapesStep(settings: KeyboardSettings) {
-    StepTitle(
-        "Сколько форм?",
-        "В Material 3 Expressive много выразительных форм: «печеньки», цветы, клевер. Если для вас это перебор, выберите, сколько оставить."
-    )
-    ShapeAmountPicker(settings)
-}
-
 /** Функции на панели над клавиатурой, которые новичку не нужны с первого дня. */
 internal val ONB_EXTRAS = listOf(
     "ai_fix" to "Исправление текста ИИ",
@@ -411,53 +401,4 @@ private fun DoneStep(settings: KeyboardSettings) {
         text, { text = it }, "Напишите что-нибудь…", Icons.Rounded.Keyboard,
         singleLine = false, keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences)
     )
-}
-
-// ----------------------------------------------------------------------- выбор количества форм
-
-/** Три карточки: много форм, только акценты, без форм — с маленькими образцами. Есть и в «Цвета и фон». */
-@Composable
-internal fun ShapeAmountPicker(settings: KeyboardSettings) {
-    val context = LocalContext.current
-    val cs = MaterialTheme.colorScheme
-    val options = listOf(
-        Triple(ShapeAmount.FULL, "Много форм", "Как задумано в Expressive"),
-        Triple(ShapeAmount.ACCENTS, "Только акценты", "Формы у главных кнопок"),
-        Triple(ShapeAmount.NONE, "Без форм", "Круги и скругления")
-    )
-    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        options.forEach { (id, title, sub) ->
-            val sel = settings.shapeAmount == id
-            val bg by animateColorAsState(if (sel) cs.primaryContainer else cs.surfaceBright, label = "amountBg")
-            val corner by animateDpAsState(if (sel) 32.dp else 20.dp, MaterialTheme.motionScheme.fastSpatialSpec(), label = "amountCorner")
-            Column(
-                Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(corner)).background(bg)
-                    .then(if (sel) Modifier.border(2.dp, cs.primary, RoundedCornerShape(corner)) else Modifier)
-                    .clickable { KeyboardPrefs.edit(context) { putString("shape_amount", id) } }
-                    .padding(horizontal = 10.dp, vertical = 14.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                val samples = when (id) {
-                    ShapeAmount.FULL -> listOf(ExpressiveShapePreset.COOKIE_12, ExpressiveShapePreset.FLOWER_6, ExpressiveShapePreset.CLOVER_4)
-                    ShapeAmount.ACCENTS -> listOf(ExpressiveShapePreset.COOKIE_12, ExpressiveShapePreset.CIRCLE, ExpressiveShapePreset.CIRCLE)
-                    else -> listOf(ExpressiveShapePreset.CIRCLE, ExpressiveShapePreset.CIRCLE, ExpressiveShapePreset.CIRCLE)
-                }
-                Row(Modifier.height(30.dp), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    samples.forEachIndexed { i, p ->
-                        val color = if (i == 0) cs.primary else if (sel) cs.onPrimaryContainer.copy(alpha = 0.35f) else cs.outlineVariant
-                        Box(Modifier.size(if (i == 0) 28.dp else 20.dp).wavyBackground(WavySpec.of(p), color))
-                    }
-                }
-                Text(
-                    tr(title), style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center,
-                    color = if (sel) cs.onPrimaryContainer else cs.onSurface, maxLines = 2
-                )
-                Text(
-                    tr(sub), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center,
-                    color = if (sel) cs.onPrimaryContainer.copy(alpha = 0.8f) else cs.onSurfaceVariant, maxLines = 2, minLines = 2
-                )
-            }
-        }
-    }
 }

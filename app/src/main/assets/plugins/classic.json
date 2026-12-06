@@ -2,7 +2,7 @@
   "id": "builtin.classic",
   "name": "Классика",
   "version": "2.1",
-  "author": "Expressive Keyboard",
+  "author": "Kakushi-board",
   "description": "Привычная нейтральная клавиатура: белые клавиши на сером фоне, синий Enter, лёгкая тень. Без цветов Material You, в светлой и тёмной теме.",
   "icon": "⌨️",
   "enabledByDefault": true,

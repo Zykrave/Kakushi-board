@@ -10,14 +10,12 @@ internal val EN_EXTRA: Map<String, String> = hashMapOf(
     "Порядок и видимость кнопок" to "Button order and visibility",
     "Выбрано" to "Selected",
     "Размер эмодзи" to "Emoji size",
-    "Видео на фоне клавиатуры" to "Video keyboard background",
-    "Выберите видео из галереи в разделе «Цвета и фон»." to "Choose a video from your gallery in Colors and background.",
     "Чем крупнее эмодзи, тем меньше их помещается в ряду." to "Larger emoji leave room for fewer per row.",
     "Выбрать фон" to "Choose background",
     "Сменить фон" to "Change background",
     "Убрать фон" to "Remove background",
-    "Фото или видео из галереи" to "Photo or video from your gallery",
-    "Не удалось открыть фото или видео" to "Couldn’t open the photo or video",
+    "Фото из галереи" to "Photo from your gallery",
+    "Не удалось открыть фото" to "Couldn’t open the photo",
     "Загрузка…" to "Loading…",
     "Размещение фона" to "Background placement",
     "Масштаб фона" to "Background zoom",
@@ -134,7 +132,8 @@ internal val EN_EXTRA: Map<String, String> = hashMapOf(
     "Размер" to "Size",
     "Очистить диктовку" to "Clean up dictation",
     "Предпросмотр клавиатуры" to "Keyboard preview",
-    "Показывать мини-клавиатуру в разделах оформления" to "Show mini keyboard in Appearance sections"
+    "Показывать мини-клавиатуру в разделах оформления" to "Show mini keyboard in Appearance sections",
+    "Первый настроенный сервис ИИ по ключу" to "First configured AI service with a key"
 )
 
 internal val ES_EXTRA: Map<String, String> = hashMapOf(
@@ -145,14 +144,12 @@ internal val ES_EXTRA: Map<String, String> = hashMapOf(
     "Порядок и видимость кнопок" to "Orden y visibilidad de los botones",
     "Выбрано" to "Seleccionado",
     "Размер эмодзи" to "Tamaño de los emojis",
-    "Видео на фоне клавиатуры" to "Vídeo de fondo del teclado",
-    "Выберите видео из галереи в разделе «Цвета и фон»." to "Elige un vídeo de la galería en Colores y fondo.",
     "Чем крупнее эмодзи, тем меньше их помещается в ряду." to "Cuanto más grandes sean los emojis, menos cabrán por fila.",
     "Выбрать фон" to "Elegir fondo",
     "Сменить фон" to "Cambiar fondo",
     "Убрать фон" to "Quitar fondo",
-    "Фото или видео из галереи" to "Foto o vídeo de la galería",
-    "Не удалось открыть фото или видео" to "No se pudo abrir la foto o el vídeo",
+    "Фото из галереи" to "Foto de la galería",
+    "Не удалось открыть фото" to "No se pudo abrir la foto",
     "Загрузка…" to "Cargando…",
     "Размещение фона" to "Posición del fondo",
     "Масштаб фона" to "Zoom del fondo",
@@ -249,5 +246,6 @@ internal val ES_EXTRA: Map<String, String> = hashMapOf(
     "Размер" to "Tamaño",
     "Очистить диктовку" to "Limpiar dictado",
     "Предпросмотр клавиатуры" to "Vista previa del teclado",
-    "Показывать мини-клавиатуру в разделах оформления" to "Mostrar miniteclado en las secciones de apariencia"
+    "Показывать мини-клавиатуру в разделах оформления" to "Mostrar miniteclado en las secciones de apariencia",
+    "Первый настроенный сервис ИИ по ключу" to "Primer servicio de IA configurado con clave"
 )
