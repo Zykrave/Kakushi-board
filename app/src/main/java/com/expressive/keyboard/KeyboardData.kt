@@ -144,8 +144,7 @@ enum class ShiftState { OFF, SINGLE, CAPS_LOCK }
 
 /** EMOJI_SEARCH / GIF_SEARCH — поиск: клавиатура печатает в строку поиска. */
 /** AI_WRITE — панель «ИИ» над клавиатурой, AI_PROMPT — клавиатура печатает своё указание для ИИ. */
-/** SCRIPT_INPUT — клавиатура печатает в поле ввода мода (kb.prompt и элемент input на панели мода). */
-enum class ActivePanel { KEYBOARD, EMOJI, EMOJI_SEARCH, TRANSLATE, GIF, GIF_SEARCH, CLIPBOARD, VOICE, PLUGINS, AI_WRITE, AI_PROMPT, SCRIPT_INPUT }
+enum class ActivePanel { KEYBOARD, EMOJI, EMOJI_SEARCH, TRANSLATE, GIF, GIF_SEARCH, CLIPBOARD, VOICE, PLUGINS, AI_WRITE, AI_PROMPT }
 
 @Immutable
 data class KeyModel(
@@ -443,7 +442,7 @@ object KeyboardLayouts {
     ): List<KeyRow> {
         // раскладка из плагина: без {space} заменяет только верхние ряды, с {space} — всю клавиатуру
         val id = layoutId(lang, page)
-        val custom = ScriptHost.layoutOverrides[id] ?: PluginRepository.layouts[id]
+        val custom = PluginRepository.layouts[id]
         if (custom != null && custom.any { r -> r.keys.any { it.type == KeyType.SPACE } }) {
             return custom.map { r ->
                 KeyRow(r.keys.map {
@@ -736,7 +735,7 @@ object GifCatalog {
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = 6000
             readTimeout = 8000
-            setRequestProperty("User-Agent", "ExpressiveKeyboard")
+            setRequestProperty("User-Agent", "Kakushi-board")
         }
         try {
             val code = conn.responseCode

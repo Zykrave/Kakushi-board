@@ -129,19 +129,6 @@ object Languages {
     /** Амхарский и тигринья: на латинской клавише мелко — её слог (удержанием вставляется сразу). */
     private const val ETHIOPIC_ACCENTS = "hህሕ lል mም rር sስሽጽ xሽ qቅ bብ vቭ tትጥ cችጭ nንኝ kክ wው zዝዥ yይ dድ jጅ gግ fፍ pፕጵ aአ uኡ iኢ eእኤ oኦ"
 
-    /** InScript (хинди): у других индийских письменностей те же клавиши — блоки Unicode идут параллельно. */
-    private val INSCRIPT_ROWS = listOf("ौ ै ा ी ू ब ह ग द ज ड", "ो े ् ि ु प र क त च ट", "ं म न व ल स य")
-    private const val INSCRIPT_SHIFT = "ौऔ ैऐ ाआ ीई ूऊ बभ हङ गघ दध जझ डढ ोओ ेए ्अ िइ ुउ पफ रऱ कख तथ चछ टठ ंँ मण नञ वऋ लळ सश यष"
-
-    /** Раскладка InScript в другой письменности: сдвиг кода символа; несуществующих там букв просто нет. */
-    private fun indic(id: String, label: String, space: String, title: String, locale: String, offset: Int, dict: String?): KeyboardLanguage {
-        fun conv(t: String): String? {
-            val r = t.map { c -> if (c in '\u0900'..'\u097F') c + offset else c }.joinToString("")
-            return r.takeIf { it.all { ch -> Character.getType(ch) != Character.UNASSIGNED.toInt() } }
-        }
-        fun convAll(s: String) = s.split(' ').filter { it.isNotEmpty() }.mapNotNull(::conv).joinToString(" ")
-        return L(id, label, space, title, locale, INSCRIPT_ROWS.map(::convAll), shift = convAll(INSCRIPT_SHIFT), dict = dict, hasCase = false)
-    }
     private val QWERTZ = listOf("qwertzuiop", "asdfghjkl", "yxcvbnm")
     private const val RU_ROWS_1 = "йцукенгшщзх"
     private const val RU_ROWS_2 = "фывапролджэ"
@@ -222,7 +209,6 @@ object Languages {
             "hy", "HY", "Հայերեն", "Армянский", "hy-AM", listOf("էթփձջրչճժծ", "քոեռտըւիօպ", "ասդֆգհյկլխ", "զղցվբնմշ"),
             "եև", dict = "hy"
         ),
-        L("he", "HE", "עברית", "Иврит", "he-IL", listOf("קראטוןםפ", "שדגכעיחלךף", "זסבהנמצתץ"), dict = "he", hasCase = false, rtl = true),
         L(
             "ar", "AR", "العربية", "Арабский", "ar-SA",
             ARABIC_ROWS,
@@ -242,20 +228,6 @@ object Languages {
             "ur", "UR", "اردو", "Урду", "ur-PK",
             listOf("ط ص ھ د ٹ پ ت ب ج ح", "م و ر ن ل ہ ا ک ی", "ق ف ے س ش غ ع"),
             "دڈذ رڑزژ نں سث تث ضظ حخ جچ کگ اآ یئ ہۃ", dict = "ur", hasCase = false, rtl = true
-        ),
-        L(
-            "hi", "HI", "हिन्दी", "Хинди", "hi-IN",
-            listOf("ौ ै ा ी ू ब ह ग द ज ड", "ो े ् ि ु प र क त च ट", "ं म न व ल स य"),
-            accents = "रृऋ",
-            shift = "ौऔ ैऐ ाआ ीई ूऊ बभ हङ गघ दध जझ डढ ोओ ेए ्अ िइ ुउ पफ रऱ कख तथ चछ टठ ंँ मण नञ वऋ लळ सश यष",
-            dict = "hi", hasCase = false
-        ),
-        L(
-            "mr", "MR", "मराठी", "Маратхи", "mr-IN",
-            listOf("ौ ै ा ी ू ब ह ग द ज ड", "ो े ् ि ु प र क त च ट", "ं म न व ल स य"),
-            accents = "रृऋ लळ",
-            shift = "ौऔ ैऐ ाआ ीई ूऊ बभ हङ गघ दध जझ डढ ोओ ेए ्अ िइ ुउ पफ रऱ कख तथ चछ टठ ंँ मण नञ वऋ लळ सश यष",
-            dict = null, hasCase = false
         ),
         L(
             "ne", "NE", "नेपाली", "Непальский", "ne-NP",
@@ -361,13 +333,6 @@ object Languages {
         L("gn", "GN", "Avañeʼẽ", "Гуарани", "gn-PY", listOf("qwertyuiop", "asdfghjklñ", "zxcvbnmʼ"), "aã eẽ iĩ oõ uũ yỹ", dict = null),
         L("bn", "BN", "বাংলা", "Бенгальский", "bn-IN", BENGALI_ROWS, accents = "আা ইি ঈী উু ঊূ এে ঐৈ ওো ঔৌ", shift = "আা ইি ঈী উু ঊূ এে ঐৈ ওো ঔৌ", dict = "bn", hasCase = false),
         L("bn-bd", "BD", "বাংলা (বাংলাদেশ)", "Бенгальский (Бангладеш)", "bn-BD", BENGALI_ROWS, accents = "আা ইি ঈী উু ঊূ এে ঐৈ ওো ঔৌ", shift = "আা ইি ঈী উু ঊূ এে ঐৈ ওো ঔৌ", dict = "bn", hasCase = false),
-        indic("pa", "PA", "ਪੰਜਾਬੀ", "Панджаби", "pa-IN", 0x100, null),
-        indic("gu", "GU", "ગુજરાતી", "Гуджарати", "gu-IN", 0x180, null),
-        indic("or", "OR", "ଓଡ଼ିଆ", "Ория", "or-IN", 0x200, null),
-        indic("ta", "TA", "தமிழ்", "Тамильский", "ta-IN", 0x280, "ta"),
-        indic("te", "TE", "తెలుగు", "Телугу", "te-IN", 0x300, "te"),
-        indic("kn", "KN", "ಕನ್ನಡ", "Каннада", "kn-IN", 0x380, null),
-        indic("ml", "ML", "മലയാളം", "Малаялам", "ml-IN", 0x400, "ml"),
         L("zh", "中", "中文 · 拼音", "Китайский (пиньинь)", "zh-CN", QWERTY, dict = null, hasCase = false, composer = Composer.PINYIN, autoCorrect = false),
         L("zh-tw", "繁", "中文 · 繁體", "Китайский традиционный (пиньинь)", "zh-TW", QWERTY, dict = null, hasCase = false, composer = Composer.PINYIN, autoCorrect = false),
         L("ja", "あ", "日本語", "Японский (ромадзи → кана)", "ja-JP", QWERTY, dict = null, hasCase = false, composer = Composer.KANA, autoCorrect = false),
@@ -468,10 +433,6 @@ object Languages {
             shift = "ཀྐ ཁྑ གྒ ངྔ ཅྕ ཆྖ ཇྗ ཉྙ ཏྟ ཐྠ དྡ ནྣ པྤ ཕྥ བྦ མྨ ཙྩ ཚྪ ཛྫ ཝྭ ཞྮ ཟྯ འྰ ཡྻ རྼ ལླ ཤྵ སྶ ཧྷ ཨྸ",
             dict = null, hasCase = false, autoCorrect = false
         ),
-        L("yi", "YI", "ייִדיש", "Идиш", "yi-001", listOf("קראטוןםפ", "שדגכעיחלךף", "זסבהנמצתץ"), "אאַאָ ווּװױ ייִײײַ פפּפֿ ככּ ששׂ תתּ", dict = null, hasCase = false, rtl = true),
-        indic("sa", "SA", "संस्कृतम्", "Санскрит", "sa-IN", 0, null),
-        indic("mai", "MAI", "मैथिली", "Майтхили", "mai-IN", 0, null),
-        indic("as", "AS", "অসমীয়া", "Ассамский", "as-IN", 0x80, null),
         L(
             "ko", "KO", "한국어", "Корейский", "ko-KR",
             listOf("ㅂㅈㄷㄱㅅㅛㅕㅑㅐㅔ", "ㅁㄴㅇㄹㅎㅗㅓㅏㅣ", "ㅋㅌㅊㅍㅠㅜㅡ"),

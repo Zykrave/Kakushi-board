@@ -239,7 +239,6 @@ data class KeyboardSettings(
     /** Бирманский: ေ и ြ набираются перед согласной, как на экране, а в поле попадают в порядке Unicode. */
     val myanmarVisual: Boolean = true,
     val showSuggestions: Boolean = true,
-    val inlineCalculator: Boolean = true,
     val showMicButton: Boolean = true,
     /** Что делает правая кнопка верхней панели: VOICE (микрофон), EMOJI, CLIPBOARD, TRANSLATE, GIF, UNDO, HIDE. */
     val micAction: String = "VOICE",
@@ -347,7 +346,7 @@ data class KeyboardSettings(
     /** Настройки тем: JSON { "id темы": { "id настройки": значение } }. */
     val skinOptions: String = "",
     // --- языки и подсказки ---
-    val languages: String = "ru,en",              // включённые языки по порядку
+    val languages: String = "en",                 // включённые языки по порядку
     val autoCorrectStrength: String = "NORMAL",   // SAFE — только уверенные исправления | NORMAL — как Gboard
     val dictAutoDownload: Boolean = true,         // скачивать словарь языка при включении
     val punctuationKeys: Boolean = true,          // «,» и «.» по бокам пробела, как в Gboard
@@ -385,7 +384,7 @@ data class KeyboardSettings(
     val userLayouts: String = "",
     // --- эмодзи ---
     val emojiFontVersion: Long = 0L,
-    /** SYSTEM, CUSTOM (свой шрифт) или встроенный набор: twemoji, noto, blob, openmoji. */
+    /** SYSTEM, CUSTOM (свой шрифт) или встроенный набор: noto. */
     val emojiStyle: String = "SYSTEM",
     val emojiSizeDp: Float = 32f,
     /** После вставки эмодзи клавиатура сразу возвращается к буквам, как в Gboard. */
@@ -607,7 +606,6 @@ object KeyboardPrefs {
             glassMerge = p.getBoolean("glass_merge", false),
             myanmarVisual = p.getBoolean("myanmar_visual", true),
             showSuggestions = p.getBoolean("show_suggestions", true),
-            inlineCalculator = p.getBoolean("inline_calculator", true),
             showMicButton = p.getBoolean("show_mic_button", true),
             micAction = p.getString("mic_action", "VOICE") ?: "VOICE",
             popupStyle = p.getString("popup_style", "SHAPE") ?: "SHAPE",
@@ -687,7 +685,7 @@ object KeyboardPrefs {
             incognito = p.getBoolean("incognito", false),
             skinPlugin = p.getString("skin_plugin", "") ?: "",
             skinOptions = p.getString("skin_options", "") ?: "",
-            languages = p.getString("languages", "ru,en")?.ifBlank { "ru,en" } ?: "ru,en",
+            languages = p.getString("languages", "en")?.ifBlank { "en" } ?: "en",
             autoCorrectStrength = p.getString("auto_correct_strength", "NORMAL") ?: "NORMAL",
             dictAutoDownload = p.getBoolean("dict_auto_download", true),
             punctuationKeys = p.getBoolean("punctuation_keys", true),
@@ -711,7 +709,9 @@ object KeyboardPrefs {
             toolbarHidden = p.getString("toolbar_hidden", "") ?: "",
             userLayouts = p.getString("user_layouts", "") ?: "",
             emojiFontVersion = p.getLong("emoji_font_version", 0L),
-            emojiStyle = p.getString("emoji_style", null) ?: if (p.getLong("emoji_font_version", 0L) != 0L) "CUSTOM" else "SYSTEM",
+            emojiStyle = p.getString("emoji_style", null)
+                ?.takeIf { it == EmojiStyles.SYSTEM || it == EmojiStyles.CUSTOM || EmojiStyles.isImageStyle(it) }
+                ?: if (p.getLong("emoji_font_version", 0L) != 0L) EmojiStyles.CUSTOM else EmojiStyles.SYSTEM,
             emojiSizeDp = p.getFloat("emoji_size_dp", 32f).takeIf { it.isFinite() }?.coerceIn(24f, 56f) ?: 32f,
             emojiReturnToKeyboard = p.getBoolean("emoji_return_keyboard", false),
             appLanguage = p.getString("app_language", null).let { if (it == "ru" || it == "en") it else "SYSTEM" },
@@ -750,7 +750,7 @@ object KeyboardPrefs {
         listOf(
             "show_number_row", "show_key_borders", "key_preview", "key_background", "emoji_return_keyboard", "auto_capitalize", "auto_correct_enabled",
             "double_space_period", "haptics_enabled", "vibrate_on_release", "strong_special_keys", "sound_enabled",
-            "show_hints", "show_header", "number_pad", "floating_keyboard", "liquid_glass", "glass_merge", "myanmar_visual", "show_suggestions", "inline_calculator", "enter_hold_send", "show_mic_button", "suggestions_full_width", "show_emoji_key", "show_globe_key", "panel_animations",
+            "show_hints", "show_header", "number_pad", "floating_keyboard", "liquid_glass", "glass_merge", "myanmar_visual", "show_suggestions", "enter_hold_send", "show_mic_button", "suggestions_full_width", "show_emoji_key", "show_globe_key", "panel_animations",
             "backspace_swipe", "fast_backspace_repeat", "swipe_down_hide", "clipboard_history", "clipboard_space_after_paste", "clipboard_pinned_top", "clipboard_hide_on_type", "classic_settings_ui", "show_keyboard_preview", "instant_input", "glide_typing", "glide_trail", "swipe_up_hint",
             "space_long_press", "auto_pair", "incognito", "dict_auto_download", "punctuation_keys", "smart_punctuation", "static_photo_blur", "dynamic_shadows",
             "system_spellcheck", "edit_bar", "auto_space_punct", "eco_mode", "eco_press", "eco_panels", "eco_blur", "eco_trail", "eco_preview", "eco_haptics", "eco_sound", "eco_suggestions", "dash_merge", "clip_screenshots", "correct_everywhere", "dynamic_zones", "ai_voice_cleanup", "tools_button", "pinned_tools", "landscape_split"

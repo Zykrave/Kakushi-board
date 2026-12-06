@@ -233,10 +233,7 @@ object EmojiStyles {
 
     /** id → (название, лицензия). */
     val builtIn: List<Triple<String, String, String>> = listOf(
-        Triple("twemoji", "Twemoji (Discord, X)", "CC-BY 4.0"),
-        Triple("noto", "Noto (Google, Android)", "Apache 2.0"),
-        Triple("blob", "Blob (Android 7)", "Apache 2.0"),
-        Triple("openmoji", "OpenMoji", "CC BY-SA 4.0")
+        Triple("noto", "Noto (Google, Android)", "Apache 2.0")
     )
 
     fun isImageStyle(style: String) = builtIn.any { it.first == style }

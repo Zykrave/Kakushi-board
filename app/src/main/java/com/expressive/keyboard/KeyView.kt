@@ -929,7 +929,6 @@ internal fun KeyView(
             .onGloballyPositioned { holder.coords = it }
             .graphicsLayer {
                 Anims.apply(this, pressAnim, anim.value.coerceIn(-0.6f, 1.3f), press)
-                applyKeyFx(KeyboardGeometry.nameOf(key, label), key.type == KeyType.CHARACTER)
             }
             // тени и свечение — снаружи кэшируемого слоя (иначе обрежутся по краю клавиши)
             .drawBehind {
@@ -973,8 +972,7 @@ internal fun KeyView(
         }
         val w = st?.fontWeight?.let { FontWeight(it) } ?: weight
         // буквы из точек, как на точечной матрице: текст рисуется в слой и вырезается сеткой точек
-        val labelFx = (if (st?.labelEffect == LabelEffect.DOTS) Modifier.dotMatrix() else Modifier)
-            .then(if (ModFx.labelActive) Modifier.modLabel(KeyboardGeometry.nameOf(key, label), key.type == KeyType.CHARACTER) else Modifier)
+        val labelFx = if (st?.labelEffect == LabelEffect.DOTS) Modifier.dotMatrix() else Modifier
         when {
             custom != null && key.type != KeyType.CHARACTER -> Text(
                 custom, color = fg, fontFamily = font, fontWeight = w, fontSize = (16f * scale).sp, maxLines = 1,

@@ -34,7 +34,7 @@ import java.net.URL
 
 // ============================================================================
 // ОБНОВЛЕНИЯ ПО ВОЗДУХУ (OTA)
-// Новая версия — это релиз на GitHub (kotlalipopus/Expressive-Keyboard) с приложенным APK.
+// Новая версия — это релиз на GitHub (Zykrave/Kakushi-board) с приложенным APK.
 // Приложение смотрит последний релиз, сравнивает его номер со своим, скачивает APK и открывает
 // системную установку. Обновление встанет поверх, только если APK подписан тем же ключом.
 // ============================================================================
@@ -43,7 +43,7 @@ data class UpdateInfo(val version: String, val notes: String, val apkUrl: String
     val digest: String = "")
 
 object Updater {
-    private const val REPO = "kotlalipopus/Expressive-Keyboard"
+    private const val REPO = "Zykrave/Kakushi-board"
     private const val PREF_AUTO = "auto_update_check"
 
     /** Найденное обновление (null — его нет или ещё не проверяли). */
@@ -109,7 +109,7 @@ object Updater {
             connectTimeout = 8000
             readTimeout = 10000
             setRequestProperty("Accept", "application/vnd.github+json")
-            setRequestProperty("User-Agent", "ExpressiveKeyboard")
+            setRequestProperty("User-Agent", "Kakushi-board")
         }
         val body = try {
             if (conn.responseCode == 404) return null
@@ -139,7 +139,7 @@ object Updater {
             if (!name.endsWith(".apk", ignoreCase = true) || name.contains("debug", ignoreCase = true)) continue
             if (!a.optString("browser_download_url").startsWith("https://github.com/$REPO/releases/download/")) continue
             // APK с понятным именем — в приоритете; остальные — если другого нет
-            if (best == null || name.startsWith("ExpressiveKeyboard-")) best = a
+            if (best == null || name.startsWith("Kakushi-board-")) best = a
         }
         val apk = best ?: return null
         return UpdateInfo(
@@ -193,7 +193,7 @@ object Updater {
     private fun download(context: Context, info: UpdateInfo): File {
         val dir = File(context.cacheDir, "updates").apply { mkdirs() }
         dir.listFiles()?.forEach { it.delete() }
-        val out = File(dir, "ExpressiveKeyboard-${info.version}.apk")
+        val out = File(dir, "Kakushi-board-${info.version}.apk")
         var url = URL(info.apkUrl)
         // GitHub отдаёт файл через переадресацию на другой адрес — идём по ней сами
         var conn: HttpURLConnection
@@ -204,7 +204,7 @@ object Updater {
                 connectTimeout = 10000
                 readTimeout = 20000
                 instanceFollowRedirects = false
-                setRequestProperty("User-Agent", "ExpressiveKeyboard")
+                setRequestProperty("User-Agent", "Kakushi-board")
             }
             val code = conn.responseCode
             if (code in 300..399 && hops++ < 5) {

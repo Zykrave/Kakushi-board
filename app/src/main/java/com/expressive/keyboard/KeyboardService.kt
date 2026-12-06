@@ -165,7 +165,7 @@ private const val RESTORE_DELETED = "\u0000restore"
 private val PREV2_RE = Regex("([\\p{L}\\p{M}'’-]+)\\s+([\\p{L}\\p{M}'’-]+)\\s*$")
 
 class ComposeKeyboardService : InputMethodService(),
-    LifecycleOwner, ViewModelStoreOwner, SavedStateRegistryOwner, KeyboardActions, ScriptBridge {
+    LifecycleOwner, ViewModelStoreOwner, SavedStateRegistryOwner, KeyboardActions {
 
     private val lifecycleRegistry = LifecycleRegistry(this)
     private val store = ViewModelStore()
@@ -311,7 +311,6 @@ class ComposeKeyboardService : InputMethodService(),
             ActivePanel.EMOJI_SEARCH -> kb.emojiQuery
             ActivePanel.GIF_SEARCH -> kb.gifQuery
             ActivePanel.AI_PROMPT -> kb.aiPrompt
-            ActivePanel.SCRIPT_INPUT -> ScriptHost.promptText
             else -> null
         }
         set(v) {
@@ -324,7 +323,6 @@ class ComposeKeyboardService : InputMethodService(),
                 ActivePanel.EMOJI_SEARCH -> kb.emojiQuery = v.orEmpty()
                 ActivePanel.GIF_SEARCH -> kb.gifQuery = v.orEmpty()
                 ActivePanel.AI_PROMPT -> kb.aiPrompt = v.orEmpty()
-                ActivePanel.SCRIPT_INPUT -> ScriptHost.promptChanged(v.orEmpty())
                 else -> Unit
             }
             // в переводчике — подсказки и исправления для набираемого слова, как в обычном поле
@@ -437,7 +435,6 @@ class ComposeKeyboardService : InputMethodService(),
         EmojiCatalog.warmUp(this)
         EmojiRecents.load(this)
         IconStore.ensureLoaded(this)
-        ScriptHost.bridge = this
         PluginRepository.ensureLoaded(this)
         // язык, на котором закончили в прошлый раз
         val enabled = Languages.enabled(settings)
@@ -485,21 +482,6 @@ class ComposeKeyboardService : InputMethodService(),
         PowerState.update(this)
         runCatching { registerReceiver(powerReceiver, android.content.IntentFilter(android.os.PowerManager.ACTION_POWER_SAVE_MODE_CHANGED)) }
         Subtypes.register(this, enabled)
-        // события модов о смене панели и Shift — из состояния, где бы его ни поменяли
-        serviceScope.launch {
-            var lastPanel = kb.panel
-            androidx.compose.runtime.snapshotFlow { kb.panel }.collect { p ->
-                if (lastPanel == ActivePanel.SCRIPT_INPUT && p != ActivePanel.SCRIPT_INPUT) ScriptHost.promptClosed()
-                lastPanel = p
-                ScriptHost.voiceBusy = p == ActivePanel.VOICE
-                if (ScriptHost.has("panel")) ScriptHost.emit("panel", p.name.lowercase())
-            }
-        }
-        serviceScope.launch {
-            androidx.compose.runtime.snapshotFlow { kb.shift }.collect { s ->
-                if (ScriptHost.has("shift")) ScriptHost.emit("shift", scriptShift())
-            }
-        }
     }
 
     override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
@@ -508,7 +490,6 @@ class ComposeKeyboardService : InputMethodService(),
         DynamicZones.disable()
         super.onConfigurationChanged(newConfig)
         if (isInputViewShown) schedulePredictions()
-        if (ScriptHost.has("device")) ScriptHost.emit("device", ScriptHost.device())
     }
 
     /** Новый скриншот: в историю буфера и, если он свежий, — предложение вставить над клавиатурой. */
@@ -526,8 +507,6 @@ class ComposeKeyboardService : InputMethodService(),
 
     /** Границы плавающей клавиатуры в окне; null — клавиатура обычная, внизу экрана. */
     private var floatRect: android.graphics.Rect? = null
-    private var modKeyboardRect: android.graphics.Rect? = null
-    private var modCardRect: android.graphics.Rect? = null
 
     /**
      * Плавающая клавиатура: приложение не сжимается и не сдвигается (клавиатура для него «нулевой высоты»),
@@ -537,22 +516,6 @@ class ComposeKeyboardService : InputMethodService(),
         super.onComputeInsets(outInsets)
         val h = window?.window?.decorView?.height ?: return
         if (h <= 0) return
-        val modScreen = ScriptHost.modScreen
-        if (modScreen != null && !modScreen.floating) {
-            outInsets.contentTopInsets = h
-            outInsets.visibleTopInsets = h
-            outInsets.touchableInsets = InputMethodService.Insets.TOUCHABLE_INSETS_FRAME
-            return
-        }
-        if (modScreen?.floating == true && modKeyboardRect != null) {
-            val keyboard = requireNotNull(modKeyboardRect)
-            outInsets.contentTopInsets = keyboard.top
-            outInsets.visibleTopInsets = keyboard.top
-            outInsets.touchableInsets = InputMethodService.Insets.TOUCHABLE_INSETS_REGION
-            outInsets.touchableRegion.set(keyboard)
-            modCardRect?.let { outInsets.touchableRegion.union(it) }
-            return
-        }
         val r = floatRect ?: return
         outInsets.contentTopInsets = h
         outInsets.visibleTopInsets = h
@@ -597,12 +560,6 @@ class ComposeKeyboardService : InputMethodService(),
                         floatRect = r
                         // окно пересчитает, где ловить касания, при следующем проходе отрисовки
                         inputView?.invalidate()
-                    }
-                }, onModBounds = { keyboard, card ->
-                    if (modKeyboardRect != keyboard || modCardRect != card) {
-                        modKeyboardRect = keyboard
-                        modCardRect = card
-                        inputView?.requestLayout()
                     }
                 })
               }
@@ -723,7 +680,6 @@ class ComposeKeyboardService : InputMethodService(),
 
     override fun onFinishInputView(finishingInput: Boolean) {
         super.onFinishInputView(finishingInput)
-        ScriptHost.closeModScreen()
         deletedText = null
         invalidatePredictions()
         inputGeneration++
@@ -737,7 +693,6 @@ class ComposeKeyboardService : InputMethodService(),
         clearAiUndo()
         if (kb.panel == ActivePanel.VOICE) voice.stop()
         WordPredictorEngine.flush()
-        ScriptHost.emit("finish")
     }
 
     override fun onWindowShown() {
@@ -764,8 +719,6 @@ class ComposeKeyboardService : InputMethodService(),
         // проверка раз в полторы секунды, пока клавиатура на экране: размытие и подложка не должны пропадать
         // «в случайный момент», а высота окна могла измениться уже после первой проверки
         inputView?.let { it.removeCallbacks(blurWatch); blurWatchDelay = 1500L; it.postDelayed(blurWatch, 1500L) }
-        ScriptHost.setVisible(true)
-        ScriptHost.emit("show")
     }
 
     /** Записи старше срока из настройки «Хранить» уходят из истории (закреплённые остаются). */
@@ -792,8 +745,6 @@ class ComposeKeyboardService : InputMethodService(),
         kb.toolbarOpen = false
         WordPredictorEngine.flush()
         moveLifecycle(Lifecycle.State.CREATED)
-        ScriptHost.emit("hide")
-        ScriptHost.setVisible(false)
     }
 
     override fun onTrimMemory(level: Int) {
@@ -807,7 +758,6 @@ class ComposeKeyboardService : InputMethodService(),
     }
 
     override fun onDestroy() {
-        if (ScriptHost.bridge === this) ScriptHost.bridge = null
         WordPredictorEngine.onDictionaryLoaded = null
         SystemSpell.onResult = null
         SystemSpell.close()
@@ -961,8 +911,6 @@ class ComposeKeyboardService : InputMethodService(),
         inputGeneration++
         flags = computeFlags(info)
         kb.passwordField = flags.isPassword
-        // в поле пароля и в инкогнито моды не видят ни набираемого текста, ни буфера
-        ScriptHost.privateMode = flags.isPassword || settings.incognito
         kb.glideAllowed = flags.suggestions
         glideWord = false
         tokenHasSymbol = true
@@ -1010,8 +958,6 @@ class ComposeKeyboardService : InputMethodService(),
         autoShift = kb.shift == ShiftState.SINGLE
         noCorrectWord = false
         schedulePredictions()
-        if (ScriptHost.has("start")) ScriptHost.emit("start", scriptField())
-        ScriptHost.appChanged(info?.packageName.orEmpty())
     }
 
     /**
@@ -1068,7 +1014,6 @@ class ComposeKeyboardService : InputMethodService(),
             return
         }
         super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
-        if (ScriptHost.has("selection")) ScriptHost.emit("selection", mapOf("start" to newSelStart, "end" to newSelEnd))
         // в поле появился текст — панель функций уступает подсказкам сразу, без ожидания предсказаний
         if (kb.fieldEmpty && (newSelStart > 0 || newSelEnd > 0 || candidatesEnd > 0)) kb.fieldEmpty = false
         if (expSelStart < 0 || expSelEnd < 0) {
@@ -1205,14 +1150,7 @@ class ComposeKeyboardService : InputMethodService(),
         // иначе каждый пробел при быстром наборе подвешивал клавиатуру
         val sys = if (!systemSpellAllowed()) null
         else SystemSpell.cached(lang, word) ?: if (own != null) SystemSpell.await(lang, word, 8L) else null
-        var c = if (systemSpellAllowed()) WordPredictorEngine.mergeSystem(word, own, sys, lang, strength) else own
-        // мод может отменить исправление (false) или предложить своё (строка)
-        if (ScriptHost.has("autocorrect") && !flags.isPassword) {
-            for (r in ScriptHost.emit("autocorrect", mapOf("word" to word, "correction" to c))) {
-                if (r == false) return null
-                if (r is String && r.isNotEmpty()) c = r
-            }
-        }
+        val c = if (systemSpellAllowed()) WordPredictorEngine.mergeSystem(word, own, sys, lang, strength) else own
         return if (c != null && c != word) c else null
     }
 
@@ -1251,28 +1189,11 @@ class ComposeKeyboardService : InputMethodService(),
         kb.candidates = emptyList()
         cjk = emptyList()
         cjkFor = ""
-        kb.calculation = null
-    }
-
-    private fun editorCalculation(): String? {
-        if (!settings.inlineCalculator || !flags.suggestions || kb.panel != ActivePanel.KEYBOARD) return null
-        if (expSelStart >= 0 && expSelStart != expSelEnd) return null
-        val before = runCatching { currentInputConnection?.getTextBeforeCursor(Calc.EDITOR_LOOKBACK, 0) }.getOrNull() ?: return null
-        return Calc.resultAfterEquals(before)
     }
 
     private fun schedulePredictions() {
-        kb.calculation = if (lastTypedChar == '=') editorCalculation()?.let {
-            SuggestionChipModel(it, it, isPrimary = true, isKeepExact = true, isCalculation = true)
-        } else null
         if (kb.panel == ActivePanel.TRANSLATE) {
             schedulePanelPredictions()
-            return
-        }
-        // в поле мода подсказки для текста приложения были бы не к месту
-        if (kb.panel == ActivePanel.SCRIPT_INPUT) {
-            predictionJob?.cancel()
-            if (scriptPickRow == null || kb.suggestions !== scriptPickRow) kb.suggestions = SuggestionChipModel.EMPTY_ROW
             return
         }
         predictionJob?.cancel()
@@ -1333,16 +1254,11 @@ class ComposeKeyboardService : InputMethodService(),
             val shortcut = if (word.isNotEmpty()) PluginRepository.shortcuts[shortcutKey] else null
             val personalShortcut = if (word.isNotEmpty() && shortcut == null) WordPredictorEngine.personalShortcuts[shortcutKey] else null
             val prev2 = if (flags.isPassword) "" else wordBeforePrevious(prev)
-            val extra = if (ScriptHost.has("suggest")) ScriptHost.suggestions(word, prev) else emptyList()
             val snap = withContext(Dispatchers.Default) {
                 val me = coroutineContext[Job]
                 WordPredictorEngine.predict(word, prev, u, lang, capNext, s.autoCorrectStrength, correct, touches, sys, previous2 = prev2, cancelled = { me?.isActive == false })
             } ?: return@launch
             val chips = snap.chips.toMutableList()
-            if (extra.isNotEmpty()) {
-                chips[0] = SuggestionChipModel(extra[0], extra[0], isKeepExact = true)
-                extra.getOrNull(1)?.let { chips[2] = SuggestionChipModel(it, it, isKeepExact = true) }
-            }
             if (shortcut != null) {
                 // сокращение плагина показываем главной подсказкой
                 val expanded = PluginTemplates.expand(shortcut, clipboard = firstTextClip())
@@ -1450,7 +1366,6 @@ class ComposeKeyboardService : InputMethodService(),
             val prev2 = if (previous.isNotEmpty()) wordBeforePrevious(previous) else ""
             WordPredictorEngine.learn(kb.language, previous, word, boost, prev2)
         }
-        if (ScriptHost.has("word") && !flags.isPassword && !settings.incognito) ScriptHost.emit("word", mapOf("word" to word, "previous" to previous))
     }
 
     // ------------------------------------------------------------------ корейский и Telex
@@ -1824,7 +1739,6 @@ class ComposeKeyboardService : InputMethodService(),
     private fun typeSpace() {
         val ic = currentInputConnection ?: return
         glideWord = false
-        if (ScriptHost.has("space") && ScriptHost.cancelled("space")) return
         if (kb.numberPad) {
             icCommit(ic, " ")
             return
@@ -1889,7 +1803,6 @@ class ComposeKeyboardService : InputMethodService(),
             return
         }
         val ic = currentInputConnection ?: return
-        if (ScriptHost.has("backspace") && ScriptHost.cancelled("backspace")) return
         lastActionWasSpace = false
         if (glideWord && composing.isNotEmpty()) {
             // слово из свайпа стирается целиком, как в Gboard
@@ -1980,7 +1893,6 @@ class ComposeKeyboardService : InputMethodService(),
 
     private fun performEnter() {
         val ic = currentInputConnection ?: return
-        if (ScriptHost.has("enter") && ScriptHost.cancelled("enter")) return
         glideWord = false
         if (Cjk.isCjk(kb.language.composer) && composing.isNotEmpty() && rawComposing.isNotEmpty()) {
             // Enter во время набора вставляет набранное как есть: латиницу пиньиня или кану
@@ -2035,7 +1947,6 @@ class ComposeKeyboardService : InputMethodService(),
         val info = currentInputEditorInfo ?: return
         if ((info.imeOptions and EditorInfo.IME_MASK_ACTION) != EditorInfo.IME_ACTION_SEND) return
         val connection = currentInputConnection ?: return
-        if (ScriptHost.has("enter") && ScriptHost.cancelled("enter")) return
         // A multiline editor can advertise Send while reserving a short Enter for a newline.
         connection.performEditorAction(EditorInfo.IME_ACTION_SEND)
     }
@@ -2113,34 +2024,14 @@ class ComposeKeyboardService : InputMethodService(),
         if (syncSubtype) Subtypes.switchTo(this, lang)
         dataPrefs().edit().putString("last_language", lang.id).apply()
         schedulePredictions()
-        ScriptHost.emit("language", lang.id)
     }
 
     // ------------------------------------------------------------------ KeyboardActions
-
-    private var typingStats: TypingStats? = null
 
     override fun keyDown(key: KeyModel) {
         val special = key.type == KeyType.SPACE || key.type == KeyType.ENTER ||
             key.type == KeyType.BACKSPACE || key.type == KeyType.SHIFT
         HapticsEngine.keyPress(this, inputView, settings, special)
-        if (ScriptHost.has("press") && !flags.isPassword) {
-            ScriptHost.emit("press", mapOf("label" to KeyboardGeometry.nameOf(key), "type" to key.type.name.lowercase()))
-        }
-        if (ScriptHost.has("typing") && !ScriptHost.privateMode) {
-            val stats = typingStats ?: TypingStats().also { typingStats = it }
-            val kind = when (key.type) {
-                KeyType.SPACE -> "space"
-                KeyType.BACKSPACE -> "backspace"
-                KeyType.ENTER -> "enter"
-                KeyType.SHIFT -> "shift"
-                KeyType.CHARACTER -> "letter"
-                else -> "other"
-            }
-            ScriptHost.emit("typing", stats.press(kind, SystemClock.uptimeMillis()))
-        } else {
-            typingStats = null
-        }
     }
 
     override fun keyUp() = HapticsEngine.release(this, settings)
@@ -2195,14 +2086,10 @@ class ComposeKeyboardService : InputMethodService(),
         }
         when (key.type) {
             KeyType.CHARACTER -> {
-                // клавиша-команда из раскладки плагина
-                key.action?.let { if (ScriptHost.runCommand(it)) return }
                 val typingShift = kb.shift
                 shiftBeforeKey = typingShift
                 val pi = panelInput
-                val typed = if (pi == null && ScriptHost.has("key") && !flags.isPassword) {
-                    ScriptHost.filterKey(text) ?: return
-                } else text
+                val typed = text
                 if (typingShift == ShiftState.SINGLE && typed.any { isWordLetter(it) || it.isDigit() }) kb.shift = ShiftState.OFF
                 if (pi != null) {
                     if (kb.panel == ActivePanel.TRANSLATE) {
@@ -2247,7 +2134,6 @@ class ComposeKeyboardService : InputMethodService(),
                 kb.panel == ActivePanel.GIF_SEARCH -> kb.panel = ActivePanel.GIF
                 kb.panel == ActivePanel.TRANSLATE && kb.translatorResult.isNotBlank() -> insertTranslation()
                 kb.panel == ActivePanel.AI_PROMPT -> aiTool("send")
-                kb.panel == ActivePanel.SCRIPT_INPUT -> scriptPromptDone(true)
                 else -> performEnter()
             }
             KeyType.SPACER -> Unit
@@ -2506,14 +2392,6 @@ class ComposeKeyboardService : InputMethodService(),
 
     override fun pickSuggestion(chip: SuggestionChipModel) {
         if (chip.isEmpty) return
-        if (chip.isCalculation) {
-            val result = editorCalculation()
-            if (result == chip.commitWord) {
-                HapticsEngine.keyPress(this, inputView, settings, false)
-                commitText(result)
-            }
-            return
-        }
         if (chip.commitWord == RESTORE_DELETED) {
             val d = deletedText
             deletedText = null
@@ -2527,14 +2405,6 @@ class ComposeKeyboardService : InputMethodService(),
             return
         }
         deletedText = null
-        // подсказки, которые показал мод со своим обработчиком: выбор достаётся ему
-        val pick = scriptPick
-        if (pick != null && kb.suggestions === scriptPickRow) {
-            HapticsEngine.keyPress(this, inputView, settings, false)
-            pick(chip.commitWord, kb.suggestions.indexOf(chip).let { listOf(1, 0, 2).getOrElse(it) { it } })
-            return
-        }
-        if (ScriptHost.has("pick") && !flags.isPassword && ScriptHost.cancelled("pick", mapOf("word" to chip.commitWord))) return
         HapticsEngine.keyPress(this, inputView, settings, false)
         // подсказка в переводчике заменяет слово под курсором (не только последнее)
         if (kb.panel == ActivePanel.TRANSLATE) {
@@ -2755,12 +2625,6 @@ class ComposeKeyboardService : InputMethodService(),
         val ic = currentInputConnection ?: return
         finishComposing(ic)
         var t = text.trim()
-        if (t.isEmpty()) return
-        // мод может заменить распознанное (строка) или не вставлять его (false)
-        if (ScriptHost.has("voice")) for (r in ScriptHost.emit("voice", mapOf("text" to t))) {
-            if (r == false) return
-            if (r is String) t = r.trim()
-        }
         if (t.isEmpty()) return
         if (kb.shift != ShiftState.OFF && kb.language.hasCase) t = t.replaceFirstChar { it.uppercase() }
         val before = runCatching { ic.getTextBeforeCursor(1, 0) }.getOrNull()?.lastOrNull()
@@ -3237,11 +3101,6 @@ class ComposeKeyboardService : InputMethodService(),
         schedulePredictions()
     }
 
-    override fun runScriptButton(pluginId: String, id: String) {
-        HapticsEngine.keyPress(this, inputView, settings, false)
-        ScriptHost.runButton(pluginId, id)
-    }
-
     override fun insertTranslation() {
         val result = kb.translatorResult
         if (result.isBlank()) return
@@ -3309,8 +3168,6 @@ class ComposeKeyboardService : InputMethodService(),
                 .remove("dismissed_clip_text")
                 .apply()
             addClip(text, stamp)
-            val entry = text
-            if (!ScriptHost.privateMode) ScriptHost.emit("clipboard", entry)
         }
     }
 
@@ -3400,11 +3257,7 @@ class ComposeKeyboardService : InputMethodService(),
     }
 
     private fun insertGlideWords(words: List<String>, tapLetter: String? = null) {
-        var best = words.first()
-        if (ScriptHost.has("glide")) for (r in ScriptHost.emit("glide", mapOf("word" to best, "alternatives" to words))) {
-            if (r == false) return
-            if (r is String && r.isNotBlank()) best = r
-        }
+        val best = words.first()
         panelInput?.let { t0 ->
             if (kb.panel == ActivePanel.TRANSLATE) {
                 val c = translatorCursor()
@@ -3597,262 +3450,6 @@ class ComposeKeyboardService : InputMethodService(),
                 }
             }
         }.onFailure { kb.pluginStatus = "✕ ${tr(a.title)}: ${it.message ?: tr("ошибка")}" }
-    }
-
-    // ------------------------------------------------------------------ ScriptBridge: что могут скрипты модов
-
-    override fun scriptCommit(text: String) = commitText(text)
-
-    override fun scriptDelete(before: Int, after: Int) {
-        val ic = currentInputConnection ?: return
-        finishComposing(ic)
-        ic.deleteSurroundingText(before, after)
-        expectUnknown()
-        undo = null
-        autoSpace = false
-        lastActionWasSpace = false
-        schedulePredictions()
-    }
-
-    override fun scriptTextBefore(n: Int): String = currentInputConnection?.getTextBeforeCursor(n, 0)?.toString().orEmpty()
-
-    override fun scriptTextAfter(n: Int): String = currentInputConnection?.getTextAfterCursor(n, 0)?.toString().orEmpty()
-
-    override fun scriptSelected(): String = currentInputConnection?.getSelectedText(0)?.toString().orEmpty()
-
-    override fun scriptSetSelection(start: Int, end: Int) {
-        val ic = currentInputConnection ?: return
-        finishComposing(ic)
-        ic.setSelection(max(0, start), max(0, end))
-        expectUnknown()
-        schedulePredictions()
-    }
-
-    override fun scriptKey(name: String) {
-        val ic = currentInputConnection ?: return
-        when (name) {
-            "space" -> typeSpace()
-            "backspace", "delete" -> deleteBackward()
-            "shift" -> toggleShift()
-            "language", "globe" -> toggleLanguage()
-            else -> pluginKey(ic, name)
-        }
-    }
-
-    override fun scriptLanguage(): String = kb.language.id
-
-    override fun scriptSetLanguage(id: String): Boolean {
-        val lang = Languages.byId(id) ?: return false
-        setLanguage(lang)
-        return true
-    }
-
-    override fun scriptShift(): String = when (kb.shift) {
-        ShiftState.OFF -> "off"
-        ShiftState.SINGLE -> "single"
-        ShiftState.CAPS_LOCK -> "caps"
-    }
-
-    override fun scriptSetShift(state: String) {
-        kb.shift = when (state.lowercase()) {
-            "single", "on" -> ShiftState.SINGLE
-            "caps", "lock" -> ShiftState.CAPS_LOCK
-            else -> ShiftState.OFF
-        }
-    }
-
-    override fun scriptField(): Map<String, Any?> {
-        val info = currentInputEditorInfo
-        val type = info?.inputType ?: 0
-        return mapOf(
-            "package" to (info?.packageName ?: ""),
-            "inputType" to type,
-            "password" to flags.isPassword,
-            "multiLine" to ((type and InputType.TYPE_TEXT_FLAG_MULTI_LINE) != 0),
-            "action" to when (kb.enterAction) {
-                EditorInfo.IME_ACTION_SEARCH -> "search"
-                EditorInfo.IME_ACTION_SEND -> "send"
-                EditorInfo.IME_ACTION_GO -> "go"
-                EditorInfo.IME_ACTION_DONE -> "done"
-                EditorInfo.IME_ACTION_NEXT -> "next"
-                else -> "enter"
-            },
-            "hint" to (info?.hintText?.toString() ?: "")
-        )
-    }
-
-    override fun scriptOpenPanel(id: String) {
-        if (id.startsWith("plugin:")) {
-            // "plugin:<id плагина>/<id панели>" — сразу нужная вкладка
-            val spec = id.removePrefix("plugin:")
-            kb.pluginTab = if ('/' in spec) "${spec.substringBefore('/')}#p:${spec.substringAfter('/')}" else "$spec#a"
-            if (kb.panel != ActivePanel.PLUGINS) togglePanel(ActivePanel.PLUGINS)
-            return
-        }
-        val panel = when (id.lowercase()) {
-            "emoji" -> ActivePanel.EMOJI
-            "clipboard" -> ActivePanel.CLIPBOARD
-            "translate", "translator" -> ActivePanel.TRANSLATE
-            "gif" -> ActivePanel.GIF
-            "voice" -> ActivePanel.VOICE
-            "plugins" -> ActivePanel.PLUGINS
-            else -> ActivePanel.KEYBOARD
-        }
-        if (panel == ActivePanel.KEYBOARD) {
-            if (kb.panel == ActivePanel.VOICE) voice.stop()
-            kb.panel = ActivePanel.KEYBOARD
-            kb.toolbarOpen = false
-        } else if (kb.panel != panel) togglePanel(panel)
-    }
-
-    override fun scriptStatus(text: String) {
-        kb.pluginStatus = text
-    }
-
-    override fun scriptVibrate(ms: Int) {
-        runCatching {
-            val vib = if (Build.VERSION.SDK_INT >= 31) (getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
-            else @Suppress("DEPRECATION") (getSystemService(Context.VIBRATOR_SERVICE) as Vibrator)
-            vib.vibrate(VibrationEffect.createOneShot(ms.toLong(), VibrationEffect.DEFAULT_AMPLITUDE))
-        }
-    }
-
-    override fun scriptClipboard(): List<String> = (kb.pinnedClips + kb.clipboard).distinct().filter { !ClipImages.isImage(it) }
-
-    override fun scriptCopy(text: String) {
-        runCatching { clipboardManager?.setPrimaryClip(android.content.ClipData.newPlainText("plugin", text)) }
-    }
-
-    /** Подсказки, которые мод показал со своим обработчиком выбора, и сама эта строка подсказок. */
-    private var scriptPick: ((String, Int) -> Unit)? = null
-    private var scriptPickRow: List<SuggestionChipModel>? = null
-
-    override fun scriptSuggestions(words: List<String>, pick: ((String, Int) -> Unit)?) {
-        val w = words.filter { it.isNotBlank() }
-        val row = listOf(
-            w.getOrNull(1)?.let { SuggestionChipModel(it, it, isKeepExact = true) } ?: SuggestionChipModel.EMPTY,
-            w.getOrNull(0)?.let { SuggestionChipModel(it, it, isPrimary = true, isKeepExact = true) } ?: SuggestionChipModel.EMPTY.copy(isPrimary = true),
-            w.getOrNull(2)?.let { SuggestionChipModel(it, it, isKeepExact = true) } ?: SuggestionChipModel.EMPTY
-        )
-        kb.suggestions = row
-        scriptPick = pick
-        scriptPickRow = if (pick != null) row else null
-    }
-
-    override fun scriptHide() = requestHideSelf(0)
-
-    /** Своё «набираемое» слово мода (подчёркнутое, как у обычного набора): так моды делают свои способы ввода. */
-    override fun scriptSetComposing(text: String) {
-        val ic = currentInputConnection ?: return
-        finishComposing(ic)
-        ic.setComposingText(text, 1)
-        expectUnknown()
-    }
-
-    override fun scriptFinishComposing() {
-        val ic = currentInputConnection ?: return
-        finishComposing(ic)
-        ic.finishComposingText()
-        expectUnknown()
-        schedulePredictions()
-    }
-
-    override fun scriptCursor(): List<Int> {
-        val ic = currentInputConnection ?: return emptyList()
-        val et = runCatching { ic.getExtractedText(android.view.inputmethod.ExtractedTextRequest(), 0) }.getOrNull() ?: return emptyList()
-        return listOf(et.startOffset + et.selectionStart, et.startOffset + et.selectionEnd)
-    }
-
-    override fun scriptAllText(): String {
-        val ic = currentInputConnection ?: return ""
-        val et = runCatching {
-            ic.getExtractedText(android.view.inputmethod.ExtractedTextRequest().apply { hintMaxChars = 100_000 }, 0)
-        }.getOrNull()
-        et?.text?.let { return it.toString() }
-        return scriptTextBefore(50_000) + scriptSelected() + scriptTextAfter(50_000)
-    }
-
-    override fun scriptReplaceSelection(text: String) {
-        val ic = currentInputConnection ?: return
-        finishComposing(ic)
-        ic.commitText(text, 1)
-        expectUnknown()
-        schedulePredictions()
-    }
-
-    override fun scriptReplaceAll(text: String) {
-        val ic = currentInputConnection ?: return
-        finishComposing(ic)
-        ic.beginBatchEdit()
-        ic.performContextMenuAction(android.R.id.selectAll)
-        ic.commitText(text, 1)
-        ic.endBatchEdit()
-        expectUnknown()
-        schedulePredictions()
-    }
-
-    /** Настоящее нажатие клавиши (с Ctrl, Alt, Shift, Meta): Ctrl+Z, Ctrl+B, F5, стрелки — что поймёт приложение. */
-    override fun scriptSendKey(code: Int, meta: Int) {
-        val ic = currentInputConnection ?: return
-        finishComposing(ic)
-        val now = SystemClock.uptimeMillis()
-        ic.sendKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_DOWN, code, 0, meta))
-        ic.sendKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_UP, code, 0, meta))
-        expectUnknown()
-    }
-
-    override fun scriptEditorAction(name: String) {
-        val ic = currentInputConnection ?: return
-        finishComposing(ic)
-        val action = when (name.lowercase()) {
-            "search" -> EditorInfo.IME_ACTION_SEARCH
-            "send" -> EditorInfo.IME_ACTION_SEND
-            "go" -> EditorInfo.IME_ACTION_GO
-            "next" -> EditorInfo.IME_ACTION_NEXT
-            "previous" -> EditorInfo.IME_ACTION_PREVIOUS
-            else -> EditorInfo.IME_ACTION_DONE
-        }
-        ic.performEditorAction(action)
-    }
-
-    /** Картинка от мода — как картинка из буфера: файлом в папке буфера и через commitContent. */
-    override fun scriptCommitImage(bytes: ByteArray, mime: String): Boolean {
-        val info = currentInputEditorInfo ?: return false
-        val ic = currentInputConnection ?: return false
-        if (EditorInfoCompat.getContentMimeTypes(info).none { ClipDescription.compareMimeTypes(mime, it) }) return false
-        return runCatching {
-            val dir = java.io.File(filesDir, "clips").apply { mkdirs() }
-            dir.listFiles { f -> f.name.startsWith("mod_") && System.currentTimeMillis() - f.lastModified() > 3_600_000L }?.forEach { it.delete() }
-            val ext = mime.substringAfter('/').substringBefore('+').ifEmpty { "png" }
-            val f = java.io.File(dir, "mod_${System.currentTimeMillis()}.$ext")
-            f.writeBytes(bytes)
-            val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", f)
-            val content = InputContentInfoCompat(uri, ClipDescription("image", arrayOf(mime)), null)
-            InputConnectionCompat.commitContent(ic, info, content, InputConnectionCompat.INPUT_CONTENT_GRANT_READ_URI_PERMISSION, null)
-        }.getOrDefault(false)
-    }
-
-    /** Куда вернуться, когда поле ввода мода закроется: на панель мода или к клавиатуре. */
-    private var promptBack = ActivePanel.KEYBOARD
-
-    /** Поле ввода мода: клавиатура печатает в него, пока оно открыто. */
-    override fun scriptPrompt(open: Boolean) {
-        if (open) {
-            if (kb.panel == ActivePanel.VOICE) voice.stop()
-            if (kb.panel != ActivePanel.SCRIPT_INPUT) promptBack = kb.panel
-            kb.symbolsPage = 0
-            kb.panel = ActivePanel.SCRIPT_INPUT
-            kb.toolbarOpen = false
-            schedulePredictions()
-        } else if (kb.panel == ActivePanel.SCRIPT_INPUT) {
-            kb.panel = promptBack
-        }
-    }
-
-    override fun scriptPromptDone(submit: Boolean) {
-        // обработчик мог сразу открыть следующее поле (диалог в несколько шагов) — тогда остаёмся в нём
-        val reopened = if (submit) ScriptHost.promptSubmit() else ScriptHost.promptClosed()
-        if (!reopened && kb.panel == ActivePanel.SCRIPT_INPUT) kb.panel = promptBack
     }
 
     override fun commitGif(gif: TenorGifResult) {

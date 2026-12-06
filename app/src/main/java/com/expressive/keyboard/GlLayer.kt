@@ -805,16 +805,9 @@ private class GlRenderer(private val st: SurfaceTexture, private val app: Contex
                 "iFrame" -> setFloats(un, floatArrayOf(frame.toFloat()))
                 "iResolution" -> setCached(un, floatArrayOf(w.toFloat(), h.toFloat(), 1f))
                 "iDensity" -> setCached(un, floatArrayOf(dens))
-                "iTouch" -> {
-                    // пиксели буфера, начало — левый верхний угол слоя; следит за пальцем сама клавиатура, подписка мода на pointer не нужна
-                    val down = !ScriptHost.privateMode && ModFx.pointerCount > 0
-                    val tx = if (down) (ModFx.lastX * dens - item.x * dens) * ratio else 0f
-                    val ty = if (down) (ModFx.lastY * dens - item.y * dens) * ratio else 0f
-                    setFloats(un, floatArrayOf(tx, ty, if (down) 1f else 0f))
-                }
-                "iTilt" -> setFloats(un, if (item.sensors && !ScriptHost.privateMode)
-                    floatArrayOf(ModSensors.tiltX, ModSensors.tiltY, ModSensors.tiltZ) else FloatArray(3))
-                "iAudio" -> setFloats(un, floatArrayOf(ScriptHost.glAudioLevel(item.pluginId)))
+                "iTouch" -> setFloats(un, floatArrayOf(0f, 0f, 0f))
+                "iTilt" -> setFloats(un, FloatArray(3))
+                "iAudio" -> setFloats(un, floatArrayOf(0f))
                 "iPrev" -> {
                     if (fbReady) {
                         GLES20.glActiveTexture(GLES20.GL_TEXTURE0)

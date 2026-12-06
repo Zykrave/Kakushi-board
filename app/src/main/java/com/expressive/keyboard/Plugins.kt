@@ -242,8 +242,8 @@ object ModConfig {
         }
     }
 
-    /** Кнопка настроек: мод получает событие option, значение не хранится. */
-    fun press(plugin: KeyboardPlugin, id: String) = ScriptHost.optionChanged(plugin.id, id, true)
+    /** Кнопка настроек: значение не хранится. */
+    fun press(plugin: KeyboardPlugin, id: String) {}
 
     /** Пресет: несколько значений сразу. Возвращает, сколько настроек изменилось. */
     fun setAll(context: Context, plugin: KeyboardPlugin, values: Map<String, Any?>): Int {
@@ -260,18 +260,15 @@ object ModConfig {
         if (changed.isEmpty()) return 0
         e.apply()
         revision++
-        changed.forEach { (k, v) -> ScriptHost.optionChanged(plugin.id, k, v) }
         return changed.size
     }
 
     fun set(context: Context, plugin: KeyboardPlugin, id: String, value: Any?) {
         val o = plugin.config.firstOrNull { it.id == id }
         val v = if (o != null) normalize(o, value) else value
-        // то же значение — без события: иначе мод, который в "option" снова вызывает setConfig, зациклится
         if (o != null && value != null && v == get(context, plugin, o)) return
         prefs(context, plugin.id).edit().also { put(it, id, v) }.apply()
         revision++
-        ScriptHost.optionChanged(plugin.id, id, v)
     }
 }
 
@@ -286,8 +283,6 @@ data class PluginTheme(
     val keyOpacity: Float? = null,
     val colors: Map<String, Int> = emptyMap()
 )
-
-enum class PluginScriptEngine { RHINO, QUICKJS }
 
 @Immutable
 data class KeyboardPlugin(
@@ -321,9 +316,6 @@ data class KeyboardPlugin(
     val skinJson: String? = null,
     /** Свои настройки мода (блок "config"). */
     val config: List<ModOption> = emptyList(),
-    val scriptEngine: PluginScriptEngine = PluginScriptEngine.RHINO,
-    val settingsLayout: SettingsLayoutSpec? = null,
-    val toolbarLayout: ToolbarLayoutSpec? = null,
     val display: String? = null
 ) {
     val usesNetwork: Boolean get() = "network" in permissions && (actions.any { it.type == PluginActionType.HTTP } || script != null)
@@ -490,9 +482,7 @@ object PluginParser {
         o.optJSONObject("icons")?.let { ic ->
             ic.keys().forEach { k ->
                 val v = ic.optString(k)
-                // путь к картинке внутри архива превращается в data URI
-                icons[k] = files[v]?.takeUnless { it.startsWith(PluginArchive.PREFIX) }
-                    ?.let { data -> "data:image/${v.substringAfterLast('.', "png")};base64,$data" } ?: v
+                icons[k] = files[v]?.let { data -> "data:image/${v.substringAfterLast('.', "png")};base64,$data" } ?: v
             }
         }
 
@@ -524,11 +514,6 @@ object PluginParser {
         ) {
             "Плагин пустой: нужны script, actions, shortcuts, symbols, theme, skin, settings, layouts, variants, icons, languages или dictionary"
         }
-        val scriptEngine = when (o.optString("scriptEngine", "rhino")) {
-            "rhino" -> PluginScriptEngine.RHINO
-            "quickjs" -> PluginScriptEngine.QUICKJS
-            else -> throw IllegalArgumentException("scriptEngine: expected rhino or quickjs")
-        }
         return KeyboardPlugin(
             id = id,
             name = name.take(40),
@@ -547,7 +532,6 @@ object PluginParser {
             layouts = layouts,
             variants = variants,
             script = script,
-            scriptEngine = scriptEngine,
             files = files,
             icons = icons,
             languages = languages,
@@ -555,8 +539,6 @@ object PluginParser {
             enabledByDefault = o.optBoolean("enabledByDefault", true),
             skinJson = o.optJSONObject("skin")?.toString(),
             config = parseConfig(o.optJSONArray("config")),
-            settingsLayout = if ("settings_layout" in perms) SettingsLayoutSpec.parse(o.optJSONObject("settingsLayout")) else null,
-            toolbarLayout = if ("toolbar_layout" in perms) ToolbarLayoutSpec.parse(o.optJSONObject("toolbarLayout"), id) else null,
             display = o.optString("display").takeIf { it in setOf("fullscreen", "landscape", "landscape-right", "floating") }
         )
     }
@@ -642,34 +624,7 @@ object PluginParser {
     }
 
     /** Архив .zip: plugin.json (или manifest.json) + main.js (или поле "main") + любые файлы (картинки, данные). */
-    fun zipToJson(bytes: ByteArray): String {
-        val entries = LinkedHashMap<String, ByteArray>()
-        var total = 0L
-        java.util.zip.ZipInputStream(bytes.inputStream()).use { zin ->
-            while (true) {
-                val e = zin.nextEntry ?: break
-                if (e.isDirectory) continue
-                val name = e.name.replace('\\', '/').trimStart('/')
-                require(!name.contains("..")) { "Недопустимый путь в архиве: $name" }
-                val output = java.io.ByteArrayOutputStream()
-                total += PluginArchive.copy(zin, output, PluginArchive.MAX_INLINE - total)
-                val data = output.toByteArray()
-                entries[name] = data
-            }
-        }
-        // если всё лежит в одной папке — убираем её из путей
-        val prefix = entries.keys.map { it.substringBefore('/', "") }.distinct().singleOrNull()?.takeIf { p -> p.isNotEmpty() && entries.keys.all { it.startsWith("$p/") } }
-        val files = if (prefix != null) entries.mapKeys { it.key.removePrefix("$prefix/") } else entries
-        val manifest = (files["plugin.json"] ?: files["manifest.json"])?.toString(Charsets.UTF_8)
-            ?: throw IllegalArgumentException("В архиве нет plugin.json")
-        val o = JSONObject(manifest.removePrefix("﻿"))
-        val main = o.optString("main", "main.js")
-        files[main]?.let { if (!o.has("script")) o.put("script", it.toString(Charsets.UTF_8)) }
-        val f = JSONObject()
-        for ((k, v) in files) if (k != "plugin.json" && k != "manifest.json" && k != main) f.put(k, android.util.Base64.encodeToString(v, android.util.Base64.NO_WRAP))
-        if (f.length() > 0) o.put("files", f)
-        return o.toString()
-    }
+    fun jsToJson(raw: String): String = raw
 
     /** Эмодзи/текст обрезается до 8 символов; "@значок" и data:image — целиком. */
     fun iconSpec(s: String): String = if (s.startsWith("@") || s.startsWith("data:image")) s.take(400_000) else s.take(8)
@@ -909,12 +864,6 @@ object PluginRepository {
         private set
     var errors by mutableStateOf<List<String>>(emptyList())
         private set
-    var settingsLayoutOwner by mutableStateOf<String?>(null)
-        private set
-    var toolbarLayoutOwner by mutableStateOf<String?>(null)
-        private set
-    val toolbarArranger: KeyboardPlugin?
-        get() = toolbarLayoutOwner?.let { id -> active.firstOrNull { it.id == id && it.toolbarLayout != null } }
 
     /** Активные плагины и их сокращения пересчитываются только при изменениях. */
     var active by mutableStateOf<List<KeyboardPlugin>>(emptyList())
@@ -956,8 +905,6 @@ object PluginRepository {
                 .onFailure { errs += "${f.name}: ${it.message}" }
         }
         val sp = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        settingsLayoutOwner = sp.getString("settings_layout_owner", null)
-        toolbarLayoutOwner = sp.getString("toolbar_layout_owner", null)
         var dis = sp.getStringSet("disabled", emptySet())?.toSet() ?: emptySet()
         val edit = sp.edit()
         var changed = false
@@ -993,14 +940,6 @@ object PluginRepository {
         val icons = LinkedHashMap<String, String>()
         for (p in act) for ((k, v) in p.icons) icons.putIfAbsent(k, v)
         IconStore.setManifestIcons(icons)
-        IconStore.dropScripted(act.map { it.id }.toSet())
-        ScriptHost.reload(context, act)
-        val map = HashMap<String, String>()
-        for (p in act) for ((k, v) in p.shortcuts) map.putIfAbsent(k.lowercase(), v)
-        hasSymbolShortcuts = map.keys.any { k -> k.any { !it.isLetter() } }
-        shortcuts = map
-        val lay = HashMap<String, List<KeyRow>>()
-        val vars = HashMap<String, List<String>>()
         for (p in act) {
             for ((k, v) in p.layouts) lay.putIfAbsent(k, v)
             for ((k, v) in p.variants) vars.putIfAbsent(k, v)
@@ -1010,8 +949,8 @@ object PluginRepository {
     }
 
     /** Оформление, выбранное в настройках, если его плагин включён (без настроек темы и акцента). */
-    fun activeSkin(settings: KeyboardSettings): KeyboardSkin? = ScriptHost.skinOverride
-        ?: if (settings.skinPlugin.isEmpty()) null else active.firstOrNull { it.id == settings.skinPlugin }?.skin
+    fun activeSkin(settings: KeyboardSettings): KeyboardSkin? =
+        if (settings.skinPlugin.isEmpty()) null else active.firstOrNull { it.id == settings.skinPlugin }?.skin
 
     /** Плагин выбранного оформления. */
     fun skinPlugin(settings: KeyboardSettings): KeyboardPlugin? =
@@ -1024,10 +963,6 @@ object PluginRepository {
     }
 
     private fun baseSkin(settings: KeyboardSettings, dark: Boolean): KeyboardSkin? {
-        ScriptHost.skinOverride?.let { o ->
-            val m = o.forMode(dark)
-            return if (settings.userAccent != 0) ThemeOptions.recolor(m, androidx.compose.ui.graphics.Color(settings.userAccent), settings.colorAccentText) else m
-        }
         val p = skinPlugin(settings) ?: return null
         return ThemeOptions.resolve(p, settings, dark)
     }
@@ -1043,18 +978,6 @@ object PluginRepository {
 
     fun isEnabled(id: String) = id !in disabled
 
-    fun setSettingsLayoutOwner(context: Context, id: String?) {
-        settingsLayoutOwner = id
-        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .edit().putString("settings_layout_owner", id).apply()
-    }
-
-    fun setToolbarLayoutOwner(context: Context, id: String?) {
-        toolbarLayoutOwner = id
-        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .edit().putString("toolbar_layout_owner", id).apply()
-    }
-
     fun setEnabled(context: Context, id: String, enabled: Boolean) {
         disabled = if (enabled) disabled - id else disabled + id
         context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putStringSet("disabled", disabled).apply()
@@ -1066,106 +989,25 @@ object PluginRepository {
         val app = context.applicationContext
         val input = app.contentResolver.openInputStream(uri)?.buffered() ?: error("Не удалось открыть файл")
         input.use {
-            it.mark(2)
-            val zip = it.read() == 'P'.code && it.read() == 'K'.code
-            it.reset()
-            if (!zip) {
-                val out = java.io.ByteArrayOutputStream()
-                PluginArchive.copy(it, out, MAX_FILE.toLong())
-                importText(app, out.toString(Charsets.UTF_8.name())).getOrThrow()
-            } else {
-                val temp = File.createTempFile("plugin-", ".zip", app.cacheDir)
-                try {
-                    temp.outputStream().use { output -> PluginArchive.copy(it, output, PluginArchive.MAX_ZIP) }
-                    PluginArchive.prepare(app, temp) { json -> installText(app, json, archive = true) }
-                } finally {
-                    temp.delete()
-                }
-            }
+            val bytes = it.readBytes()
+            require(bytes.size <= MAX_FILE) { "Файл слишком большой" }
+            importText(app, String(bytes, Charsets.UTF_8)).getOrThrow()
         }
-    }
-
-    private fun pluginText(bytes: ByteArray): String =
-        if (bytes.size > 4 && bytes[0] == 'P'.code.toByte() && bytes[1] == 'K'.code.toByte()) PluginParser.zipToJson(bytes)
-        else String(bytes, Charsets.UTF_8)
-
-    fun previewLink(url: String): Pair<String, KeyboardPlugin> {
-        val json = pluginJson(pluginText(PluginLink.download(url, MAX_FILE)))
-        return json to PluginParser.parse(json, false)
-    }
-
-    fun linkSource(context: Context, id: String): String? =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("source.$id", null)
-
-    fun setLinkSource(context: Context, id: String, url: String?) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putString("source.$id", url?.let { PluginLink.normalize(it).toExternalForm() }).apply()
-    }
-
-    private fun pluginJson(raw: String): String {
-        val clean = raw.removePrefix("\uFEFF").trim()
-        return if (clean.startsWith("{")) clean else PluginParser.jsToJson(clean)
     }
 
     fun exportTo(context: Context, plugin: KeyboardPlugin, uri: Uri, javascript: Boolean): Result<Unit> = runCatching {
-        require(!plugin.builtIn)
+        require(!plugin.builtIn && !javascript)
         val app = context.applicationContext
-        val file = File(File(app.filesDir, DIR), "${plugin.id}.json")
-        val raw = file.readText()
-        if (plugin.files.values.any { it.startsWith(PluginArchive.PREFIX) }) {
-            require(!javascript)
-            val manifest = JSONObject(raw)
-            val main = generateSequence("main.js") { "_$it" }.first { it !in plugin.files }
-            val script = manifest.optString("script")
-            manifest.remove("files")
-            manifest.put("main", main)
-            requireNotNull(app.contentResolver.openOutputStream(uri)).use { output ->
-                java.util.zip.ZipOutputStream(output.buffered()).use { zip ->
-                    fun write(name: String, content: ByteArray) {
-                        zip.putNextEntry(java.util.zip.ZipEntry(name))
-                        zip.write(content)
-                        zip.closeEntry()
-                    }
-                    manifest.remove("script")
-                    write("plugin.json", manifest.toString().toByteArray())
-                    if (script.isNotEmpty()) write(main, script.toByteArray())
-                    for ((name, value) in plugin.files) {
-                        val resource = PluginArchive.file(app, plugin.id, value)
-                        if (resource == null) {
-                            write(name, requireNotNull(PluginArchive.bytes(app, plugin.id, value, PluginArchive.MAX_INLINE)))
-                        } else {
-                            zip.putNextEntry(java.util.zip.ZipEntry(name))
-                            resource.inputStream().use { it.copyTo(zip) }
-                            zip.closeEntry()
-                        }
-                    }
-                }
-            }
-            return@runCatching Unit
-        }
-        val output = if (javascript) {
-            val manifest = JSONObject(raw)
-            require((manifest.optJSONObject("files")?.length() ?: 0) == 0)
-            val script = manifest.getString("script")
-            manifest.remove("script")
-            manifest.remove("files")
-            val header = manifest.toString().replace("*/", "*\\u002f")
-            "/* @plugin $header */\n$script"
-        } else raw
-        requireNotNull(app.contentResolver.openOutputStream(uri)).bufferedWriter().use { it.write(output) }
+        val raw = File(File(app.filesDir, DIR), "${plugin.id}.json").readText()
+        requireNotNull(app.contentResolver.openOutputStream(uri)).bufferedWriter().use { it.write(raw) }
     }
 
-    /** JSON плагина или исходник мода .js с манифестом в комментарии /* @plugin {…} */. */
+    /** JSON плагина. */
     @Synchronized
     fun importText(context: Context, raw: String): Result<KeyboardPlugin> = runCatching {
-        installText(context, raw, archive = false)
-    }
-
-    private fun installText(context: Context, raw: String, archive: Boolean): KeyboardPlugin {
         val app = context.applicationContext
-        val json = pluginJson(raw)
+        val json = raw.removePrefix("\uFEFF").trim()
         val plugin = PluginParser.parse(json, false)
-        require(archive || plugin.files.values.none { it.startsWith(PluginArchive.PREFIX) })
         require(plugins.none { it.builtIn && it.id == plugin.id }) { "id «${plugin.id}» занят встроенным плагином" }
         val dir = File(app.filesDir, DIR).apply { mkdirs() }
         val manifest = android.util.AtomicFile(File(dir, "${plugin.id}.json"))
@@ -1177,14 +1019,9 @@ object PluginRepository {
             manifest.failWrite(stream)
             throw failure
         }
-        if (!archive) PluginArchive.clear(app, plugin.id)
-        if (settingsLayoutOwner == plugin.id) setSettingsLayoutOwner(app, null)
-        if (toolbarLayoutOwner == plugin.id) setToolbarLayoutOwner(app, null)
-        if (MediaBridge.isGranted(app, plugin.id)) MediaBridge.setGranted(app, plugin.id, false)
-        ModScreenGrant.set(app, plugin.id, false)
         if (plugin.id in disabled) setEnabled(app, plugin.id, true)
         reload(app)
-        return plugin
+        return@runCatching plugin
     }
 
     @Synchronized
@@ -1192,12 +1029,6 @@ object PluginRepository {
         val app = context.applicationContext
         File(File(app.filesDir, DIR), "$id.json").delete()
         UserPictures.clearAll(app, id)
-        PluginArchive.clear(app, id)
-        setLinkSource(app, id, null)
-        if (settingsLayoutOwner == id) setSettingsLayoutOwner(app, null)
-        if (toolbarLayoutOwner == id) setToolbarLayoutOwner(app, null)
-        if (MediaBridge.isGranted(app, id)) MediaBridge.setGranted(app, id, false)
-        ModScreenGrant.set(app, id, false)
         reload(app)
     }
 

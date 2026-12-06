@@ -158,8 +158,7 @@ fun KeyboardRoot(
     onBackground: (Color, Boolean) -> Unit,
     onWindowBlur: (Int, Color, Float) -> Unit = { _, _, _ -> },
     /** Плавающая клавиатура: её границы в окне (только там окно ловит касания); null — обычная, внизу. */
-    onFloatBounds: (android.graphics.Rect?) -> Unit = {},
-    onModBounds: (android.graphics.Rect?, android.graphics.Rect?) -> Unit = { _, _ -> }
+    onFloatBounds: (android.graphics.Rect?) -> Unit = {}
 ) {
     val prefs by KeyboardPrefs.observe()
     val raw = remember(prefs, PowerState.saver) { prefs.forPower(PowerState.saver) }
@@ -170,13 +169,11 @@ fun KeyboardRoot(
         else -> systemDark
     }
     val activePlugins = PluginRepository.active
-    val scriptSkin = ScriptHost.skinOverride
     // тема с её настройками и в акцентном цвете пользователя; пересчёт — только когда что-то из этого меняется
-    val skin = remember(activePlugins, scriptSkin, raw.skinPlugin, raw.skinOptions, raw.userAccent, raw.colorAccentText, raw.keyOpacity, raw.liquidGlass, dark) {
+    val skin = remember(activePlugins, raw.skinPlugin, raw.skinOptions, raw.userAccent, raw.colorAccentText, raw.keyOpacity, raw.liquidGlass, dark) {
         PluginRepository.resolvedSkin(raw, dark)
     }
     val configuration = LocalConfiguration.current
-    val modScreen = ScriptHost.modScreen
     val landscape = configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
     val floating = raw.floating
     val settings = remember(raw, skin, landscape, configuration.screenHeightDp) {
@@ -210,7 +207,7 @@ fun KeyboardRoot(
             else -> skin?.windowBlur?.let { if (raw.windowBlurDp != 32f) raw.windowBlurDp else it }
         }
         // размытие окна плавающей клавиатуре не подходит: окно во весь экран, размылось бы всё приложение
-        val blurDp = wantBlur?.takeIf { it > 0f && blurSupported && !hasMedia && !floating && modScreen == null }
+        val blurDp = wantBlur?.takeIf { it > 0f && blurSupported && !hasMedia && !floating }
         // дымка поверх размытия: у темы своя, иначе — полупрозрачный фон клавиатуры
         val blurTint0 = skin?.blurTint ?: palette.background.copy(alpha = if (palette.background.luminance() < 0.5f) 0.62f else 0.55f)
         // прозрачный фон: сквозь клавиатуру видно приложение, остаются только клавиши
@@ -259,7 +256,6 @@ fun KeyboardRoot(
             backdrop.bitmap = bmp
         }
         CompositionLocalProvider(LocalSkin provides skin, LocalBackdrop provides backdrop) {
-          ModScreenFrame(modScreen, palette, font, onModBounds, normal = {
           FloatingFrame(floating, settings, safeEdges, palette, corner, onFloatBounds) { keyHeight ->
             Surface(
                 modifier = Modifier.fillMaxWidth(),
@@ -313,10 +309,6 @@ fun KeyboardRoot(
                     AiGlowOverlay(state.aiBusy, state.aiDone, palette, font)
                 }
             }
-          }
-          }) { screen, rotated ->
-              val screenSettings = if (rotated) settings.forLandscape(configuration.screenWidthDp) else settings
-              KeyboardScreen(state, actions, voice, screenSettings, palette, font, screen)
           }
         }
     }
@@ -474,16 +466,11 @@ internal fun KeyboardScreen(
     voice: VoiceInput,
     settings: KeyboardSettings,
     palette: KeyPalette,
-    font: FontFamily,
-    modScreen: ModScreen? = null
+    font: FontFamily
 ) {
     val popup = remember { PopupController() }
     val glide = remember { GlideController() }
     val layer = remember { CoordsHolder() }
-    DisposableEffect(settings.dynamicShadows) {
-        ScriptHost.setDynamicShadows(settings.dynamicShadows)
-        onDispose { if (settings.dynamicShadows) ScriptHost.setDynamicShadows(false) }
-    }
     val spec = remember(settings.shapePreset, settings.waveCount, settings.waveAmplitudePercent, settings.shapeAmount) { settings.accentSpec().accent(settings) }
     val panel = state.panel
     val lang = remember(state.language, settings.langLayouts, Languages.extra) {
@@ -508,28 +495,17 @@ internal fun KeyboardScreen(
         onDispose { if (KeyboardGeometry.layer === layer) KeyboardGeometry.layer = null }
     }
     val gap = if (settings.landscape) 4.dp else 8.dp
-    var keyAreaHeight by remember(modScreen) { mutableIntStateOf(0) }
 
     Box(
-        (if (modScreen == null) Modifier.fillMaxWidth() else Modifier.fillMaxSize()).onGloballyPositioned { layer.coords = it }
-            .then(if (ModFx.wantsPointer) Modifier.modPointerWatch() else Modifier)
+        Modifier.fillMaxWidth().onGloballyPositioned { layer.coords = it }
     ) {
-        // слой мода под клавишами — первым, чтобы клавиши легли поверх
-        ScriptBackgroundLayer()
-        modScreen?.panel?.let {
-            ScriptPanelView(it, palette, font, Modifier.fillMaxSize().padding(
-                top = 52.dp, bottom = with(density) { keyAreaHeight.toDp() }
-            ))
-        }
         GlassMergeLayer(
             settings.glassMerge && LocalSkin.current?.usesGlass == true,
             palette.background,
             settings.cornerRadiusDp
         )
-        if (modScreen?.keys != false) Column(
+        Column(
             modifier = Modifier.fillMaxWidth().align(Alignment.BottomCenter)
-                .then(if (modScreen?.panel != null) Modifier.onSizeChanged { keyAreaHeight = it.height } else Modifier)
-                .then(if (ModFx.layerActive) Modifier.modKeyboardLayer() else Modifier)
                 .padding(horizontal = settings.sidePaddingDp.dp, vertical = gap),
             verticalArrangement = Arrangement.spacedBy(gap)
         ) {
@@ -549,7 +525,6 @@ internal fun KeyboardScreen(
             if (panel == ActivePanel.EMOJI_SEARCH) EmojiSearchBar(state, actions, settings, palette, font)
             if (panel == ActivePanel.GIF_SEARCH) GifSearchBar(state, actions, palette, font)
             if (panel == ActivePanel.AI_WRITE || panel == ActivePanel.AI_PROMPT) AiWriteBar(state, actions, palette, font)
-            if (panel == ActivePanel.SCRIPT_INPUT) ScriptInputBar(actions, palette, font)
             Box(Modifier.fillMaxWidth().height(bodyHeight)) {
                 val targetBody = when (panel) {
                     ActivePanel.EMOJI, ActivePanel.GIF, ActivePanel.CLIPBOARD, ActivePanel.VOICE, ActivePanel.PLUGINS ->
@@ -588,10 +563,7 @@ internal fun KeyboardScreen(
             }
         }
         GlideTrailLayer(glide, trailColor, settings.glideTrail)
-        ScriptOverlayLayer()
         PopupLayer(popup, palette, font, spec.decor(settings), settings.animPopup, settings.pressAnimSpeed, settings.popupStyle)
-        ScriptFrameTicker()
-        ModFxTicker()
     }
 }
 
@@ -814,12 +786,11 @@ private fun KeyGrid(
     val shift = state.shift
     val enter = state.enterAction
     val pluginLayouts = PluginRepository.layouts
-    val scriptLayouts = ScriptHost.layoutOverrides
     val langLabels = remember(settings.languages, Languages.extra) { Languages.enabled(settings).map { it.label } }
     val split = !state.numberPad && !settings.floating && settings.landscape && settings.landscapeSplit
     val letterRows = remember(
         lang, lang.rows, page, settings.showNumberRow, settings.showGlobeKey, settings.showEmojiKey, settings.punctuationKeys,
-        settings.spaceLeftKey, settings.spaceRightKey, langLabels, pluginLayouts, scriptLayouts, settings.userLayouts
+        settings.spaceLeftKey, settings.spaceRightKey, langLabels, pluginLayouts, settings.userLayouts
     ) {
         KeyboardLayouts.rows(
             lang, page, settings.showNumberRow, settings.showGlobeKey, settings.showEmojiKey, settings.punctuationKeys,

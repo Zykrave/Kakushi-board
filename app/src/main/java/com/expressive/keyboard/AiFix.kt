@@ -1,20 +1,6 @@
 package com.expressive.keyboard
 
 import android.content.Context
-import com.anthropic.client.AnthropicClient
-import com.anthropic.client.okhttp.AnthropicOkHttpClient
-import com.anthropic.errors.AnthropicIoException
-import com.anthropic.errors.AnthropicServiceException
-import com.anthropic.errors.PermissionDeniedException
-import com.anthropic.errors.RateLimitException
-import com.anthropic.errors.UnauthorizedException
-import com.anthropic.models.messages.MessageCreateParams
-import com.anthropic.models.messages.OutputConfig
-import com.google.mlkit.genai.common.FeatureStatus
-import com.google.mlkit.genai.proofreading.Proofreader
-import com.google.mlkit.genai.proofreading.ProofreaderOptions
-import com.google.mlkit.genai.proofreading.Proofreading
-import com.google.mlkit.genai.proofreading.ProofreadingRequest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -22,7 +8,6 @@ import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
-import java.util.concurrent.TimeUnit
 
 // ============================================================================
 // ИСПРАВЛЕНИЕ ТЕКСТА
@@ -35,7 +20,6 @@ import java.util.concurrent.TimeUnit
 
 enum class AiProvider(val id: String, val title: String) {
     AUTO("AUTO", "Авто"),
-    NANO("NANO", "На телефоне"),
     GEMINI("GEMINI", "Gemini"),
     CLAUDE("CLAUDE", "Claude"),
     OPENAI("OPENAI", "OpenAI"),
@@ -260,7 +244,7 @@ object AiFix {
 
     private fun ask(t: AiTarget, system: String, user: String, keys: AiKeys): String = when (t.provider) {
         AiProvider.GEMINI -> gemini(user, keys.gemini.trim(), system, keys.models.gemini.ifBlank { GEMINI_MODEL })
-        AiProvider.CLAUDE -> claude(user, keys.claude.trim(), system, keys.models.claude.ifBlank { CLAUDE_MODEL })
+        AiProvider.CLAUDE -> anthropicHttp("https://api.anthropic.com/v1", keys.models.claude.ifBlank { CLAUDE_MODEL }, user, keys.claude.trim(), "Claude", system)
         AiProvider.OPENAI -> openAiCompatible("https://api.openai.com/v1", keys.models.openai.ifBlank { OPENAI_MODEL }, user, keys.openai.trim(), "OpenAI", system)
         AiProvider.GROQ -> openAiCompatible("https://api.groq.com/openai/v1", keys.models.groq.ifBlank { GROQ_MODEL }, user, keys.groq.trim(), "Groq", system)
         AiProvider.OPENROUTER -> openAiCompatible("https://openrouter.ai/api/v1", keys.models.openrouter.ifBlank { OPENROUTER_MODEL }, user, keys.openrouter.trim(), "OpenRouter", system)
@@ -319,7 +303,7 @@ object AiFix {
             if (text.isBlank()) return@withContext Result.failure(IllegalArgumentException(tr("Нет текста")))
             if (text.length > MAX_CHARS) return@withContext Result.failure(IllegalArgumentException(tr("Слишком длинный текст")))
             val order = when (keys.provider) {
-                AiProvider.AUTO -> listOf(AiTarget(AiProvider.NANO)) + llmOrder(keys) + AiTarget(AiProvider.LANGUAGETOOL)
+                AiProvider.AUTO -> llmOrder(keys) + AiTarget(AiProvider.LANGUAGETOOL)
                 AiProvider.CUSTOM -> listOf(AiTarget(AiProvider.CUSTOM, keys.selectedCustom))
                 else -> listOf(AiTarget(keys.provider))
             }
@@ -341,9 +325,11 @@ object AiFix {
 
     private fun run(t: AiTarget, context: Context, text: String, keys: AiKeys, lang: String): String = when (val p = t.provider) {
         AiProvider.CUSTOM -> custom(t.custom ?: throw Skip(tr("Свой сервис не найден")), text, SYSTEM)
-        AiProvider.NANO -> nano(context, text, lang)
         AiProvider.GEMINI -> gemini(text, keys.gemini.trim().ifBlank { throw Skip(tr("Не задан ключ {0}", "Gemini")) }, SYSTEM, keys.models.gemini.ifBlank { GEMINI_MODEL })
-        AiProvider.CLAUDE -> claude(text, keys.claude.trim().ifBlank { throw Skip(tr("Не задан ключ {0}", "Claude")) }, SYSTEM, keys.models.claude.ifBlank { CLAUDE_MODEL })
+        AiProvider.CLAUDE -> anthropicHttp(
+            "https://api.anthropic.com/v1", keys.models.claude.ifBlank { CLAUDE_MODEL }, text,
+            keys.claude.trim().ifBlank { throw Skip(tr("Не задан ключ {0}", "Claude")) }, "Claude", SYSTEM
+        )
         AiProvider.OPENAI -> openAiCompatible(
             "https://api.openai.com/v1", keys.models.openai.ifBlank { OPENAI_MODEL }, text,
             keys.openai.trim().ifBlank { throw Skip(tr("Не задан ключ {0}", "OpenAI")) }, "OpenAI"
@@ -358,113 +344,6 @@ object AiFix {
         )
         AiProvider.LANGUAGETOOL -> languageTool(text, lang)
         AiProvider.AUTO -> throw IllegalStateException("auto")
-    }
-
-    // ------------------------------------------------------------------ Gemini Nano на телефоне
-
-    private val NANO_LANGS = mapOf(
-        "en" to ProofreaderOptions.Language.ENGLISH, "ja" to ProofreaderOptions.Language.JAPANESE,
-        "de" to ProofreaderOptions.Language.GERMAN, "fr" to ProofreaderOptions.Language.FRENCH,
-        "it" to ProofreaderOptions.Language.ITALIAN, "es" to ProofreaderOptions.Language.SPANISH,
-        "ko" to ProofreaderOptions.Language.KOREAN
-    )
-
-    @Volatile private var nanoClient: Proofreader? = null
-    @Volatile private var nanoLang = -1
-    /** Языки, для которых исправление на телефоне недоступно: не ждём проверку по 10 секунд при каждом нажатии. */
-    private val nanoUnavailable = java.util.concurrent.ConcurrentHashMap.newKeySet<Int>()
-
-    /** Состояние исправления на телефоне (FeatureStatus) для языка или null, если язык не поддерживается. */
-    suspend fun nanoStatus(context: Context, lang: String): Int? = withContext(Dispatchers.IO) {
-        val l = NANO_LANGS[lang] ?: return@withContext null
-        runCatching { proofreader(context, l).checkFeatureStatus().get(10, TimeUnit.SECONDS) }.getOrNull()
-    }
-
-    private fun proofreader(context: Context, l: Int): Proofreader = synchronized(this) {
-        nanoClient?.takeIf { nanoLang == l } ?: run {
-            runCatching { nanoClient?.close() }
-            Proofreading.getClient(
-                ProofreaderOptions.builder(context.applicationContext)
-                    .setInputType(ProofreaderOptions.InputType.KEYBOARD)
-                    .setLanguage(l)
-                    .build()
-            ).also {
-                nanoClient = it
-                nanoLang = l
-            }
-        }
-    }
-
-    private fun nano(context: Context, text: String, lang: String): String {
-        val l = NANO_LANGS[lang] ?: throw Skip(tr("Исправление на телефоне не поддерживает этот язык"))
-        if (l in nanoUnavailable) throw Skip(tr("Исправление на телефоне недоступно"))
-        val pr = try {
-            proofreader(context, l)
-        } catch (e: Throwable) {
-            nanoUnavailable += l
-            throw Skip(tr("Исправление на телефоне недоступно"))
-        }
-        val status = runCatching { pr.checkFeatureStatus().get(5, TimeUnit.SECONDS) }.getOrNull()
-        if (status == null || status == FeatureStatus.UNAVAILABLE) {
-            nanoUnavailable += l
-            throw Skip(tr("Исправление на телефоне недоступно"))
-        }
-        // модель ещё не скачана — первый запрос скачает её сам; ждём дольше
-        val wait = if (status == FeatureStatus.AVAILABLE) 30L else 180L
-        val result = try {
-            pr.runInference(ProofreadingRequest.builder(text).build()).get(wait, TimeUnit.SECONDS)
-        } catch (e: Throwable) {
-            throw Skip(tr("Исправление на телефоне не сработало"))
-        }
-        return result.results.firstOrNull()?.text?.trim()?.takeIf { it.isNotEmpty() } ?: text
-    }
-
-    // ------------------------------------------------------------------ Claude (SDK Anthropic)
-
-    @Volatile private var claudeClient: AnthropicClient? = null
-    @Volatile private var claudeKey = ""
-
-    private fun claudeClient(key: String): AnthropicClient = synchronized(this) {
-        // клавиатура не может ждать минутами: короткий таймаут и одна повторная попытка
-        claudeClient?.takeIf { claudeKey == key } ?: AnthropicOkHttpClient.builder().apiKey(key)
-            .timeout(java.time.Duration.ofSeconds(30)).maxRetries(1).build().also {
-                claudeClient = it
-                claudeKey = key
-            }
-    }
-
-    private fun claude(text: String, key: String, system: String = SYSTEM, model: String = CLAUDE_MODEL): String = try {
-        fun params(effort: Boolean) = MessageCreateParams.builder()
-            .model(model)
-            .maxTokens(16000L)
-            .system(system)
-            .apply {
-                // простая правка: низкое усилие — быстрее ответ (не все модели принимают этот параметр)
-                if (effort) outputConfig(OutputConfig.builder().effort(OutputConfig.Effort.LOW).build())
-            }
-            .addUserMessage(text)
-            .build()
-        val msg = try {
-            claudeClient(key).messages().create(params(true))
-        } catch (e: com.anthropic.errors.BadRequestException) {
-            // модель не знает параметр «усилие» — повторяем без него
-            claudeClient(key).messages().create(params(false))
-        }
-        if (msg.stopReason().map { it.toString() }.orElse("") == "refusal") {
-            throw IllegalStateException(tr("Claude отказался обработать этот текст"))
-        }
-        msg.content().mapNotNull { b -> b.text().map { it.text() }.orElse(null) }.joinToString("").trim()
-            .ifEmpty { throw IllegalStateException(tr("Пустой ответ")) }
-    } catch (e: UnauthorizedException) {
-        throw IllegalStateException(tr("Неверный ключ {0}", "Claude"))
-    } catch (e: PermissionDeniedException) {
-        throw IllegalStateException(tr("Ключу {0} не хватает прав", "Claude"))
-    } catch (e: RateLimitException) {
-        throw IllegalStateException(tr("Слишком много запросов — попробуйте через минуту"))
-    } catch (e: AnthropicServiceException) {
-        throw IllegalStateException(tr("Ошибка {0}: {1}", "Claude", e.statusCode()) + (e.message?.let { " — " + it.take(160) } ?: ""))
-    } catch (e: AnthropicIoException) {
-        throw IllegalStateException(tr("Нет соединения с сервером"))
     }
 
     // ------------------------------------------------------------------ Gemini API, OpenAI, Groq (HTTP)

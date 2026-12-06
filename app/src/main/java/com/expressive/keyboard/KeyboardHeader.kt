@@ -148,7 +148,7 @@ import kotlin.math.sqrt
 // ============================================================================
 
 /** Что сейчас в строке над клавиатурой. */
-internal enum class HeaderMode { TOOLS, CANDIDATES, INLINE, OFFER, CALCULATION, SUGGESTIONS }
+internal enum class HeaderMode { TOOLS, CANDIDATES, INLINE, OFFER, SUGGESTIONS }
 
 @Composable
 internal fun HeaderBar(
@@ -173,12 +173,10 @@ internal fun HeaderBar(
     }
     val compactOffer = visibleOffer != null && state.clipOfferCollapsed &&
         !state.clipOfferSecret && settings.clipboardCompactOffer in setOf("LEFT", "RIGHT") && !state.toolbarOpen
-    val showCalculation = panel == ActivePanel.KEYBOARD && !state.toolbarOpen &&
-        settings.inlineCalculator && state.calculation != null
     val offer = visibleOffer.takeIf {
         !compactOffer &&
         (settings.clipboardOfferPosition == "SUGGESTIONS" || state.clipOfferSecret || it?.let(ClipImages::isImage) == true) &&
-            inline == null && !state.toolbarOpen && !showCandidates && !showCalculation
+            inline == null && !state.toolbarOpen && !showCandidates
     }
     if (visibleOffer != null && offer == null && !compactOffer && settings.clipboardOfferPosition != "SUGGESTIONS") {
         ClipOfferStrip(visibleOffer, actions, palette, font, secret = state.clipOfferSecret)
@@ -248,7 +246,6 @@ internal fun HeaderBar(
             contentAlignment = Alignment.Center
         ) {
             val mode = when {
-                showCalculation -> HeaderMode.CALCULATION
                 tools -> HeaderMode.TOOLS
                 showCandidates -> HeaderMode.CANDIDATES
                 inline != null -> HeaderMode.INLINE
@@ -263,9 +260,6 @@ internal fun HeaderBar(
                     HeaderMode.CANDIDATES -> CandidateStrip(candidates, actions, palette, font)
                     HeaderMode.INLINE -> inline?.let { InlineSuggestionStrip(it) }
                     HeaderMode.OFFER -> offer?.let { ClipOfferStrip(it, actions, palette, font, secret = state.clipOfferSecret) }
-                    HeaderMode.CALCULATION -> state.calculation?.let {
-                        SuggestionStrip(listOf(SuggestionChipModel.EMPTY, it, SuggestionChipModel.EMPTY), actions, palette, font)
-                    }
                     HeaderMode.SUGGESTIONS -> SuggestionStrip(state.suggestions, actions, palette, font)
                 }
             }
@@ -670,7 +664,6 @@ object Toolbar {
                 if (a.pinned) add(ToolDef("pin:${p.id}#$i", tr(a.title), if (a.icon == "@layout_swap") "layout_swap" else null, null, a.icon))
             }
         }
-        for (b in ScriptHost.buttons) if (b.toolbar) add(ToolDef("btn:${b.pluginId}:${b.id}", tr(b.title), null, null, b.icon))
         add(ToolDef("translate", tr("Переводчик"), "translate", Icons.Rounded.Translate, null))
         add(ToolDef("ai_fix", tr("Исправить текст"), "ai_fix", Icons.Rounded.AutoFixHigh, null))
         add(ToolDef("gif", "GIF", "gif", Icons.Rounded.GifBox, null))
@@ -713,16 +706,14 @@ internal fun ToolbarPill(state: KeyboardState, actions: KeyboardActions, setting
     val fg = chipStyle?.text ?: palette.onFunc
     val catalog = Toolbar.catalog()
     val byId = remember(catalog) { catalog.associateBy { it.id } }
-    val toolbarLayout = PluginRepository.toolbarArranger?.toolbarLayout
-    val ids = remember(catalog, settings.toolbarOrder, settings.toolbarHidden, toolbarLayout) {
+    val ids = remember(catalog, settings.toolbarOrder, settings.toolbarHidden) {
         val available = catalog.map { it.id }
         val hidden = settings.toolbarHiddenSet
-        toolbarLayout?.arrange(available, settings.toolbarOrderList, hidden)
-            ?: Toolbar.arrange(available, settings.toolbarOrderList, hidden)
+        Toolbar.arrange(available, settings.toolbarOrderList, hidden)
     }
     var order by remember(ids) { mutableStateOf(ids) }
-    var dragging by remember(ids, toolbarLayout) { mutableStateOf<String?>(null) }
-    var dragDx by remember(ids, toolbarLayout) { mutableFloatStateOf(0f) }
+    var dragging by remember(ids) { mutableStateOf<String?>(null) }
+    var dragDx by remember(ids) { mutableFloatStateOf(0f) }
     // отпускание после долгого нажатия/перетаскивания не считается нажатием
     var dragEndedAt by remember { mutableLongStateOf(0L) }
     val step = with(LocalDensity.current) { 42.dp.toPx() }
@@ -749,10 +740,6 @@ internal fun ToolbarPill(state: KeyboardState, actions: KeyboardActions, setting
                 val rest = id.removePrefix("pin:")
                 actions.runPluginAction(rest.substringBeforeLast('#'), rest.substringAfterLast('#').toIntOrNull() ?: return)
             }
-            id.startsWith("btn:") -> {
-                val rest = id.removePrefix("btn:")
-                actions.runScriptButton(rest.substringBefore(':'), rest.substringAfter(':'))
-            }
         }
     }
 
@@ -763,8 +750,7 @@ internal fun ToolbarPill(state: KeyboardState, actions: KeyboardActions, setting
     Row(
         // кнопок мало — они стоят по центру; много — ряд прокручивается
         modifier = Modifier.fillMaxHeight().horizontalScroll(rememberScrollState()).widthIn(min = minWidth).padding(horizontal = 4.dp)
-            .pointerInput(ids, toolbarLayout) {
-                if (toolbarLayout != null) return@pointerInput
+            .pointerInput(ids) {
                 detectDragGesturesAfterLongPress(
                     onDragStart = start@{ at ->
                         val used = order.size * step - gapPx

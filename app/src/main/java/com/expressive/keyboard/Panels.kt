@@ -939,24 +939,20 @@ internal data class PluginTab(
     val icon: String,
     val title: String,
     val plugin: KeyboardPlugin,
-    val pack: SymbolPack?,
-    val panel: ScriptPanel? = null
+    val pack: SymbolPack?
 )
 
-/** Кнопка на вкладке действий: декларативное действие плагина или кнопка скрипта. */
+/** Кнопка на вкладке действий: декларативное действие плагина. */
 @Immutable
-internal data class PluginEntry(val icon: String, val title: String, val actionIndex: Int, val buttonId: String?)
+internal data class PluginEntry(val icon: String, val title: String, val actionIndex: Int)
 
 @Composable
 internal fun PluginsPanel(state: KeyboardState, actions: KeyboardActions, palette: KeyPalette, font: FontFamily) {
     val active = PluginRepository.active
-    val scriptButtons = ScriptHost.buttons
-    val scriptPanels = ScriptHost.panels
-    val tabs = remember(active, scriptButtons, scriptPanels) {
+    val tabs = remember(active) {
         buildList {
             for (p in active) {
-                if (p.actions.isNotEmpty() || scriptButtons.any { it.pluginId == p.id }) add(PluginTab("${p.id}#a", p.icon, p.name, p, null))
-                scriptPanels.filter { it.pluginId == p.id }.forEach { sp -> add(PluginTab("${p.id}#p:${sp.id}", sp.icon, sp.title, p, null, sp)) }
+                if (p.actions.isNotEmpty()) add(PluginTab("${p.id}#a", p.icon, p.name, p, null))
                 p.symbols.forEachIndexed { i, s -> add(PluginTab("${p.id}#s$i", s.icon, s.title, p, s)) }
             }
         }
@@ -1005,10 +1001,7 @@ internal fun PluginsPanel(state: KeyboardState, actions: KeyboardActions, palett
                 }
             }
             val pack = tab.pack
-            val scriptPanel = tab.panel
-            if (scriptPanel != null) {
-                ScriptPanelView(scriptPanel, palette, font, Modifier.weight(1f).fillMaxWidth())
-            } else if (pack != null) {
+            if (pack != null) {
                 val wide = remember(pack) { pack.items.any { it.length > 3 } }
                 LazyVerticalGrid(
                     columns = GridCells.Adaptive(if (wide) 96.dp else 46.dp),
@@ -1032,9 +1025,8 @@ internal fun PluginsPanel(state: KeyboardState, actions: KeyboardActions, palett
                 }
             } else {
                 val plugin = tab.plugin
-                val entries = remember(plugin, scriptButtons) {
-                    plugin.actions.mapIndexed { i, a -> PluginEntry(a.icon, a.title, i, null) } +
-                        scriptButtons.filter { it.pluginId == plugin.id }.map { PluginEntry(it.icon, it.title, -1, it.id) }
+                val entries = remember(plugin) {
+                    plugin.actions.mapIndexed { i, a -> PluginEntry(a.icon, a.title, i) }
                 }
                 LazyVerticalGrid(
                     columns = GridCells.Adaptive(104.dp),
@@ -1049,7 +1041,7 @@ internal fun PluginsPanel(state: KeyboardState, actions: KeyboardActions, palett
                         Row(
                             Modifier.height(48.dp).clip(RoundedCornerShape(corner)).background(palette.letter)
                                 .clickable(interactionSource = interaction, indication = null) {
-                                    if (e.buttonId != null) actions.runScriptButton(plugin.id, e.buttonId) else actions.runPluginAction(plugin.id, e.actionIndex)
+                                    actions.runPluginAction(plugin.id, e.actionIndex)
                                 }
                                 .padding(horizontal = 10.dp),
                             verticalAlignment = Alignment.CenterVertically,
@@ -1079,266 +1071,7 @@ internal fun PluginsPanel(state: KeyboardState, actions: KeyboardActions, palett
         }
     }
 }
-// ----------------------------------------------------------------------------- панели скриптов
-
-/** Панель, которую рисует скрипт плагина: render() вызывается заново после kb.refresh(). */
-@Composable
-internal fun ScriptPanelView(panel: ScriptPanel, palette: KeyPalette, font: FontFamily, modifier: Modifier) {
-    val tick = ScriptHost.renderTick
-    var clicks by remember { mutableIntStateOf(0) }
-    val nodes = remember(panel, tick, clicks) { ScriptHost.render(panel) }
-    val onClick: (ScriptCall, Any?) -> Unit = { call, value ->
-        ScriptHost.invoke(call, value)
-        clicks++
-    }
-    Column(
-        modifier.verticalScroll(rememberScrollState()).padding(horizontal = 10.dp, vertical = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
-        for (n in nodes) ScriptNode(n, palette, font, onClick)
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-internal fun ScriptNode(n: UiNode, palette: KeyPalette, font: FontFamily, onClick: (ScriptCall, Any?) -> Unit) {
-    when (n) {
-        is UiNode.Text -> Text(
-            tr(n.text), color = n.color?.let { Color(it) } ?: palette.onLetter,
-            fontFamily = if (n.mono) FontFamily.Monospace else font, fontSize = n.size.sp,
-            fontWeight = if (n.bold) FontWeight.ExtraBold else FontWeight.Medium,
-            fontStyle = if (n.italic) androidx.compose.ui.text.font.FontStyle.Italic else null,
-            textAlign = when (n.align) {
-                "center" -> TextAlign.Center
-                "end", "right" -> TextAlign.End
-                else -> TextAlign.Start
-            },
-            maxLines = n.maxLines, overflow = TextOverflow.Ellipsis,
-            modifier = if (n.align != "start") Modifier.fillMaxWidth() else Modifier
-        )
-        is UiNode.Button -> {
-            val bg = n.color?.let { Color(it) } ?: if (n.accent) palette.accent else palette.letter
-            val fg = n.textColor?.let { Color(it) } ?: if (n.accent) palette.onAccent else palette.onLetter
-            val enabled = !n.disabled && (n.action != null || n.longAction != null)
-            Row(
-                Modifier.then(if (n.wide) Modifier.fillMaxWidth() else Modifier).height(44.dp).clip(RoundedCornerShape(18.dp))
-                    .background(if (n.disabled) bg.copy(alpha = bg.alpha * 0.4f) else bg)
-                    .combinedClickable(
-                        enabled = enabled,
-                        onLongClick = n.longAction?.let { la -> { onClick(la, n.value) } }
-                    ) { n.action?.let { onClick(it, n.value) } }
-                    .padding(horizontal = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)
-            ) {
-                if (n.icon.isNotEmpty()) SpecIcon(n.icon, fg, 18.dp)
-                if (n.text.isNotEmpty()) Text(tr(n.text), color = fg, fontFamily = font, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1)
-            }
-        }
-        is UiNode.Input -> {
-            val empty = n.value.isEmpty()
-            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (n.title.isNotEmpty()) Text(tr(n.title), color = palette.muted, fontFamily = font, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                Row(
-                    Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(RoundedCornerShape(16.dp)).background(palette.letter)
-                        .border(1.5.dp, palette.accent.copy(alpha = 0.5f), RoundedCornerShape(16.dp))
-                        .clickable { ScriptHost.openInput(n) }.padding(horizontal = 14.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text("✎", color = palette.accent, fontSize = 14.sp)
-                    Text(
-                        if (empty) tr(n.hint).ifEmpty { tr("Нажмите, чтобы ввести") } else n.value,
-                        color = if (empty) palette.muted else palette.onLetter, fontFamily = font, fontSize = 14.sp,
-                        maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f)
-                    )
-                }
-            }
-        }
-        is UiNode.Toggle -> Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(palette.letter)
-                .clickable(enabled = n.action != null) { n.action?.let { onClick(it, !n.checked) } }
-                .padding(horizontal = 14.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(tr(n.text), color = palette.onLetter, fontFamily = font, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.weight(1f))
-            Switch(
-                checked = n.checked, onCheckedChange = { v -> n.action?.let { onClick(it, v) } },
-                colors = SwitchDefaults.colors(checkedTrackColor = palette.accent, checkedThumbColor = palette.onAccent)
-            )
-        }
-        is UiNode.Slider -> {
-            var v by remember(n.value) { mutableFloatStateOf(n.value) }
-            Column(Modifier.fillMaxWidth()) {
-                if (n.text.isNotEmpty()) {
-                    val shown = if (n.step >= 1f || (n.max - n.min) >= 20f) v.roundToInt().toString() else "%.2f".format(v)
-                    Text("${tr(n.text)}: $shown", color = palette.onLetter, fontFamily = font, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                }
-                Slider(
-                    value = v,
-                    onValueChange = { x -> v = if (n.step > 0f) (kotlin.math.round((x - n.min) / n.step) * n.step + n.min).coerceIn(n.min, n.max) else x },
-                    onValueChangeFinished = { n.action?.let { onClick(it, v.toDouble()) } },
-                    valueRange = n.min..n.max,
-                    colors = SliderDefaults.colors(thumbColor = palette.accent, activeTrackColor = palette.accent)
-                )
-            }
-        }
-        is UiNode.Progress -> {
-            val p = n.value
-            if (p == null) LinearWavyProgressIndicator(Modifier.fillMaxWidth(), color = palette.accent, trackColor = palette.letter)
-            else LinearWavyProgressIndicator(progress = { p }, modifier = Modifier.fillMaxWidth(), color = palette.accent, trackColor = palette.letter)
-        }
-        is UiNode.Divider -> HorizontalDivider(color = palette.muted.copy(alpha = 0.3f))
-        is UiNode.Box -> {
-            val shape = RoundedCornerShape(n.radius.dp)
-            Column(
-                Modifier.fillMaxWidth().clip(shape).background(n.color?.let { Color(it) } ?: palette.letter)
-                    .then(if (n.border != null) Modifier.border(1.5.dp, Color(n.border), shape) else Modifier)
-                    .clickable(enabled = n.action != null) { n.action?.let { onClick(it, n.value) } }
-                    .padding(n.padding.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                for (c in n.children) ScriptNode(c, palette, font, onClick)
-            }
-        }
-        is UiNode.Tabs -> Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            for (item in n.items) {
-                val sel = item.value == n.selected || item.text == n.selected?.toString()
-                Row(
-                    Modifier.clip(CircleShape).background(if (sel) palette.accent else palette.func)
-                        .clickable(enabled = n.action != null) { n.action?.let { onClick(it, item.value) } }
-                        .padding(horizontal = 14.dp, vertical = 9.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    val fg = if (sel) palette.onAccent else palette.onFunc
-                    if (item.icon.isNotEmpty()) SpecIcon(item.icon, fg, 16.dp)
-                    if (item.text.isNotEmpty()) Text(tr(item.text), color = fg, fontFamily = font, fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1)
-                }
-            }
-        }
-        is UiNode.Canvas -> {
-            val dens = LocalDensity.current.density
-            ScriptCanvas(n.items,
-                Modifier.fillMaxWidth().height(n.height.dp).clip(RoundedCornerShape(16.dp))
-                    .then(
-                        if (n.action != null) Modifier.pointerInput(n.action) {
-                            detectTapGestures { p -> onClick(n.action, mapOf("x" to (p.x / dens).toDouble(), "y" to (p.y / dens).toDouble())) }
-                        } else Modifier
-                    )
-            )
-        }
-        is UiNode.Scroll -> {
-            val sized = if (n.height > 0f) Modifier.heightIn(max = n.height.dp) else Modifier
-            if (n.horizontal) Row(
-                Modifier.fillMaxWidth().then(sized).horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                for (c in n.children) ScriptNode(c, palette, font, onClick)
-            } else Column(
-                Modifier.fillMaxWidth().then(sized).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                for (c in n.children) ScriptNode(c, palette, font, onClick)
-            }
-        }
-        is UiNode.Row -> FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            for (c in n.children) ScriptNode(c, palette, font, onClick)
-        }
-        is UiNode.Column -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            for (c in n.children) ScriptNode(c, palette, font, onClick)
-        }
-        is UiNode.Grid -> if (n.columns > 0) {
-            // фиксированное число колонок: ширина ячейки считается от ширины панели, а не от dpi
-            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                for (row in n.items.chunked(n.columns)) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        for (item in row) {
-                            ScriptGridItem(item, n, palette, font, onClick, Modifier.weight(1f))
-                        }
-                        repeat(n.columns - row.size) { Spacer(Modifier.weight(1f)) }
-                    }
-                }
-            }
-        } else FlowRow(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            for (item in n.items) {
-                ScriptGridItem(item, n, palette, font, onClick, Modifier.widthIn(min = n.minWidth.dp))
-            }
-        }
-        is UiNode.Spacer -> Spacer(Modifier.height(n.size.dp))
-        is UiNode.Image -> {
-            val img = remember(n.src) { IconStore.decodeDataUri(n.src) }
-            if (img != null) Image(
-                img, null,
-                Modifier.size(n.size.dp).clip(RoundedCornerShape(12.dp))
-                    .clickable(enabled = n.action != null) { n.action?.let { onClick(it, n.value) } }
-            )
-        }
-        is UiNode.Error -> Text("⚠ ${n.message}", color = palette.accent, fontFamily = font, fontSize = 13.sp)
-    }
-}
-
-/** Ячейка сетки мода: одинаковая ширина в режиме фиксированных колонок, иначе — по minWidth. */
-@Composable
-private fun ScriptGridItem(
-    item: GridItem,
-    grid: UiNode.Grid,
-    palette: KeyPalette,
-    font: FontFamily,
-    onClick: (ScriptCall, Any?) -> Unit,
-    modifier: Modifier
-) {
-    Row(
-        modifier.height(grid.height.dp).clip(RoundedCornerShape(14.dp))
-            .background(palette.letter.copy(alpha = palette.letter.alpha * 0.7f))
-            .clickable(enabled = grid.action != null) { grid.action?.let { onClick(it, item.value) } }
-            .padding(horizontal = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)
-    ) {
-        if (item.icon.isNotEmpty()) SpecIcon(item.icon, palette.onLetter, 20.dp)
-        if (item.text.isNotEmpty()) Text(
-            tr(item.text), color = palette.onLetter, fontFamily = font,
-            fontSize = if (item.text.length <= 2) 22.sp else 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
-        )
-    }
-}
-
-/** Поле ввода мода над клавиатурой: заголовок, набранный текст, ← закрыть, ✓ отправить. */
-@Composable
-internal fun ScriptInputBar(actions: KeyboardActions, palette: KeyPalette, font: FontFamily) {
-    val text = ScriptHost.promptText
-    val title = ScriptHost.promptTitle
-    Row(
-        Modifier.fillMaxWidth().panelSurface(palette).padding(6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Box(
-            Modifier.size(40.dp).clip(CircleShape).background(palette.func).clickable { actions.scriptPromptDone(false) },
-            contentAlignment = Alignment.Center
-        ) { Text("←", color = palette.onFunc, fontFamily = font, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp) }
-        Column(Modifier.weight(1f)) {
-            if (title.isNotEmpty()) Text(tr(title), color = palette.accent, fontFamily = font, fontWeight = FontWeight.Bold, fontSize = 11.sp, maxLines = 1)
-            Text(
-                if (text.isEmpty()) tr(ScriptHost.promptHint).ifEmpty { tr("Введите текст") } else text + "▏",
-                color = if (text.isEmpty()) palette.muted else palette.onLetter,
-                fontFamily = font, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis
-            )
-        }
-        Box(
-            Modifier.size(40.dp).clip(CircleShape).background(palette.accent).clickable { actions.scriptPromptDone(true) },
-            contentAlignment = Alignment.Center
-        ) { Text("✓", color = palette.onAccent, fontFamily = font, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp) }
-    }
-}
+// ----------------------------------------------------------------------------- панели скриптов (удалены)
 
 /**
  * Панель ИИ над клавиатурой (как инструменты письма Gboard в PixelBoard): исправить, тон, короче, эмодзи, дописать

@@ -28,10 +28,7 @@ internal object GlTextureFiles {
     fun register(ctx: Context, plugin: KeyboardPlugin, path: String): Boolean {
         GlTextures.userOption(path)?.let { return registerUser(ctx.applicationContext, plugin, path, it) }
         val stored = plugin.files[path] ?: return false
-        val app = ctx.applicationContext
-        map[plugin.id + "/" + path] = Source(stored.hashCode()) {
-            PluginArchive.bytes(app, plugin.id, stored, GlTextures.MAX_FILE_BYTES)
-        }
+        map[plugin.id + "/" + path] = Source(stored.hashCode()) { null }
         return true
     }
 

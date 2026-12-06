@@ -162,7 +162,6 @@ class KeyboardState {
             ) emojiRecents = EmojiRecents.items.toList()
             activePanel = value
         }
-    var calculation by mutableStateOf<SuggestionChipModel?>(null)
     /** Голосовая панель открыта удержанием микрофона — режим Rambler. */
     var rambler by mutableStateOf(false)
     var toolbarOpen by mutableStateOf(false)
@@ -247,7 +246,6 @@ interface KeyboardActions {
     /** tapLetter — буква, уже вставленная мгновенным вводом с первой клавиши свайпа: слово заменит её. */
     fun commitGlide(path: List<Offset>, keys: Map<Char, Offset>, keyWidth: Float, tapLetter: String? = null)
     fun switchKeyboard()
-    fun runScriptButton(pluginId: String, id: String)
     fun removeClip(text: String)
     fun togglePinClip(text: String)
     /** Долгое нажатие на подсказку: забыть выученное слово. */
@@ -280,8 +278,6 @@ interface KeyboardActions {
     fun backspaceSelectDone(delete: Boolean) {}
     /** Удержание микрофона: Rambler — диктовка без спешки, ИИ убирает «э-э», повторы и оговорки. */
     fun rambler() {}
-    /** Поле ввода мода: submit — отправить набранное (✓), иначе закрыть без отправки (←). */
-    fun scriptPromptDone(submit: Boolean) {}
 }
 
 /**
@@ -331,7 +327,6 @@ internal class SafeActions(private val a: KeyboardActions, private val onError: 
     override fun commitGlide(path: List<Offset>, keys: Map<Char, Offset>, keyWidth: Float, tapLetter: String?) =
         guard { a.commitGlide(path, keys, keyWidth, tapLetter) }
     override fun switchKeyboard() = guard { a.switchKeyboard() }
-    override fun runScriptButton(pluginId: String, id: String) = guard { a.runScriptButton(pluginId, id) }
     override fun removeClip(text: String) = guard { a.removeClip(text) }
     override fun togglePinClip(text: String) = guard { a.togglePinClip(text) }
     override fun forgetSuggestion(word: String) = guard { a.forgetSuggestion(word) }
@@ -348,7 +343,6 @@ internal class SafeActions(private val a: KeyboardActions, private val onError: 
     override fun backspaceSelect(words: Int) = guard { a.backspaceSelect(words) }
     override fun backspaceSelectDone(delete: Boolean) = guard { a.backspaceSelectDone(delete) }
     override fun rambler() = guard { a.rambler() }
-    override fun scriptPromptDone(submit: Boolean) = guard { a.scriptPromptDone(submit) }
 }
 
 @Stable

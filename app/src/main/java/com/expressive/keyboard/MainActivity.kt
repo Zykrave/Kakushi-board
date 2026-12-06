@@ -175,7 +175,7 @@ class MainActivity : ComponentActivity() {
 }
 
 enum class SettingsPage(val title: String, val subtitle: String, val icon: ImageVector, val shape: ExpressiveShapePreset) {
-    HOME("Expressive Keyboard", "", Icons.Rounded.Keyboard, ExpressiveShapePreset.COOKIE_12),
+    HOME("Kakushi-board", "", Icons.Rounded.Keyboard, ExpressiveShapePreset.COOKIE_12),
     WHATS_NEW("Новое", "Всё, что появилось в этом обновлении, можно настроить прямо здесь", Icons.Rounded.NewReleases, ExpressiveShapePreset.SUNNY_8),
     THEMES("Темы", "Светлая или тёмная; Minecraft, Samsung, Nothing, стекло; настройки темы и свои темы", Icons.Rounded.Style, ExpressiveShapePreset.FLOWER_6),
     THEME_EDITOR("Редактор темы", "Всё оформление: фон, клавиши, форма, тени, шрифт", Icons.Rounded.Brush, ExpressiveShapePreset.SUNNY_8),
@@ -208,10 +208,6 @@ enum class SettingsPage(val title: String, val subtitle: String, val icon: Image
             else -> HOME
         }
 }
-
-internal const val FEATURE_AVAILABLE = com.google.mlkit.genai.common.FeatureStatus.AVAILABLE
-internal const val FEATURE_DOWNLOADABLE = com.google.mlkit.genai.common.FeatureStatus.DOWNLOADABLE
-internal const val FEATURE_DOWNLOADING = com.google.mlkit.genai.common.FeatureStatus.DOWNLOADING
 
 internal fun isImeEnabled(context: Context): Boolean = runCatching {
     val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
@@ -535,9 +531,6 @@ private fun HomePage(settings: KeyboardSettings, onNavigate: (SettingsPage) -> U
         return
     }
     var i = 0
-    val layoutOwner = PluginRepository.settingsLayoutOwner
-    val arranger = PluginRepository.active.firstOrNull { it.id == layoutOwner && it.settingsLayout != null }
-    val layout = arranger?.settingsLayout
     val expressive = settings.designStyle == DesignStyle.EXPRESSIVE.id && settings.shapeAmount == ShapeAmount.FULL
     if (!imeEnabled || !imeSelected) HeroCard(
         spec = rememberSpec(settings),
@@ -552,18 +545,8 @@ private fun HomePage(settings: KeyboardSettings, onNavigate: (SettingsPage) -> U
     )
     if (settings.classicSettingsUi) {
         if (settings.showKeyboardPreview) PreviewSection(settings)
-        if (arranger != null && layout != null) {
-            SettingsSection(tr("Закреплённые разделы")) {
-                for (p in layout.pinned) {
-                    CategoryTile(p, i++, selected = p == selected || p == selected?.parent, expressive = expressive) { onNavigate(p) }
-                }
-                ActionItem(Icons.Rounded.Extension, "Вернуть обычный порядок", arranger.name,
-                    onClick = { PluginRepository.setSettingsLayoutOwner(context, null) })
-            }
-        }
         SettingsSection("Внешний вид") {
-            val appearancePages = layout?.arrange(SettingsTab.APPEARANCE.pages) ?: SettingsTab.APPEARANCE.pages
-            for (p in appearancePages) {
+            for (p in SettingsTab.APPEARANCE.pages) {
                 val idx = i++
                 val subtitle = if (p == SettingsPage.THEMES) {
                     PluginRepository.skinPlugin(settings)?.name ?: DesignStyle.fromId(settings.designStyle).title
@@ -573,8 +556,7 @@ private fun HomePage(settings: KeyboardSettings, onNavigate: (SettingsPage) -> U
             }
         }
         SettingsSection("Клавиатура") {
-            val keyboardPages = layout?.arrange(SettingsTab.KEYBOARD.pages) ?: SettingsTab.KEYBOARD.pages
-            for (p in keyboardPages) {
+            for (p in SettingsTab.KEYBOARD.pages) {
                 CategoryTile(p, i++, selected = p == selected || p == selected?.parent, expressive = expressive) { onNavigate(p) }
             }
             if (imeSelected && !micGranted) {
@@ -586,22 +568,13 @@ private fun HomePage(settings: KeyboardSettings, onNavigate: (SettingsPage) -> U
         return
     }
     if (section == SettingsTab.APP) {
-        if (arranger != null && layout != null) {
-            SettingsSection(tr("Закреплённые разделы")) {
-                for (p in layout.pinned) {
-                    CategoryTile(p, i++, selected = p == selected || p == selected?.parent, expressive = expressive) { onNavigate(p) }
-                }
-                ActionItem(Icons.Rounded.Extension, "Вернуть обычный порядок", arranger.name,
-                    onClick = { PluginRepository.setSettingsLayoutOwner(context, null) })
-            }
-        }
         AboutContent(settings = settings, onNavigate = onNavigate, selected = selected, expressive = expressive)
         return
     }
     if (section == SettingsTab.APPEARANCE && settings.showKeyboardPreview) {
         PreviewSection(settings)
     }
-    val pages = layout?.arrange(section.pages) ?: section.pages
+    val pages = section.pages
     if (pages.isNotEmpty()) {
         SettingsSection(null) {
             for (p in pages) {
@@ -861,7 +834,7 @@ internal fun AppLanguageItem(settings: KeyboardSettings) {
 
 // ----------------------------------------------------------------------- внешний вид
 
-/** Автор и канал — синие ссылки на Telegram. */
+/** Ссылка на автора на GitHub. */
 @Composable
 internal fun AuthorLine() {
     val context = LocalContext.current
@@ -871,24 +844,18 @@ internal fun AuthorLine() {
     }
     val label = MaterialTheme.typography.bodyMedium
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    // две строки по центру: ник не переносится посреди слова, даже на узком экране и с крупным шрифтом
-    @Composable
-    fun Link(title: String, handle: String) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Row(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(tr(title), style = label, color = muted, maxLines = 1, softWrap = false)
+            Text(tr("Автор:"), style = label, color = muted, maxLines = 1, softWrap = false)
             Text(
-                "@$handle", style = label, fontWeight = FontWeight.Bold, color = blue, maxLines = 1, softWrap = false,
-                modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { open("https://t.me/$handle") }.padding(horizontal = 6.dp, vertical = 4.dp)
+                "Zykrave", style = label, fontWeight = FontWeight.Bold, color = blue, maxLines = 1, softWrap = false,
+                modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { open("https://github.com/Zykrave") }.padding(horizontal = 6.dp, vertical = 4.dp)
             )
         }
-    }
-    Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Link("Автор:", "Shahedeer")
-        Link("Канал:", "materialyouboss")
     }
 }
 
@@ -935,7 +902,7 @@ internal fun AboutContent(
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        "Expressive Keyboard",
+                        "Kakushi-board",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.ExtraBold,
                         color = cs.onSurface,
@@ -956,30 +923,15 @@ internal fun AboutContent(
                     }
                 }
             }
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            FilledTonalButton(
+                onClick = { openUrl("https://github.com/Zykrave") },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
             ) {
-                FilledTonalButton(
-                    onClick = { openUrl("https://t.me/Shahedeer") },
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(16.dp),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
-                ) {
-                    Icon(Icons.Rounded.Person, null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text("@Shahedeer", maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold)
-                }
-                FilledTonalButton(
-                    onClick = { openUrl("https://t.me/materialyouboss") },
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(16.dp),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp)
-                ) {
-                    Icon(Icons.AutoMirrored.Rounded.Send, null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text("@materialyouboss", maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold)
-                }
+                Icon(Icons.Rounded.Code, null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("github.com/Zykrave", maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold)
             }
         }
     }

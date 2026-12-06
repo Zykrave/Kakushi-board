@@ -348,7 +348,7 @@ internal fun LayoutEditorPage(settings: KeyboardSettings) {
     val user = settings.userLayoutMap
     val langLabels = remember(languages) { languages.map { it.label } }
     // те же ряды, что на клавиатуре: с нижним рядом и рядом цифр
-    val rows = remember(lang, lang.rows, page, user, settings.showGlobeKey, settings.showEmojiKey, settings.punctuationKeys, settings.spaceLeftKey, settings.spaceRightKey, settings.showNumberRow, langLabels, PluginRepository.layouts, ScriptHost.layoutOverrides) {
+    val rows = remember(lang, lang.rows, page, user, settings.showGlobeKey, settings.showEmojiKey, settings.punctuationKeys, settings.spaceLeftKey, settings.spaceRightKey, settings.showNumberRow, langLabels, PluginRepository.layouts) {
         KeyboardLayouts.rows(
             lang, page, settings.showNumberRow && page == 0, settings.showGlobeKey, settings.showEmojiKey, settings.punctuationKeys,
             langLabels, settings.spaceLeftKey, settings.spaceRightKey, user
@@ -356,7 +356,7 @@ internal fun LayoutEditorPage(settings: KeyboardSettings) {
     }
     val hasNumbers = settings.showNumberRow && page == 0
     // сколько клавиш в рядах обычной раскладки — меньше этого ряд сделать нельзя (убираются только добавленные)
-    val baseCounts = remember(lang, lang.rows, page, settings.showGlobeKey, settings.showEmojiKey, settings.punctuationKeys, settings.spaceLeftKey, settings.spaceRightKey, hasNumbers, langLabels, PluginRepository.layouts, ScriptHost.layoutOverrides) {
+    val baseCounts = remember(lang, lang.rows, page, settings.showGlobeKey, settings.showEmojiKey, settings.punctuationKeys, settings.spaceLeftKey, settings.spaceRightKey, hasNumbers, langLabels, PluginRepository.layouts) {
         val base = KeyboardLayouts.rows(
             lang, page, hasNumbers, settings.showGlobeKey, settings.showEmojiKey, settings.punctuationKeys,
             langLabels, settings.spaceLeftKey, settings.spaceRightKey, emptyMap()

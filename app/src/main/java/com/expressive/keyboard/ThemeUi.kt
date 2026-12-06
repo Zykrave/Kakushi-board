@@ -202,7 +202,7 @@ internal fun SkinMiniPreview(
     val measurer = rememberTextMeasurer(cacheSize = 96)
     val density = LocalDensity.current
     SideEffect { PatternTiles.density = density.density }
-    val rows = remember(compact, I18n.isEnglish, settings, PluginRepository.active, ScriptHost.layoutOverrides) {
+    val rows = remember(compact, I18n.isEnglish, settings, PluginRepository.active) {
         if (compact) compactRows(I18n.isEnglish) else miniRows(settings)
     }
     var previewSize by remember { mutableStateOf(IntSize.Zero) }
@@ -915,7 +915,7 @@ object ThemeEditor {
                 type = "application/json"
                 putExtra(Intent.EXTRA_STREAM, uri)
                 putExtra(Intent.EXTRA_SUBJECT, title)
-                putExtra(Intent.EXTRA_TEXT, tr("Файл темы «{0}» для Expressive Keyboard. Импортируйте его в «Темы» → «Импорт темы».", title))
+                putExtra(Intent.EXTRA_TEXT, tr("Файл темы «{0}» для Kakushi-board. Импортируйте его в «Темы» → «Импорт темы».", title))
                 clipData = ClipData.newRawUri(title, uri)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
