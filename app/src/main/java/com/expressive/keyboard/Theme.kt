@@ -241,21 +241,21 @@ fun resolveColorScheme(context: Context, dark: Boolean, amoled: Boolean, setting
 internal fun typographyWith(f: FontFamily): Typography {
     val t = Typography()
     return Typography(
-        displayLarge = t.displayLarge.copy(fontFamily = f),
-        displayMedium = t.displayMedium.copy(fontFamily = f),
-        displaySmall = t.displaySmall.copy(fontFamily = f),
-        headlineLarge = t.headlineLarge.copy(fontFamily = f, fontWeight = FontWeight.ExtraBold),
-        headlineMedium = t.headlineMedium.copy(fontFamily = f, fontWeight = FontWeight.ExtraBold),
+        displayLarge = t.displayLarge.copy(fontFamily = f, fontSize = 44.sp, lineHeight = 48.sp, fontWeight = FontWeight.ExtraBold),
+        displayMedium = t.displayMedium.copy(fontFamily = f, fontWeight = FontWeight.ExtraBold),
+        displaySmall = t.displaySmall.copy(fontFamily = f, fontSize = 40.sp, lineHeight = 40.sp, fontWeight = FontWeight.Light),
+        headlineLarge = t.headlineLarge.copy(fontFamily = f, fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold),
+        headlineMedium = t.headlineMedium.copy(fontFamily = f, fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold),
         headlineSmall = t.headlineSmall.copy(fontFamily = f, fontWeight = FontWeight.Bold),
-        titleLarge = t.titleLarge.copy(fontFamily = f, fontWeight = FontWeight.Bold),
+        titleLarge = t.titleLarge.copy(fontFamily = f, fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.Bold),
         titleMedium = t.titleMedium.copy(fontFamily = f, fontWeight = FontWeight.Bold),
         titleSmall = t.titleSmall.copy(fontFamily = f, fontWeight = FontWeight.Bold),
-        bodyLarge = t.bodyLarge.copy(fontFamily = f),
-        bodyMedium = t.bodyMedium.copy(fontFamily = f),
-        bodySmall = t.bodySmall.copy(fontFamily = f),
-        labelLarge = t.labelLarge.copy(fontFamily = f, fontWeight = FontWeight.Bold),
-        labelMedium = t.labelMedium.copy(fontFamily = f, fontWeight = FontWeight.Bold),
-        labelSmall = t.labelSmall.copy(fontFamily = f)
+        bodyLarge = t.bodyLarge.copy(fontFamily = f, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.Normal),
+        bodyMedium = t.bodyMedium.copy(fontFamily = f, fontWeight = FontWeight.Normal),
+        bodySmall = t.bodySmall.copy(fontFamily = f, fontWeight = FontWeight.Normal),
+        labelLarge = t.labelLarge.copy(fontFamily = f, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium),
+        labelMedium = t.labelMedium.copy(fontFamily = f, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium),
+        labelSmall = t.labelSmall.copy(fontFamily = f, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Normal)
     )
 }
 

@@ -150,8 +150,19 @@ object FontRepository {
         "SERIF" -> FontFamily.Serif
         "MONOSPACE" -> FontFamily.Monospace
         "PIXEL" -> pixel
-        "CUSTOM" -> custom(context, s.customFontVersion) ?: bundled(context) ?: FontFamily.SansSerif
-        else -> bundled(context) ?: FontFamily.SansSerif
+        "CUSTOM" -> custom(context, s.customFontVersion) ?: bundled(context) ?: manrope
+        else -> bundled(context) ?: manrope
+    }
+
+    /** Основной шрифт интерфейса и клавиш по умолчанию (Manrope, OFL). */
+    val manrope: FontFamily by lazy {
+        FontFamily(
+            Font(R.font.manrope_light, FontWeight.Light),
+            Font(R.font.manrope_regular, FontWeight.Normal),
+            Font(R.font.manrope_medium, FontWeight.Medium),
+            Font(R.font.manrope_bold, FontWeight.Bold),
+            Font(R.font.manrope_extrabold, FontWeight.ExtraBold)
+        )
     }
 
     private fun bundled(context: Context): FontFamily? {
