@@ -293,12 +293,14 @@ object KeyboardLayouts {
         "&", "%", "+", "\"", "-", ":", "'", "@",
         ";", "/", "(", ")", "#", "!", ",", "?"
     )
+    private val EN_COMMA_ACTIONS = listOf(POPUP_ACT_SETTINGS, POPUP_ACT_EMOJI, POPUP_ACT_ONE_HANDED)
 
     /** Своя клавиша у пробела на буквенной раскладке: «,» и «.» с вариантами как в Gboard, остальное — из каталога. */
     private fun slotKey(symbol: String, langId: String = ""): KeyModel? {
         val s = symbol.trim().take(4)
         if (s.isEmpty()) return null
         return when {
+            s == "," && langId == "en" -> KeyModel(s, weight = 1f, customVariants = EN_COMMA_ACTIONS)
             s == "," -> KeyModel(s, weight = 1f, customVariants = COMMA_VARIANTS)
             s == "." && langId == "en" -> KeyModel(s, weight = 1f, customVariants = EN_PERIOD_VARIANTS, popupCols = 8)
             s == "." -> KeyModel(s, weight = 1f, customVariants = PERIOD_VARIANTS)
@@ -335,7 +337,10 @@ object KeyboardLayouts {
                 add(KeyModel(mode, KeyType.MODE_SYMBOLS, modeW, if (letters && !withPunct) punctuation else emptyList()))
                 if (globe) add(KeyModel("globe", KeyType.GLOBE, sideW, if (languages.size > 1) languages else emptyList()))
                 if (emoji) add(KeyModel("emoji", KeyType.STICKERS, sideW))
-                if (withPunct) add(KeyModel(",", weight = sideW, customVariants = COMMA_VARIANTS))
+                if (withPunct) add(
+                    if (langId == "en") KeyModel(",", weight = sideW, customVariants = EN_COMMA_ACTIONS)
+                    else KeyModel(",", weight = sideW, customVariants = COMMA_VARIANTS)
+                )
                 left?.let { add(it.copy(weight = sideW)) }
                 add(KeyModel(space, KeyType.SPACE, spaceWeight))
                 right?.let { add(it.copy(weight = sideW)) }

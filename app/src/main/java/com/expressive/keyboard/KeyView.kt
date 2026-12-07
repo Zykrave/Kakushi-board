@@ -71,7 +71,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.*
+import androidx.compose.material.icons.outlined.EmojiEmotions
 import androidx.compose.material.icons.outlined.Mic
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.SwapHoriz
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -83,6 +86,8 @@ import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.*
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.VectorPainter
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.*
 import androidx.compose.ui.layout.*
@@ -238,11 +243,26 @@ internal suspend fun AwaitPointerEventScope.awaitPressEnd(id: PointerId): Boolea
 
 internal val VARIANT_KEY = KeyModel("")
 internal const val DELETE_WORD = "\u0000word"
+internal const val POPUP_ACTION_PREFIX = "\u0000act:"
+internal const val POPUP_ACT_SETTINGS = "${POPUP_ACTION_PREFIX}settings"
+internal const val POPUP_ACT_EMOJI = "${POPUP_ACTION_PREFIX}emoji"
+internal const val POPUP_ACT_ONE_HANDED = "${POPUP_ACTION_PREFIX}one_handed"
+
+private fun runPopupAction(actionId: String, context: Context, actions: KeyboardActions, settings: KeyboardSettings) {
+    when (actionId) {
+        POPUP_ACT_SETTINGS -> actions.openSettings()
+        POPUP_ACT_EMOJI -> actions.togglePanel(ActivePanel.EMOJI)
+        POPUP_ACT_ONE_HANDED -> KeyboardPrefs.edit(context) {
+            putString("one_handed", if (settings.oneHanded == "OFF") "RIGHT" else "OFF")
+        }
+    }
+}
 
 internal fun hintFor(label: String, variants: List<String>): String? {
-    if (variants.size <= 1) return null
-    return variants.firstOrNull { it.length == 1 && it[0].isDigit() }
-        ?: variants.firstOrNull { !it.equals(label, ignoreCase = true) }
+    val visible = variants.filterNot { it.startsWith(POPUP_ACTION_PREFIX) }
+    if (visible.size <= 1) return null
+    return visible.firstOrNull { it.length == 1 && it[0].isDigit() }
+        ?: visible.firstOrNull { !it.equals(label, ignoreCase = true) }
 }
 
 /** Положение клавиши относительно фона клавиатуры — нужно стеклу, чтобы «видеть», что под ним. */
@@ -340,6 +360,8 @@ internal fun KeyView(
     val upHint = if (isChar) remember(label, variants, hold, userSet, key.hint) {
         hold ?: (if (userSet) UserVariants.primary(key.label) else null) ?: key.hint ?: hintFor(label, variants)
     } else null
+    val context = LocalContext.current
+    val cContext by rememberUpdatedState(context)
     val cKey by rememberUpdatedState(key)
     val cLabel by rememberUpdatedState(label)
     val cOutput by rememberUpdatedState(output)
@@ -868,7 +890,9 @@ internal fun KeyView(
                                             val ch = awaitPointerEvent().changes.firstOrNull { it.id == id } ?: break
                                             if (!ch.pressed) {
                                                 val chosen = vars.getOrElse(sel) { out }
-                                                if (instant) {
+                                                if (chosen.startsWith(POPUP_ACTION_PREFIX)) {
+                                                    runPopupAction(chosen, cContext, act, cSettings)
+                                                } else if (instant) {
                                                     if (chosen != tapOut) act.replaceLast(tapOut, chosen)
                                                 } else {
                                                     act.commitKey(if (k.type == KeyType.CHARACTER || k.type == KeyType.GLOBE) k else VARIANT_KEY, chosen)
@@ -1143,7 +1167,20 @@ internal fun BoxScope.PopupBubbles(
     val popupBorder = skinPopup?.border?.primary
     val style = remember(font) { TextStyle(fontFamily = font, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp) }
     val items = if (s.expanded) s.variants else listOf(s.primary)
-    val layouts = remember(items, style) { items.map { measurer.measure(AnnotatedString(it), style = style) } }
+    val layouts = remember(items, style) {
+        items.map { item ->
+            measurer.measure(AnnotatedString(if (item.startsWith(POPUP_ACTION_PREFIX)) "" else item), style = style)
+        }
+    }
+    val iconSettings = rememberVectorPainter(Icons.Outlined.Settings)
+    val iconEmoji = rememberVectorPainter(Icons.Outlined.EmojiEmotions)
+    val iconOneHanded = rememberVectorPainter(Icons.Outlined.SwapHoriz)
+    fun actionPainter(item: String): VectorPainter? = when (item) {
+        POPUP_ACT_SETTINGS -> iconSettings
+        POPUP_ACT_EMOJI -> iconEmoji
+        POPUP_ACT_ONE_HANDED -> iconOneHanded
+        else -> null
+    }
     val selPos by animateFloatAsState(
         if (s.expanded) s.selected.toFloat() else 0f,
         spring(dampingRatio = 0.7f, stiffness = 700f),
@@ -1264,9 +1301,20 @@ internal fun BoxScope.PopupBubbles(
             for (i in 0 until n) {
                 val e = emph(i)
                 val cx = left + slot * (i + 0.5f)
-                val lay = layouts[i]
-                scale(scale = (fit * 0.85f).coerceAtMost(1f), pivot = Offset(cx, baseCy)) {
-                    drawText(lay, color = lerp(baseText, selText, e), topLeft = Offset(cx - lay.size.width / 2f, baseCy - lay.size.height / 2f))
+                val tint = lerp(baseText, selText, e)
+                val painter = actionPainter(items[i])
+                if (painter != null) {
+                    val iconPx = 22.dp.toPx() * (fit * 0.9f).coerceAtMost(1f)
+                    with(painter) {
+                        translate(cx - iconPx / 2f, baseCy - iconPx / 2f) {
+                            draw(Size(iconPx, iconPx), colorFilter = ColorFilter.tint(tint))
+                        }
+                    }
+                } else {
+                    val lay = layouts[i]
+                    scale(scale = (fit * 0.85f).coerceAtMost(1f), pivot = Offset(cx, baseCy)) {
+                        drawText(lay, color = tint, topLeft = Offset(cx - lay.size.width / 2f, baseCy - lay.size.height / 2f))
+                    }
                 }
             }
             return@Canvas
@@ -1290,13 +1338,24 @@ internal fun BoxScope.PopupBubbles(
             drawPath(path, lerp(baseFill, selFill, e))
             if (glass) drawPath(path, Color.White.copy(alpha = 0.55f), style = Stroke(1.2.dp.toPx()))
             else if (popupBorder != null) drawPath(path, popupBorder, style = Stroke(1.2.dp.toPx()))
-            val lay = layouts[i]
-            scale(scale = r / selR, pivot = Offset(cx, cy)) {
-                drawText(
-                    lay,
-                    color = lerp(baseText, selText, e),
-                    topLeft = Offset(cx - lay.size.width / 2f, cy - lay.size.height / 2f)
-                )
+            val tint = lerp(baseText, selText, e)
+            val painter = actionPainter(items[i])
+            if (painter != null) {
+                val iconPx = 22.dp.toPx() * (r / selR)
+                with(painter) {
+                    translate(cx - iconPx / 2f, cy - iconPx / 2f) {
+                        draw(Size(iconPx, iconPx), colorFilter = ColorFilter.tint(tint))
+                    }
+                }
+            } else {
+                val lay = layouts[i]
+                scale(scale = r / selR, pivot = Offset(cx, cy)) {
+                    drawText(
+                        lay,
+                        color = tint,
+                        topLeft = Offset(cx - lay.size.width / 2f, cy - lay.size.height / 2f)
+                    )
+                }
             }
         }
     }
