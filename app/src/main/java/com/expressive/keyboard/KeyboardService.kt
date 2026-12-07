@@ -310,6 +310,7 @@ class ComposeKeyboardService : InputMethodService(),
             ActivePanel.TRANSLATE -> kb.translatorInput
             ActivePanel.EMOJI_SEARCH -> kb.emojiQuery
             ActivePanel.GIF_SEARCH -> kb.gifQuery
+            ActivePanel.STICKERS_SEARCH -> kb.stickerQuery
             ActivePanel.AI_PROMPT -> kb.aiPrompt
             else -> null
         }
@@ -322,6 +323,7 @@ class ComposeKeyboardService : InputMethodService(),
                 }
                 ActivePanel.EMOJI_SEARCH -> kb.emojiQuery = v.orEmpty()
                 ActivePanel.GIF_SEARCH -> kb.gifQuery = v.orEmpty()
+                ActivePanel.STICKERS_SEARCH -> kb.stickerQuery = v.orEmpty()
                 ActivePanel.AI_PROMPT -> kb.aiPrompt = v.orEmpty()
                 else -> Unit
             }
@@ -2132,6 +2134,7 @@ class ComposeKeyboardService : InputMethodService(),
             KeyType.ENTER -> when {
                 kb.panel == ActivePanel.EMOJI_SEARCH -> kb.panel = ActivePanel.EMOJI
                 kb.panel == ActivePanel.GIF_SEARCH -> kb.panel = ActivePanel.GIF
+                kb.panel == ActivePanel.STICKERS_SEARCH -> kb.panel = ActivePanel.STICKERS
                 kb.panel == ActivePanel.TRANSLATE && kb.translatorResult.isNotBlank() -> insertTranslation()
                 kb.panel == ActivePanel.AI_PROMPT -> aiTool("send")
                 else -> performEnter()
@@ -2552,6 +2555,10 @@ class ComposeKeyboardService : InputMethodService(),
         }
         if (next == ActivePanel.GIF_SEARCH) {
             kb.gifQuery = ""
+            kb.symbolsPage = 0
+        }
+        if (next == ActivePanel.STICKERS_SEARCH) {
+            kb.stickerQuery = ""
             kb.symbolsPage = 0
         }
         if (next == ActivePanel.AI_PROMPT) {
@@ -3466,6 +3473,45 @@ class ComposeKeyboardService : InputMethodService(),
                 ic, info, ok.second, InputConnectionCompat.INPUT_CONTENT_GRANT_READ_URI_PERMISSION, null
             )
             if (!committed) commitText("${gif.fullGifUrl} ")
+        }
+    }
+
+    override fun commitSticker(sticker: TenorGifResult) {
+        HapticsEngine.keyPress(this, inputView, settings, false)
+        val info = currentInputEditorInfo ?: return
+        val ic = currentInputConnection ?: return
+        val mimes = EditorInfoCompat.getContentMimeTypes(info)
+        val acceptsWebp = mimes.any { ClipDescription.compareMimeTypes(it, "image/webp") || ClipDescription.compareMimeTypes(it, "image/*") }
+        val acceptsGif = mimes.any { ClipDescription.compareMimeTypes(it, "image/gif") || ClipDescription.compareMimeTypes(it, "image/*") }
+        val (url, ext, mime) = when {
+            acceptsWebp && sticker.webpUrl.isNotBlank() -> Triple(sticker.webpUrl, "webp", "image/webp")
+            acceptsGif && sticker.fullGifUrl.isNotBlank() -> Triple(sticker.fullGifUrl, "gif", "image/gif")
+            else -> {
+                val link = sticker.fullGifUrl.ifBlank { sticker.webpUrl }
+                clipboardManager?.setPrimaryClip(android.content.ClipData.newPlainText(sticker.title, link))
+                Toast.makeText(this, tr("Поле не принимает стикеры — ссылка скопирована"), Toast.LENGTH_SHORT).show()
+                return
+            }
+        }
+        serviceScope.launch {
+            val content = withContext(Dispatchers.IO) {
+                runCatching {
+                    val dir = File(cacheDir, "stickers").apply { mkdirs() }
+                    val file = File(dir, "sticker_${sticker.id}.$ext")
+                    if (!file.exists() || file.length() == 0L) {
+                        URL(url).openStream().use { input -> file.outputStream().use { input.copyTo(it) } }
+                    }
+                    val uri = FileProvider.getUriForFile(this@ComposeKeyboardService, "$packageName.fileprovider", file)
+                    InputContentInfoCompat(uri, ClipDescription(sticker.title, arrayOf(mime)), Uri.parse(url))
+                }.getOrNull()
+            }
+            val committed = content != null && InputConnectionCompat.commitContent(
+                ic, info, content, InputConnectionCompat.INPUT_CONTENT_GRANT_READ_URI_PERMISSION, null
+            )
+            if (!committed) {
+                clipboardManager?.setPrimaryClip(android.content.ClipData.newPlainText(sticker.title, url))
+                Toast.makeText(this@ComposeKeyboardService, tr("Поле не принимает стикеры — ссылка скопирована"), Toast.LENGTH_SHORT).show()
+            }
         }
     }
 }

@@ -195,6 +195,7 @@ class KeyboardState {
     var selectMode by mutableStateOf(false)
     /** Запрос поиска GIF: набирается в строке над клавиатурой, по Enter — результаты в панели GIF. */
     var gifQuery by mutableStateOf("")
+    var stickerQuery by mutableStateOf("")
     var pluginTab by mutableStateOf("")
     var pluginStatus by mutableStateOf("")
     /** Печать свайпом разрешена в этом поле (не пароль, не почта/адрес). */
@@ -227,6 +228,7 @@ interface KeyboardActions {
     fun commitEmoji(emoji: String)
     fun deleteBackward()
     fun commitGif(gif: TenorGifResult)
+    fun commitSticker(sticker: TenorGifResult)
     fun headerMenu()
     fun togglePanel(panel: ActivePanel)
     fun toggleVoice()
@@ -311,6 +313,7 @@ internal class SafeActions(private val a: KeyboardActions, private val onError: 
     override fun commitEmoji(emoji: String) = guard { a.commitEmoji(emoji) }
     override fun deleteBackward() = guard { a.deleteBackward() }
     override fun commitGif(gif: TenorGifResult) = guard { a.commitGif(gif) }
+    override fun commitSticker(sticker: TenorGifResult) = guard { a.commitSticker(sticker) }
     override fun headerMenu() = guard { a.headerMenu() }
     override fun togglePanel(panel: ActivePanel) = guard { a.togglePanel(panel) }
     override fun toggleVoice() = guard { a.toggleVoice() }

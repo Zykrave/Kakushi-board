@@ -1394,5 +1394,8 @@ internal val ES_STRINGS: Map<String, String> = hashMapOf(
     "Будет доступно в шаге 12" to "Disponible en el paso 12",
     "Добавить на панель ({0}/5)" to "Añadir a la barra ({0}/5)",
     "Сбросить по умолчанию" to "Restablecer predeterminados",
-    "Максимум 5 кнопок" to "Máximo 5 accesos"
+    "Максимум 5 кнопок" to "Máximo 5 accesos",
+    "Найти стикеры: привет, котик, ура…" to "Buscar stickers: hola, gato, genial…",
+    "Для поиска стикеров добавьте бесплатный ключ GIPHY в настройках → «Буфер обмена и GIF»." to "Añade una clave gratuita de GIPHY en Ajustes → Portapapeles y GIF para buscar stickers.",
+    "Поле не принимает стикеры — ссылка скопирована" to "El campo no admite stickers — enlace copiado"
 )

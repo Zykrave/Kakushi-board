@@ -622,10 +622,10 @@ internal fun EmojiSearchBar(state: KeyboardState, actions: KeyboardActions, sett
     }
 }
 
-/** Строка поиска GIF над клавиатурой: печатаете запрос, Enter или 🔍 — результаты в панели GIF. */
+/** Строка поиска GIF или стикеров над клавиатурой. */
 @Composable
-internal fun GifSearchBar(state: KeyboardState, actions: KeyboardActions, palette: KeyPalette, font: FontFamily) {
-    val query = state.gifQuery
+internal fun GifSearchBar(state: KeyboardState, actions: KeyboardActions, palette: KeyPalette, font: FontFamily, stickers: Boolean = false) {
+    val query = if (stickers) state.stickerQuery else state.gifQuery
     Row(
         Modifier.fillMaxWidth().height(48.dp).panelSurface(palette).padding(horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -633,26 +633,26 @@ internal fun GifSearchBar(state: KeyboardState, actions: KeyboardActions, palett
     ) {
         Icon(Icons.Rounded.Search, null, tint = palette.muted, modifier = Modifier.padding(start = 6.dp).size(20.dp))
         Text(
-            query.ifEmpty { tr("Найти GIF: привет, котик, ура…") }, Modifier.weight(1f),
+            query.ifEmpty { tr(if (stickers) "Найти стикеры: привет, котик, ура…" else "Найти GIF: привет, котик, ура…") }, Modifier.weight(1f),
             color = if (query.isEmpty()) palette.muted else palette.onLetter, fontFamily = font, fontSize = 15.sp,
             maxLines = 1, overflow = TextOverflow.Ellipsis
         )
         Box(
             Modifier.height(36.dp).clip(CircleShape).background(palette.accent)
-                .clickable { actions.togglePanel(ActivePanel.GIF) }.padding(horizontal = 14.dp),
+                .clickable { actions.togglePanel(if (stickers) ActivePanel.STICKERS else ActivePanel.GIF) }.padding(horizontal = 14.dp),
             contentAlignment = Alignment.Center
         ) { Text(tr("Найти"), color = palette.onAccent, fontFamily = font, fontWeight = FontWeight.Bold, fontSize = 14.sp) }
     }
 }
 
 @Composable
-internal fun GifPanel(state: KeyboardState, actions: KeyboardActions, settings: KeyboardSettings, palette: KeyPalette, font: FontFamily) {
+internal fun GifPanel(state: KeyboardState, actions: KeyboardActions, settings: KeyboardSettings, palette: KeyPalette, font: FontFamily, stickers: Boolean = false) {
     val context = LocalContext.current
     val loader = remember { GifImageLoader.get(context) }
     // запрос из строки поиска важнее категории; пустой запрос — выбранная категория
-    val search = state.gifQuery.trim()
+    val search = (if (stickers) state.stickerQuery else state.gifQuery).trim()
     var cat by remember { mutableIntStateOf(0) }
-    val online = GifCatalog.online(settings.klipyKey, settings.giphyKey)
+    val online = if (stickers) GifCatalog.hasStickerKey(settings.giphyKey) else GifCatalog.online(settings.klipyKey, settings.giphyKey)
     val gifs = remember { mutableStateListOf<TenorGifResult>() }
     var next by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(false) }
@@ -665,14 +665,18 @@ internal fun GifPanel(state: KeyboardState, actions: KeyboardActions, settings: 
     suspend fun load(reset: Boolean) {
         if (loading) return
         loading = true
-        val page = GifCatalog.fetch(title, query, if (reset) null else next, settings.klipyKey, settings.giphyKey)
+        val page = if (stickers) {
+            GifCatalog.fetchStickers(title, query, if (reset) null else next, settings.giphyKey)
+        } else {
+            GifCatalog.fetch(title, query, if (reset) null else next, settings.klipyKey, settings.giphyKey)
+        }
         if (reset) gifs.clear()
         gifs.addAll(page.items.filter { n -> gifs.none { it.id == n.id } })
         next = page.next
         error = page.error
         loading = false
     }
-    LaunchedEffect(query, settings.klipyKey, settings.giphyKey) {
+    LaunchedEffect(stickers, query, settings.klipyKey, settings.giphyKey) {
         next = null
         loading = false
         load(true)
@@ -696,7 +700,7 @@ internal fun GifPanel(state: KeyboardState, actions: KeyboardActions, settings: 
             // поиск: открывает строку над клавиатурой
             Box(
                 Modifier.clip(CircleShape).background(if (search.isNotEmpty()) palette.accent else palette.func)
-                    .clickable { actions.togglePanel(ActivePanel.GIF_SEARCH) }
+                    .clickable { actions.togglePanel(if (stickers) ActivePanel.STICKERS_SEARCH else ActivePanel.GIF_SEARCH) }
                     .padding(horizontal = 12.dp, vertical = 8.dp),
                 contentAlignment = Alignment.Center
             ) {
@@ -714,7 +718,8 @@ internal fun GifPanel(state: KeyboardState, actions: KeyboardActions, settings: 
                         .clickable {
                             cat = i
                             // категория сбрасывает поиск
-                            if (state.gifQuery.isNotEmpty()) state.gifQuery = ""
+                            if (stickers && state.stickerQuery.isNotEmpty()) state.stickerQuery = ""
+                            else if (!stickers && state.gifQuery.isNotEmpty()) state.gifQuery = ""
                         }
                         .padding(horizontal = 14.dp, vertical = 8.dp)
                 ) {
@@ -724,10 +729,16 @@ internal fun GifPanel(state: KeyboardState, actions: KeyboardActions, settings: 
         }
         if (!online) {
             Text(
-                tr("Сейчас — встроенная подборка. Чтобы искать любые GIF, добавьте бесплатный ключ KLIPY в настройках → «Буфер обмена и GIF»."),
+                tr(
+                    if (stickers) "Для поиска стикеров добавьте бесплатный ключ GIPHY в настройках → «Буфер обмена и GIF»."
+                    else "Сейчас — встроенная подборка. Чтобы искать любые GIF, добавьте бесплатный ключ KLIPY в настройках → «Буфер обмена и GIF»."
+                ),
                 color = palette.muted, fontFamily = font, fontSize = 12.sp, lineHeight = 15.sp,
                 modifier = Modifier.padding(horizontal = 4.dp)
             )
+            if (stickers) {
+                PillButton(tr("Настройки"), palette.func, palette.onFunc, font) { actions.openSettings() }
+            }
         }
         Box(Modifier.weight(1f).fillMaxWidth()) {
             LazyVerticalGrid(
@@ -739,15 +750,16 @@ internal fun GifPanel(state: KeyboardState, actions: KeyboardActions, settings: 
             ) {
                 gridItems(gifs, key = { it.id }) { gif ->
                     Box(
-                        Modifier.fillMaxWidth().height(96.dp).clip(RoundedCornerShape(14.dp)).background(palette.func)
-                            .clickable { actions.commitGif(gif) }
+                        Modifier.fillMaxWidth().height(96.dp).clip(RoundedCornerShape(14.dp))
+                            .background(if (stickers) palette.func.copy(alpha = 0.45f) else palette.func)
+                            .clickable { if (stickers) actions.commitSticker(gif) else actions.commitGif(gif) }
                     ) {
                         AsyncImage(
                             model = gif.previewUrl,
                             imageLoader = loader,
                             contentDescription = gif.title,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize()
+                            contentScale = if (stickers) ContentScale.Fit else ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize().padding(if (stickers) 6.dp else 0.dp)
                         )
                     }
                 }
@@ -757,7 +769,7 @@ internal fun GifPanel(state: KeyboardState, actions: KeyboardActions, settings: 
                     }
                 }
             }
-            if (!loading && gifs.isEmpty()) {
+            if (!loading && gifs.isEmpty() && (!stickers || online)) {
                 Column(Modifier.align(Alignment.Center).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
                         if (error != null) tr("Не удалось загрузить GIF: {0}", error.orEmpty()) else tr("Ничего не найдено"),

@@ -523,11 +523,12 @@ internal fun KeyboardScreen(
             if (panel == ActivePanel.TRANSLATE) TranslatorBar(state, actions, settings, palette, font)
             if (panel == ActivePanel.EMOJI_SEARCH) EmojiSearchBar(state, actions, settings, palette, font)
             if (panel == ActivePanel.GIF_SEARCH) GifSearchBar(state, actions, palette, font)
+            if (panel == ActivePanel.STICKERS_SEARCH) GifSearchBar(state, actions, palette, font, stickers = true)
             if (panel == ActivePanel.AI_WRITE || panel == ActivePanel.AI_PROMPT) AiWriteBar(state, actions, palette, font)
             val panelH = if (panel == ActivePanel.TOOLS_MENU) bodyHeight + headerH + gap else bodyHeight
             Box(Modifier.fillMaxWidth().height(panelH)) {
                 val targetBody = when (panel) {
-                    ActivePanel.TOOLS_MENU, ActivePanel.EMOJI, ActivePanel.GIF, ActivePanel.CLIPBOARD, ActivePanel.VOICE, ActivePanel.PLUGINS ->
+                    ActivePanel.TOOLS_MENU, ActivePanel.EMOJI, ActivePanel.GIF, ActivePanel.STICKERS, ActivePanel.CLIPBOARD, ActivePanel.VOICE, ActivePanel.PLUGINS ->
                         KeyboardBody(panel)
                     else -> KeyboardBody(panel, state.symbolsPage, lang)
                 }
@@ -699,6 +700,7 @@ private fun PanelBody(
         ActivePanel.RESIZE -> ResizePanel(target, state, actions, settings, palette, font, popup, layer, glide, keyMotion, animationScope)
         ActivePanel.EMOJI -> EmojiPanel(state.emojiRecents, actions, settings, palette, font)
         ActivePanel.GIF -> GifPanel(state, actions, settings, palette, font)
+        ActivePanel.STICKERS -> GifPanel(state, actions, settings, palette, font, stickers = true)
         ActivePanel.CLIPBOARD -> ClipboardPanel(state, actions, settings, palette, font)
         ActivePanel.VOICE -> VoicePanel(state, actions, voice, palette, font, spec)
         ActivePanel.PLUGINS -> PluginsPanel(state, actions, palette, font)

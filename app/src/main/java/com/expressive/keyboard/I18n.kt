@@ -1500,5 +1500,8 @@ internal val EN_STRINGS: Map<String, String> = hashMapOf(
     "Будет доступно в шаге 12" to "Coming in Step 12",
     "Добавить на панель ({0}/5)" to "Add to top bar ({0}/5)",
     "Сбросить по умолчанию" to "Reset to default",
-    "Максимум 5 кнопок" to "Maximum 5 shortcuts"
+    "Максимум 5 кнопок" to "Maximum 5 shortcuts",
+    "Найти стикеры: привет, котик, ура…" to "Search stickers: hi, cat, yay…",
+    "Для поиска стикеров добавьте бесплатный ключ GIPHY в настройках → «Буфер обмена и GIF»." to "Add a free GIPHY API key in Settings → Clipboard & GIF to search stickers.",
+    "Поле не принимает стикеры — ссылка скопирована" to "Field doesn't support stickers — link copied"
 )

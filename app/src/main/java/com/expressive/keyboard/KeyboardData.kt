@@ -144,7 +144,7 @@ enum class ShiftState { OFF, SINGLE, CAPS_LOCK }
 
 /** EMOJI_SEARCH / GIF_SEARCH — поиск: клавиатура печатает в строку поиска. */
 /** AI_WRITE — панель «ИИ» над клавиатурой, AI_PROMPT — клавиатура печатает своё указание для ИИ. */
-enum class ActivePanel { KEYBOARD, TOOLS_MENU, RESIZE, EMOJI, EMOJI_SEARCH, TRANSLATE, GIF, GIF_SEARCH, CLIPBOARD, VOICE, PLUGINS, AI_WRITE, AI_PROMPT }
+enum class ActivePanel { KEYBOARD, TOOLS_MENU, RESIZE, EMOJI, EMOJI_SEARCH, TRANSLATE, GIF, GIF_SEARCH, STICKERS, STICKERS_SEARCH, CLIPBOARD, VOICE, PLUGINS, AI_WRITE, AI_PROMPT }
 
 @Immutable
 data class KeyModel(
@@ -639,7 +639,7 @@ object EmojiRecents {
 }
 
 @Immutable
-data class TenorGifResult(val id: String, val title: String, val previewUrl: String, val fullGifUrl: String, val category: String)
+data class TenorGifResult(val id: String, val title: String, val previewUrl: String, val fullGifUrl: String, val category: String, val webpUrl: String = "")
 
 object GifImageLoader {
     @Volatile private var loader: ImageLoader? = null
@@ -726,6 +726,20 @@ object GifCatalog {
 
     private const val PAGE = 30
 
+    fun hasStickerKey(giphyUser: String): Boolean = giphyKey(giphyUser).isNotBlank()
+
+    suspend fun fetchStickers(
+        category: String,
+        query: String,
+        next: String?,
+        giphyUser: String
+    ): GifPage = withContext(Dispatchers.IO) {
+        val giphy = giphyKey(giphyUser)
+        if (giphy.isBlank()) return@withContext GifPage(emptyList(), null)
+        runCatching { giphy(giphy, category, query, next, endpoint = "stickers") }
+            .getOrElse { GifPage(emptyList(), null, it.message ?: "нет ответа") }
+    }
+
     suspend fun fetch(
         category: String,
         query: String,
@@ -786,24 +800,25 @@ object GifCatalog {
         return GifPage(items, nxt)
     }
 
-    /** GIPHY: offset для продолжения, превью — fixed_width_downsampled. */
-    private fun giphy(key: String, category: String, query: String, next: String?): GifPage {
+    /** GIPHY: offset для продолжения, превью — fixed_width_downsampled (поддерживает gifs и stickers). */
+    private fun giphy(key: String, category: String, query: String, next: String?, endpoint: String = "gifs"): GifPage {
         val k = URLEncoder.encode(key, "UTF-8")
         val offset = next?.toIntOrNull() ?: 0
         val lang = java.util.Locale.getDefault().language
-        val url = if (query.isBlank()) "https://api.giphy.com/v1/gifs/trending?api_key=$k&limit=$PAGE&offset=$offset&rating=pg-13"
-        else "https://api.giphy.com/v1/gifs/search?api_key=$k&q=${URLEncoder.encode(query, "UTF-8")}&limit=$PAGE&offset=$offset&rating=pg-13&lang=$lang"
+        val url = if (query.isBlank()) "https://api.giphy.com/v1/$endpoint/trending?api_key=$k&limit=$PAGE&offset=$offset&rating=pg-13"
+        else "https://api.giphy.com/v1/$endpoint/search?api_key=$k&q=${URLEncoder.encode(query, "UTF-8")}&limit=$PAGE&offset=$offset&rating=pg-13&lang=$lang"
         val root = get(url)
         val data = root.optJSONArray("data") ?: JSONArray()
         val items = (0 until data.length()).mapNotNull { i ->
             val item = data.getJSONObject(i)
             val images = item.optJSONObject("images")
-            val preview = images?.optJSONObject("fixed_width_downsampled")?.optString("url")
-                ?: images?.optJSONObject("fixed_height")?.optString("url").orEmpty()
-            val full = images?.optJSONObject("downsized")?.optString("url")
-                ?: images?.optJSONObject("original")?.optString("url") ?: preview
-            if (preview.isNullOrEmpty()) null
-            else TenorGifResult(item.optString("id", "g$i"), item.optString("title", "GIF"), preview, full, category)
+            val fw = images?.optJSONObject("fixed_width_downsampled") ?: images?.optJSONObject("fixed_height")
+            val orig = images?.optJSONObject("downsized") ?: images?.optJSONObject("original")
+            val preview = fw?.optString("webp").orEmpty().ifEmpty { fw?.optString("url").orEmpty() }
+            val full = orig?.optString("url").orEmpty().ifEmpty { fw?.optString("url").orEmpty() }.ifEmpty { preview }
+            val webp = orig?.optString("webp").orEmpty().ifEmpty { fw?.optString("webp").orEmpty() }
+            if (preview.isEmpty()) null
+            else TenorGifResult(item.optString("id", "g$i"), item.optString("title", "GIF"), preview, full, category, webp)
         }
         val p = root.optJSONObject("pagination")
         val total = p?.optInt("total_count", 0) ?: 0

@@ -687,7 +687,7 @@ object Toolbar {
             id == "translate" -> actions.togglePanel(ActivePanel.TRANSLATE)
             id == "ai_fix" -> actions.togglePanel(ActivePanel.AI_WRITE)
             id == "gif" -> actions.togglePanel(ActivePanel.GIF)
-            id == "stickers" -> Toast.makeText(context, tr("Будет доступно в шаге 12"), Toast.LENGTH_SHORT).show()
+            id == "stickers" -> actions.togglePanel(ActivePanel.STICKERS)
             id == "clipboard" -> actions.togglePanel(ActivePanel.CLIPBOARD)
             id == "emoji" -> actions.togglePanel(ActivePanel.EMOJI)
             id == "one_handed" -> KeyboardPrefs.edit(context) { putString("one_handed", if (settings.oneHanded == "OFF") "RIGHT" else "OFF") }
@@ -715,6 +715,7 @@ object Toolbar {
         "translate" -> state.panel == ActivePanel.TRANSLATE
         "ai_fix" -> state.aiBusy || state.panel == ActivePanel.AI_WRITE || state.panel == ActivePanel.AI_PROMPT
         "gif" -> state.panel == ActivePanel.GIF || state.panel == ActivePanel.GIF_SEARCH
+        "stickers" -> state.panel == ActivePanel.STICKERS || state.panel == ActivePanel.STICKERS_SEARCH
         "clipboard" -> state.panel == ActivePanel.CLIPBOARD
         "emoji" -> state.panel == ActivePanel.EMOJI || state.panel == ActivePanel.EMOJI_SEARCH
         "one_handed" -> settings.oneHanded != "OFF"
