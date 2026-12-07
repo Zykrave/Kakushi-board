@@ -1,0 +1,10 @@
+AvroPhonetic.json — the Avro Phonetic transliteration grammar.
+
+Source:  https://github.com/OpenBangla/rupantor-rs (file src/AvroPhonetic.json)
+Commit:  92902e31fe43a385df25d66e05437b74069dbd06
+License: Mozilla Public License 2.0 — see LICENSE-MPL-2.0.txt in this folder.
+Origin:  Avro Phonetic by OmicronLab (Mehdi Hasan Khan), ported by the OpenBangla project.
+
+This file is copied byte-for-byte unmodified into app/src/main/assets/avro/AvroPhonetic.json
+(with LICENSE-MPL-2.0.txt next to it). Under MPL 2.0 it stays under that license; the rest of
+Kakushi-board is not affected (MPL is a file-level license).

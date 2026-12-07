@@ -528,6 +528,41 @@ object KeyboardPrefs {
         e.apply()
     }
 
+    private fun migrateBanglaIds(raw: String): String =
+        raw.split(',').map { it.trim() }.filter { it.isNotEmpty() }
+            .map { if (it == "bn") "bn-bd" else it }
+            .distinct().joinToString(",").ifBlank { "en" }
+
+    private fun migrateBanglaLangLayouts(raw: String): String {
+        if (!raw.contains("\"bn\"")) return raw
+        return runCatching {
+            val o = JSONObject(raw)
+            if (o.has("bn")) {
+                val v = o.optString("bn", "")
+                o.remove("bn")
+                if (!o.has("bn-bd") && v.isNotEmpty()) o.put("bn-bd", v)
+            }
+            if (o.length() == 0) "" else o.toString()
+        }.getOrDefault(raw)
+    }
+
+    private fun migrateBanglaUserLayouts(raw: String): String {
+        if (!raw.contains("\"bn:")) return raw
+        return runCatching {
+            val o = JSONObject(raw)
+            val keys = o.keys().asSequence().toList()
+            for (k in keys) {
+                if (k.startsWith("bn:")) {
+                    val nk = "bn-bd:" + k.removePrefix("bn:")
+                    val v = o.opt(k)
+                    o.remove(k)
+                    if (!o.has(nk) && v != null) o.put(nk, v)
+                }
+            }
+            if (o.length() == 0) "" else o.toString()
+        }.getOrDefault(raw)
+    }
+
     private fun read(p: SharedPreferences): KeyboardSettings {
         val font = p.getString("font_style", "ROUNDED")
         return KeyboardSettings(
@@ -688,7 +723,7 @@ object KeyboardPrefs {
             incognito = p.getBoolean("incognito", false),
             skinPlugin = (p.getString("skin_plugin", "builtin.cream_ink") ?: "builtin.cream_ink").ifEmpty { "builtin.cream_ink" },
             skinOptions = p.getString("skin_options", "") ?: "",
-            languages = p.getString("languages", "en")?.ifBlank { "en" } ?: "en",
+            languages = migrateBanglaIds(p.getString("languages", "en") ?: "en"),
             autoCorrectStrength = p.getString("auto_correct_strength", "NORMAL") ?: "NORMAL",
             dictAutoDownload = p.getBoolean("dict_auto_download", true),
             punctuationKeys = p.getBoolean("punctuation_keys", true),
@@ -706,11 +741,11 @@ object KeyboardPrefs {
             holdMode = p.getString("hold_mode", "VARIANTS") ?: "VARIANTS",
             landscapeSplit = p.getBoolean("landscape_split", true),
             landscapeScale = p.getFloat("landscape_scale", 1f).coerceIn(0.7f, 1.8f),
-            langLayouts = p.getString("lang_layouts", "") ?: "",
+            langLayouts = migrateBanglaLangLayouts(p.getString("lang_layouts", "") ?: ""),
             translateTarget = p.getString("translate_target", "en") ?: "en",
             toolbarOrder = p.getString("toolbar_order", "") ?: "",
             toolbarHidden = p.getString("toolbar_hidden", "") ?: "",
-            userLayouts = p.getString("user_layouts", "") ?: "",
+            userLayouts = migrateBanglaUserLayouts(p.getString("user_layouts", "") ?: ""),
             emojiFontVersion = p.getLong("emoji_font_version", 0L),
             emojiStyle = p.getString("emoji_style", null)
                 ?.takeIf { it == EmojiStyles.SYSTEM || it == EmojiStyles.CUSTOM || EmojiStyles.isImageStyle(it) }

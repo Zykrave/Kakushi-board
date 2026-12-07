@@ -1,0 +1,17 @@
+Jolpai Keyboard — Bangla Phonetic Engine
+Source:  https://github.com/Yeamin-Talukder/jolpai-keyboard
+Commit:  1cdf4a01069d42ca535a562e35ab1b6051cd87cc
+Author:  Yeamin Talukder (https://github.com/Yeamin-Talukder)
+License: Apache License 2.0 (see LICENSE in this folder)
+
+Files taken:
+- bangla-engine/src/main/kotlin/com/yeamin/jolpai/bangla/phonetic/PhoneticEngine.kt
+- bangla-engine/src/main/kotlin/com/yeamin/jolpai/bangla/phonetic/AvroGrammar.kt
+- bangla-engine/src/test/kotlin/com/yeamin/jolpai/bangla/phonetic/PhoneticEngineTest.kt
+- bangla-engine/src/test/kotlin/com/yeamin/jolpai/bangla/phonetic/AvroCorpusTest.kt
+- bangla-engine/src/test/resources/avro/rupantor-corpus.tsv (MPL-2.0 test data from rupantor-rs)
+
+Modifications for Kakushi-board:
+- Changed package to com.expressive.keyboard.bangla.
+- Replaced kotlinx.serialization.json in AvroGrammar.kt with org.json.JSONObject / JSONArray and added Context.assets loading for Android.
+- Adapted unit tests to load AvroPhonetic.json from app/src/main/assets/avro/AvroPhonetic.json.

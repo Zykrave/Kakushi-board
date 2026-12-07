@@ -440,7 +440,14 @@ class ComposeKeyboardService : InputMethodService(),
         PluginRepository.ensureLoaded(this)
         // язык, на котором закончили в прошлый раз
         val enabled = Languages.enabled(settings)
-        kb.language = dataPrefs().getString("last_language", null)?.let { id -> enabled.firstOrNull { it.id == id } } ?: enabled.first()
+        kb.language = dataPrefs().getString("last_language", null)?.let { rawId ->
+            val id = if (rawId == "bn") "bn-bd" else rawId
+            enabled.firstOrNull { it.id == id }
+        } ?: enabled.first()
+        Avro.bind(this)
+        if (enabled.any { it.composer == Composer.AVRO }) {
+            serviceScope.launch(Dispatchers.IO) { Avro.init(this@ComposeKeyboardService) }
+        }
         WordPredictorEngine.onDictionaryLoaded = { if (composing.isEmpty() || precomputedFor != composing) schedulePredictions() }
         // ответ системной проверки пришёл, пока слово ещё набирается, — обновить подсказки
         SystemSpell.onResult = { w -> if (composing == w || (composing.isEmpty() && tapWord?.word == w)) schedulePredictions() }
@@ -981,7 +988,7 @@ class ComposeKeyboardService : InputMethodService(),
     }
 
     /** У письменностей без заглавных Shift включает второй ряд букв — его нельзя включать автоматически. */
-    private fun autoCapAllowed() = flags.autoCap && settings.autoCapitalize && kb.language.hasCase
+    private fun autoCapAllowed() = flags.autoCap && settings.autoCapitalize && kb.language.hasCase && kb.language.composer != Composer.AVRO
 
     private fun requestAutoCap() {
         if (autoCapAllowed() && kb.shift == ShiftState.OFF) {
@@ -1377,6 +1384,7 @@ class ComposeKeyboardService : InputMethodService(),
         Composer.TELEX -> Telex.compose(raw)
         Composer.KANA -> Kana.compose(raw)
         Composer.ETHIOPIC -> Ethiopic.compose(raw)
+        Composer.AVRO -> Avro.compose(raw)
         Composer.PINYIN, Composer.NONE -> raw
     }
 
@@ -1438,7 +1446,7 @@ class ComposeKeyboardService : InputMethodService(),
             typeCjk(ic, comp, text, ch)
             return
         }
-        if (compoundLetter || (ch != null && (isWordLetter(ch) || ((ch == '\'' || ch == '-') && composing.isNotEmpty())))) {
+        if (compoundLetter || (ch != null && (isWordLetter(ch) || (ch == '.' && comp == Composer.AVRO) || ((ch == '\'' || ch == '-') && composing.isNotEmpty())))) {
             undo = null
             autoSpace = false
             if (comp != Composer.NONE) {
@@ -2020,6 +2028,9 @@ class ComposeKeyboardService : InputMethodService(),
         }
         kb.language = lang
         if (!lang.hasCase && kb.shift == ShiftState.SINGLE) kb.shift = ShiftState.OFF
+        if (lang.composer == Composer.AVRO) {
+            serviceScope.launch(Dispatchers.IO) { Avro.init(this@ComposeKeyboardService) }
+        }
         WordPredictorEngine.prepare(this, lang)
         Cjk.prepare(this, lang)
         // проверка правописания в приложении следует за подтипом — переключаем его вместе с языком

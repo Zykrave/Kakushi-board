@@ -1,0 +1,4 @@
+rupantor-corpus.tsv — input/expected pairs taken from the unit tests in
+https://github.com/OpenBangla/rupantor-rs/blob/92902e31fe43a385df25d66e05437b74069dbd06/src/parser.rs
+License: Mozilla Public License 2.0 (see third_party/rupantor/LICENSE-MPL-2.0.txt and app/src/main/assets/avro/LICENSE-MPL-2.0.txt).
+Used to verify PhoneticEngine against the reference parser.

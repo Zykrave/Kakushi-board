@@ -16,7 +16,7 @@ import kotlin.math.min
 // ============================================================================
 
 /** Как из набранных клавиш получается слово: просто буквы, слоги хангыля или Telex. */
-enum class Composer { NONE, HANGUL, TELEX, PINYIN, KANA, ETHIOPIC }
+enum class Composer { NONE, HANGUL, TELEX, PINYIN, KANA, ETHIOPIC, AVRO }
 
 @Immutable
 class KeyboardLanguage(
@@ -66,6 +66,7 @@ class KeyboardLanguage(
             Composer.KANA -> "Japanese (Romaji → Kana)"
             Composer.TELEX -> "Vietnamese (Telex)"
             Composer.ETHIOPIC -> if (id == "ti") "Tigrinya" else "Amharic"
+            Composer.AVRO -> "বাংলা (ফোনেটিক)"
             else -> name?.takeIf { it.isNotBlank() && it != locale } ?: title
         }
     }
@@ -340,8 +341,8 @@ object Languages {
         // Америка
         L("qu", "QU", "Runa Simi", "Кечуа", "qu-PE", listOf("qwertyuiop", "asdfghjklñ", "zxcvbnm"), dict = null),
         L("gn", "GN", "Avañeʼẽ", "Гуарани", "gn-PY", listOf("qwertyuiop", "asdfghjklñ", "zxcvbnmʼ"), "aã eẽ iĩ oõ uũ yỹ", dict = null),
-        L("bn", "BN", "বাংলা", "Бенгальский", "bn-IN", BENGALI_ROWS, accents = "আা ইি ঈী উু ঊূ এে ঐৈ ওো ঔৌ", shift = "আা ইি ঈী উু ঊূ এে ঐৈ ওো ঔৌ", dict = "bn", hasCase = false),
-        L("bn-bd", "BD", "বাংলা (বাংলাদেশ)", "Бенгальский (Бангладеш)", "bn-BD", BENGALI_ROWS, accents = "আা ইি ঈী উু ঊূ এে ঐৈ ওো ঔৌ", shift = "আা ইি ঈী উু ঊূ এে ঐৈ ওো ঔৌ", dict = "bn", hasCase = false),
+        L("bn-bd", "BN", "বাংলা", "Бенгальский", "bn-BD", BENGALI_ROWS, accents = "আা ইি ঈী উু ঊূ এে ঐৈ ওো ঔৌ", shift = "আা ইি ঈী উু ঊূ এে ঐৈ ওো ঔৌ", dict = "bn", hasCase = false),
+        L("bn-phonetic", "বাং", "Avro-style", "বাংলা (ফোনেটিক)", "bn-BD", QWERTY, dict = null, hasCase = true, composer = Composer.AVRO, autoCorrect = false),
         L("zh", "中", "中文 · 拼音", "Китайский (пиньинь)", "zh-CN", QWERTY, dict = null, hasCase = false, composer = Composer.PINYIN, autoCorrect = false),
         L("zh-tw", "繁", "中文 · 繁體", "Китайский традиционный (пиньинь)", "zh-TW", QWERTY, dict = null, hasCase = false, composer = Composer.PINYIN, autoCorrect = false),
         L("ja", "あ", "日本語", "Японский (ромадзи → кана)", "ja-JP", QWERTY, dict = null, hasCase = false, composer = Composer.KANA, autoCorrect = false),
@@ -455,7 +456,10 @@ object Languages {
 
     val all: List<KeyboardLanguage> get() = builtIn + extra.filter { e -> builtIn.none { it.id == e.id } }
 
-    fun byId(id: String): KeyboardLanguage? = (extra.firstOrNull { it.id == id } ?: builtIn.firstOrNull { it.id == id })?.let(::withUser)
+    fun byId(id: String): KeyboardLanguage? {
+        val key = if (id == "bn") "bn-bd" else id
+        return (extra.firstOrNull { it.id == key } ?: builtIn.firstOrNull { it.id == key })?.let(::withUser)
+    }
 
     /** Язык без своей раскладки — как он задан в приложении или плагине. */
     fun original(id: String): KeyboardLanguage? = extra.firstOrNull { it.id == id } ?: builtIn.firstOrNull { it.id == id }
@@ -828,4 +832,41 @@ object Telex {
             else -> begin
         }
     }
+}
+
+/** Тонкий адаптер над портированным движком Jolpai/rupantor для Avro-фонетического ввода. */
+object Avro {
+    @Volatile private var appContext: Context? = null
+    @Volatile private var engine: com.expressive.keyboard.bangla.PhoneticEngine? = null
+    @Volatile private var loadFailed = false
+    private val lock = Any()
+
+    fun bind(context: Context) {
+        if (appContext == null) appContext = context.applicationContext
+    }
+
+    fun init(context: Context) {
+        bind(context)
+        ensureEngine()
+    }
+
+    private fun ensureEngine(): com.expressive.keyboard.bangla.PhoneticEngine? {
+        engine?.let { return it }
+        if (loadFailed) return null
+        val ctx = appContext ?: return null
+        return synchronized(lock) {
+            engine?.let { return@synchronized it }
+            if (loadFailed) return@synchronized null
+            runCatching {
+                com.expressive.keyboard.bangla.PhoneticEngine(
+                    com.expressive.keyboard.bangla.AvroGrammar.load(ctx)
+                )
+            }.onFailure { e ->
+                loadFailed = true
+                android.util.Log.e("KakushiBoard", "Avro grammar load failed", e)
+            }.getOrNull()?.also { engine = it }
+        }
+    }
+
+    fun compose(raw: String): String = ensureEngine()?.convert(raw) ?: raw
 }
