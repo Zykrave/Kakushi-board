@@ -1397,5 +1397,15 @@ internal val ES_STRINGS: Map<String, String> = hashMapOf(
     "Максимум 5 кнопок" to "Máximo 5 accesos",
     "Найти стикеры: привет, котик, ура…" to "Buscar stickers: hola, gato, genial…",
     "Для поиска стикеров добавьте бесплатный ключ GIPHY в настройках → «Буфер обмена и GIF»." to "Añade una clave gratuita de GIPHY en Ajustes → Portapapeles y GIF para buscar stickers.",
-    "Поле не принимает стикеры — ссылка скопирована" to "El campo no admite stickers — enlace copiado"
+    "Поле не принимает стикеры — ссылка скопирована" to "El campo no admite stickers — enlace copiado",
+    "Тип фона" to "Tipo de fondo",
+    "Фото" to "Foto",
+    "Анимация" to "Animado",
+    "Спокойная анимация" to "Animación tranquila",
+    "Стиль анимации" to "Estilo de animación",
+    "Интенсивность" to "Intensidad",
+    "Лепестки на ветру" to "Pétalos al viento",
+    "Тихий дождь на стекле" to "Lluvia suave en cristal",
+    "Луна и звёзды" to "Luna y estrellas",
+    "Плывущие чернила" to "Tinta flotante"
 )

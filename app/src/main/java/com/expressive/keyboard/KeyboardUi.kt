@@ -189,10 +189,11 @@ fun KeyboardRoot(
         val palette = rememberKeyPalette(settings)
         val baseFont = LocalKeyFont.current
         val font = remember(baseFont, skin) { skin?.fontFamily(baseFont) ?: baseFont }
-        val image = if (settings.hasBackgroundImage) {
+        val showPhoto = settings.bgType == "PHOTO" || (settings.bgType != "ANIMATED" && settings.hasBackgroundImage)
+        val image = if (showPhoto && settings.hasBackgroundImage) {
             rememberBackgroundBitmap(settings.bgImageVersion)
         } else null
-        val hasMedia = image != null
+        val hasMedia = showPhoto && image != null
         val density = LocalDensity.current
         SideEffect { PatternTiles.density = density.density }
         val backdrop = remember { Backdrop() }
@@ -276,6 +277,13 @@ fun KeyboardRoot(
                     if (hasMedia && bgAlpha > 0.01f) {
                         if (image != null) KeyboardPhoto(image, settings, Modifier.matchParentSize(), bgAlpha)
                         if (settings.bgDim > 0f) Box(Modifier.matchParentSize().background(palette.background.copy(alpha = settings.bgDim * bgAlpha)))
+                    } else if (settings.bgType == "ANIMATED" && bgAlpha > 0.01f) {
+                        AnimatedKeyboardBackground(
+                            style = settings.bgAnimStyle,
+                            intensity = settings.bgAnimIntensity,
+                            palette = palette,
+                            modifier = Modifier.matchParentSize()
+                        )
                     }
                     // фон — до самых краёв экрана, клавиши — в стороне от выреза камеры, боковой панели навигации
                     // и скруглённых углов экрана; отступы одинаковые с обеих сторон, иначе в альбомной одна

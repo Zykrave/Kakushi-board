@@ -375,6 +375,39 @@ internal fun BackgroundPage(settings: KeyboardSettings) {
         }
     }
     SettingsSection("Фон клавиатуры") {
+        ChoiceItem(
+            Icons.Rounded.Layers, "Тип фона",
+            when (settings.bgType) {
+                "PHOTO" -> "Фото из галереи"
+                "ANIMATED" -> "Спокойная анимация"
+                else -> "Нет"
+            },
+            listOf("NONE" to "Нет", "PHOTO" to "Фото", "ANIMATED" to "Анимация"),
+            settings.bgType
+        ) { v -> KeyboardPrefs.edit(context) { putString("bg_type", v) } }
+        if (settings.bgType == "ANIMATED") {
+            val palette = rememberKeyPalette(settings)
+            Box(Modifier.fillMaxWidth().height(128.dp).clip(RoundedCornerShape(20.dp)).background(palette.background)) {
+                AnimatedKeyboardBackground(settings.bgAnimStyle, settings.bgAnimIntensity, palette, Modifier.matchParentSize())
+            }
+            ChoiceItem(
+                Icons.Rounded.AutoAwesome, "Стиль анимации", null,
+                listOf(
+                    AnimatedBgStyles.PETALS to "Лепестки на ветру",
+                    AnimatedBgStyles.RAIN to "Тихий дождь на стекле",
+                    AnimatedBgStyles.MOON to "Луна и звёзды",
+                    AnimatedBgStyles.INK to "Плывущие чернила"
+                ),
+                settings.bgAnimStyle
+            ) { v -> KeyboardPrefs.edit(context) { putString("bg_anim_style", v) } }
+            SliderItem(
+                icon = Icons.Rounded.Tune, title = "Интенсивность",
+                value = settings.bgAnimIntensity, range = 0.15f..1f,
+                format = { "${(it * 100).roundToInt()}%" },
+                onCommit = { v -> KeyboardPrefs.edit(context) { putFloat("bg_anim_intensity", v) } }
+            )
+        }
+        if (settings.bgType == "PHOTO") {
         ActionItem(
             icon = Icons.Rounded.Wallpaper,
             title = if (settings.hasBackgroundImage) "Сменить фон" else "Выбрать фон",
@@ -441,6 +474,7 @@ internal fun BackgroundPage(settings: KeyboardSettings) {
                     )
                 }
             }
+        }
         }
     }
 

@@ -205,6 +205,9 @@ data class KeyboardSettings(
     val bgTransparency: Float = 0f,
     // --- фон ---
     val bgImageVersion: Long = 0L,
+    val bgType: String = "NONE",                 // NONE | PHOTO | ANIMATED
+    val bgAnimStyle: String = AnimatedBgStyles.PETALS,
+    val bgAnimIntensity: Float = 0.5f,
     val bgDim: Float = 0.35f,
     val photoFrame: PhotoFrame = PhotoFrame(),
     val bgBlurDp: Float = 0f,
@@ -573,6 +576,9 @@ object KeyboardPrefs {
             keyBackground = p.getBoolean("key_background", true),
             bgTransparency = p.getFloat("bg_transparency", 0f).coerceIn(0f, 1f),
             bgImageVersion = if (p.getBoolean("bg_is_video", false)) 0L else p.getLong("bg_image_version", 0L),
+            bgType = p.getString("bg_type", null) ?: if (p.getLong("bg_image_version", 0L) != 0L && !p.getBoolean("bg_is_video", false)) "PHOTO" else "NONE",
+            bgAnimStyle = p.getString("bg_anim_style", AnimatedBgStyles.PETALS) ?: AnimatedBgStyles.PETALS,
+            bgAnimIntensity = p.getFloat("bg_anim_intensity", 0.5f).coerceIn(0.15f, 1f),
             bgDim = p.getFloat("bg_dim", 0.35f).coerceIn(0f, 0.9f),
             photoFrame = PhotoFrame(
                 mode = PhotoFit.entries.firstOrNull { it.name == p.getString("photo_fit", "COVER") } ?: PhotoFit.COVER,
@@ -738,7 +744,7 @@ object KeyboardPrefs {
             "key_height_dp", "header_height_dp", "landscape_scale", "corner_radius_dp", "key_spacing_dp", "row_spacing_dp", "bottom_offset_dp", "emoji_size_dp",
             "wave_amplitude_percent", "vibration_ms", "vibration_amplitude", "long_press_ms", "enter_hold_ms", "key_opacity", "bg_transparency", "bg_dim",
             "photo_zoom", "photo_width", "photo_height", "photo_x", "photo_y", "space_cursor_speed", "space_vertical_speed",
-            "bg_blur_dp", "window_blur_dp", "key_label_scale", "side_padding_dp", "one_handed_w", "float_width", "float_key_height_dp", "flick_sensitivity", "enter_width", "number_row_scale", "press_animation", "sound_volume", "anim_speed", "press_anim_speed", "panel_anim_speed"
+            "bg_blur_dp", "window_blur_dp", "bg_anim_intensity", "key_label_scale", "side_padding_dp", "one_handed_w", "float_width", "float_key_height_dp", "flick_sensitivity", "enter_width", "number_row_scale", "press_animation", "sound_volume", "anim_speed", "press_anim_speed", "panel_anim_speed"
         ).forEach { put(it, 'f') }
         listOf(
             "wave_count", "seed_color", "color_background", "color_key", "color_key_text", "color_func",
@@ -753,7 +759,7 @@ object KeyboardPrefs {
             "system_spellcheck", "edit_bar", "auto_space_punct", "eco_mode", "eco_press", "eco_panels", "eco_blur", "eco_trail", "eco_preview", "eco_haptics", "eco_sound", "eco_suggestions", "dash_merge", "clip_screenshots", "correct_everywhere", "dynamic_zones", "ai_voice_cleanup", "tools_button", "pinned_tools", "landscape_split"
         ).forEach { put(it, 'b') }
         listOf(
-            "theme_mode", "accent_shape_preset", "haptic_mode", "font_style", "color_source", "one_handed", "space_swipe", "space_swipe_vertical", "clipboard_offer_position", "clipboard_compact_offer", "photo_fit",
+            "theme_mode", "accent_shape_preset", "haptic_mode", "font_style", "color_source", "bg_type", "bg_anim_style", "one_handed", "space_swipe", "space_swipe_vertical", "clipboard_offer_position", "clipboard_compact_offer", "photo_fit",
             "eco_when", "globe_long_press", "tools_long_press", "window_blur", "hold_mode", "ai_provider", "space_long_action", "languages", "auto_correct_strength", "translate_target", "gemini_model", "anthropic_model", "openai_model", "groq_model", "openrouter_model", "toolbar_order", "toolbar_hidden", "user_layouts",
             "space_left_key", "space_right_key", "mic_action", "popup_style", "key_variants", "sound_style", "emoji_style", "clipboard_keep", "app_language", "design_style", "shape_amount", "skin_options", "anim_press", "anim_popup", "anim_panel", "custom_anims", "lang_layouts"
         ).forEach { put(it, 's') }
@@ -786,6 +792,7 @@ object KeyboardPrefs {
     fun setBackgroundImage(context: Context) {
         edit(context) {
             putLong("bg_image_version", System.currentTimeMillis())
+            putString("bg_type", "PHOTO")
             remove("bg_is_video")
         }
     }
@@ -794,6 +801,7 @@ object KeyboardPrefs {
         File(context.filesDir, BG_IMAGE_FILENAME).delete()
         edit(context) {
             putLong("bg_image_version", 0L)
+            putString("bg_type", "NONE")
             remove("bg_is_video")
         }
     }
