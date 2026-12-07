@@ -582,26 +582,11 @@ internal val EN_STRINGS: Map<String, String> = hashMapOf(
     // плагины
     "Плагин «{0}» установлен" to "Plugin “{0}” installed",
     "Ошибка: {0}" to "Error: {0}",
-    "Пример мода сохранён — отредактируйте и импортируйте" to "Example mod saved — edit it and import",
     "Не удалось сохранить" to "Couldn't save",
     "Пример сохранён — отредактируйте и импортируйте" to "Example saved — edit it and import",
-    "Как установить: нажмите «Импорт из файла» и выберите плагин (.json, .js или .zip) или скопируйте его текст " +
-        "и нажмите «Импорт из буфера обмена». Плагин появится в списке ниже — его можно включить, выключить или удалить.\n\n" +
-        "Как пользоваться: на клавиатуре нажмите кнопку с сеткой слева вверху, затем кнопку «Плагины» — откроются вкладки плагинов " +
-        "с их кнопками и панелями. Кнопки, отмеченные плагином, появляются прямо на панели инструментов.\n\n" +
-        "Как сделать свой: сохраните пример кнопкой ниже, отредактируйте и импортируйте. Описание формата — в файле PLUGINS.md." to
-        "How to install: tap “Import from file” and pick a plugin (.json, .js or .zip), or copy its text and tap " +
-        "“Import from clipboard”. The plugin appears in the list below — you can enable, disable or delete it.\n\n" +
-        "How to use: on the keyboard tap the grid button at the top left, then the “Plugins” button — plugin tabs with their buttons and panels open. " +
-        "Buttons marked by a plugin appear right on the toolbar.\n\n" +
-        "How to make your own: save the example below, edit it and import. The format is described in PLUGINS.md.",
     "Установка" to "Installation",
     "Импорт из файла" to "Import from file",
-    ".js (мод), .zip (мод с картинками) или .json" to ".js (mod), .zip (mod with pictures) or .json",
-    "Сохранить пример мода (.js)" to "Save example mod (.js)",
-    "Своя панель, кнопка, реакция на слова и хранилище" to "Own panel, button, reacting to words, storage",
     "Импорт из буфера обмена" to "Import from clipboard",
-    "Скопируйте JSON плагина или код мода и нажмите" to "Copy the plugin JSON or mod code and tap",
     "Буфер обмена пуст" to "The clipboard is empty",
     "Сохранить пример плагина" to "Save example plugin",
     "Шаблон со всеми возможностями формата" to "A template with every format feature",
@@ -665,13 +650,10 @@ internal val EN_STRINGS: Map<String, String> = hashMapOf(
     "Основное" to "General",
     "Пресет «{0}»: изменено настроек — {1}" to "Preset “{0}”: {1} settings changed",
     "нужен Android 13 или новее" to "requires Android 13 or newer",
-    "в шейдере нужен uniform shader content" to "the shader needs uniform shader content",
     "буфер обмена" to "clipboard",
     "интернет" to "internet",
     "Действия" to "Actions",
-    "Журнал скрипта" to "Script log",
     "Пусто" to "Empty",
-    "Мод выключен" to "Mod is disabled",
     "Сокращения (по пробелу)" to "Shortcuts (on space)",
     "ещё {0}" to "{0} more",
     "Символы" to "Symbols",
@@ -728,7 +710,6 @@ internal val EN_STRINGS: Map<String, String> = hashMapOf(
     "Версия {0}" to "Version {0}",
     "Возможности" to "Features",
     "Material You: цвета из обоев или из любого своего цвета" to "Material You: colors from the wallpaper or any color you like",
-    "Моды на JavaScript: свои панели, кнопки, клавиши, события и подсказки" to "JavaScript mods: custom panels, buttons, keys, events and suggestions",
     "Свои иконки для любых кнопок и вкладок эмодзи" to "Custom icons for any button and emoji tab",
     "Курсор свайпом по пробелу, удаление слов свайпом по ⌫" to "Cursor by swiping the space bar, delete words by swiping ⌫",
     "Переводчик, GIF, буфер обмена, голосовой ввод" to "Translator, GIF, clipboard, voice input",
@@ -830,7 +811,6 @@ internal val EN_STRINGS: Map<String, String> = hashMapOf(
     "Импортировано анимаций: {0}" to "Imported animations: {0}",
     "Экспорт JSON" to "Export JSON",
     "Экспорт ZIP" to "Export ZIP",
-    "Экспорт скрипта" to "Export script",
     "Тени реагируют на наклон" to "Tilt-responsive shadows",
     "Для тем с тенями на клавишах" to "For themes with key shadows",
     "Статическое размытие фото" to "Static photo blur",
