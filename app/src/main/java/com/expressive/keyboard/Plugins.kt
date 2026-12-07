@@ -884,10 +884,43 @@ object PluginRepository {
     fun skinPlugin(settings: KeyboardSettings): KeyboardPlugin? =
         if (settings.skinPlugin.isEmpty()) null else active.firstOrNull { it.id == settings.skinPlugin && it.skin != null }
 
-    /** Оформление для клавиатуры: светлое или тёмное, с настройками темы и в акцентном цвете пользователя. */
+    /** Оформление для клавиатуры: светлое, тёмное или AMOLED, с настройками темы и в акцентном цвете пользователя. */
     fun resolvedSkin(settings: KeyboardSettings, dark: Boolean): KeyboardSkin? {
-        val base = baseSkin(settings, dark)
+        val base = baseSkin(settings, dark)?.let {
+            if (settings.themeMode == "AMOLED" && settings.skinPlugin == "builtin.cream_ink") applyCreamInkAmoled(it) else it
+        }
         return if (settings.liquidGlass && android.os.Build.VERSION.SDK_INT >= 33) ThemeOptions.liquefy(base, settings) else base
+    }
+
+    private fun applyCreamInkAmoled(skin: KeyboardSkin): KeyboardSkin {
+        val bg = Color(0xFF000000)
+        val surface = Color(0xFF0B0A09)
+        val card = Color(0xFF14120F)
+        val func = Color(0xFF1B1814)
+        val hairline = Color(0xFF26231E)
+        val text = Color(0xFFF2EBDD)
+        val accent = Color(0xFF7B91FF)
+        val onAccent = Color(0xFF111633)
+        val styles = LinkedHashMap(skin.styles)
+        styles["*"] = styles["*"]?.copy(fill = SkinFill.Solid(card), pressedFill = SkinFill.Solid(hairline), text = text, border = SkinFill.Solid(hairline)) ?: KeyStyle(fill = SkinFill.Solid(card))
+        styles["func"] = styles["func"]?.copy(fill = SkinFill.Solid(func), pressedFill = SkinFill.Solid(hairline), text = text) ?: KeyStyle(fill = SkinFill.Solid(func))
+        styles["space"] = styles["space"]?.copy(fill = SkinFill.Solid(card), pressedFill = SkinFill.Solid(hairline)) ?: KeyStyle(fill = SkinFill.Solid(card))
+        styles["enter"] = styles["enter"]?.copy(fill = SkinFill.Solid(accent), pressedFill = SkinFill.Solid(Color(0xFF647BF0)), text = onAccent) ?: KeyStyle(fill = SkinFill.Solid(accent))
+        return skin.copy(
+            background = SkinFill.Solid(bg),
+            styles = styles,
+            popup = skin.popup?.copy(fill = SkinFill.Solid(card), border = SkinFill.Solid(hairline), text = text),
+            panel = skin.panel?.copy(fill = SkinFill.Solid(surface), border = SkinFill.Solid(hairline)),
+            colors = skin.colors + mapOf(
+                "background" to 0xFF000000.toInt(),
+                "key" to 0xFF14120F.toInt(),
+                "func" to 0xFF1B1814.toInt(),
+                "keyText" to 0xFFF2EBDD.toInt(),
+                "funcText" to 0xFFF2EBDD.toInt(),
+                "accent" to 0xFF7B91FF.toInt(),
+                "accentText" to 0xFF111633.toInt()
+            )
+        )
     }
 
     private fun baseSkin(settings: KeyboardSettings, dark: Boolean): KeyboardSkin? {

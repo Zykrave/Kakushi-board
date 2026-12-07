@@ -55,6 +55,10 @@ enum class DesignStyle(
     val corner: Float,
     val weight: Int
 ) {
+    CREAM_INK(
+        "CREAM_INK", "Cream Ink", "Calm. Sharp. Anime. Warm cream surfaces, tonal squircles and one ink-blue accent",
+        "builtin.cream_ink", ExpressiveShapePreset.CIRCLE, "ROUNDED", 12f, 500
+    ),
     MATERIAL(
         "MATERIAL", "Material 3 · Google", "Как Gboard: цвета Material You, строгие клавиши, подсказки текстом",
         "builtin.material", ExpressiveShapePreset.CIRCLE, "SYSTEM", 8f, 500
@@ -87,7 +91,7 @@ enum class DesignStyle(
     }
 
     companion object {
-        fun fromId(id: String) = entries.firstOrNull { it.id == id } ?: MATERIAL
+        fun fromId(id: String) = entries.firstOrNull { it.id == id } ?: CREAM_INK
     }
 }
 
@@ -158,6 +162,19 @@ private fun DrawScope.drawMiniKeyboard(d: DesignStyle, dark: Boolean, primary: C
     var light: Color? = null
     val orbs = ArrayList<Pair<Color, Offset>>()
     when (d) {
+        DesignStyle.CREAM_INK -> if (dark) {
+            bg = SolidColor(Color(0xFF171512))
+            keyColor = Color(0xFF26221D)
+            funcColor = Color(0xFF2D2822)
+            enter = SolidColor(Color(0xFF7B91FF))
+            outline = Color(0xFF34302A)
+        } else {
+            bg = SolidColor(Color(0xFFF2EBDD))
+            keyColor = Color(0xFFFBF8F1)
+            funcColor = Color(0xFFE8DFCE)
+            enter = SolidColor(Color(0xFF2B47E8))
+            outline = Color(0xFFDDD3C2)
+        }
         DesignStyle.GLASS -> if (dark) {
             bg = Brush.verticalGradient(listOf(Color(0xFF0F121B), Color(0xFF171A26)))
             orbs += Color(0x592E5BFF) to Offset(0.15f, 0.2f)
@@ -231,6 +248,7 @@ private fun DrawScope.drawMiniKeyboard(d: DesignStyle, dark: Boolean, primary: C
     val r = when (d) {
         DesignStyle.CLASSIC -> rowH * 0.2f
         DesignStyle.MATERIAL, DesignStyle.NEON -> rowH * 0.28f
+        DesignStyle.CREAM_INK -> rowH * 0.32f
         DesignStyle.GLASS, DesignStyle.NEUMORPH -> rowH * 0.38f
         else -> rowH * 0.45f
     }
@@ -255,6 +273,6 @@ private fun DrawScope.drawMiniKeyboard(d: DesignStyle, dark: Boolean, primary: C
     key(Offset(pad, y), Size(unit * 1.5f, rowH), SolidColor(funcColor), r, funcOutline ?: outline)
     key(Offset(pad + unit * 1.5f + gap, y), Size(unit * 4.5f, rowH), SolidColor(keyColor), pill, outline)
     val ex = pad + unit * 6f + gap * 2
-    val er = if (d == DesignStyle.MATERIAL) rowH / 2f else min(pill, rowH / 2f)
+    val er = if (d == DesignStyle.MATERIAL || d == DesignStyle.CREAM_INK) rowH / 2f else min(pill, rowH / 2f)
     key(Offset(ex, y), Size(w - pad - ex, rowH), enter, er, null)
 }

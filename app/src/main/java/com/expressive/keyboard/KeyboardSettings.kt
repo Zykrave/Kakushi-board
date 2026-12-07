@@ -158,7 +158,7 @@ data class KeyboardSettings(
     val themeMode: String = "SYSTEM",
     val keyHeightDp: Float = 54f,
     val headerHeightDp: Float = 48f,                // толщина верхней панели
-    val cornerRadiusDp: Float = 8f,
+    val cornerRadiusDp: Float = 12f,
     val keySpacingDp: Float = 5f,
     val rowSpacingDp: Float = 8f,
     val bottomOffsetDp: Float = DEFAULT_BOTTOM_OFFSET_DP,
@@ -186,8 +186,8 @@ data class KeyboardSettings(
     val customFontName: String = "",
     val customFontVersion: Long = 0L,
     // --- цвета ---
-    val colorSource: String = "DYNAMIC",          // DYNAMIC (обои) | SEED (свой цвет)
-    val seedColor: Int = 0xFF6750A4.toInt(),
+    val colorSource: String = "SEED",            // DYNAMIC (обои) | SEED (свой цвет)
+    val seedColor: Int = 0xFF2B47E8.toInt(),
     val colorBackground: Int = 0,                 // 0 = авто
     val colorKey: Int = 0,
     val colorKeyText: Int = 0,
@@ -341,7 +341,7 @@ data class KeyboardSettings(
     val autoPair: Boolean = false,                // ( → () и курсор внутрь
     val incognito: Boolean = false,               // не учить слова и не запоминать буфер
     // --- оформление из плагина ---
-    val skinPlugin: String = "builtin.material",
+    val skinPlugin: String = "builtin.cream_ink",
     /** Настройки тем: JSON { "id темы": { "id настройки": значение } }. */
     val skinOptions: String = "",
     // --- языки и подсказки ---
@@ -390,7 +390,7 @@ data class KeyboardSettings(
     val emojiReturnToKeyboard: Boolean = false,
     // --- интерфейс ---
     val appLanguage: String = "SYSTEM",           // SYSTEM | ru | en
-    val designStyle: String = "MATERIAL",
+    val designStyle: String = "CREAM_INK",
     /** Сколько выразительных форм: FULL, ACCENTS или NONE (см. ShapeAmount). */
     val shapeAmount: String = ShapeAmount.FULL,
     /** Не хранится: клавиатура в альбомной ориентации — ниже клавиши и шапка. */
@@ -532,7 +532,7 @@ object KeyboardPrefs {
             // до 96 dp — для планшетов (на телефоне ползунок доходит до 68)
             keyHeightDp = p.getFloat("key_height_dp", 54f).coerceIn(32f, 96f),
             headerHeightDp = p.getFloat("header_height_dp", 48f).coerceIn(40f, 60f),
-            cornerRadiusDp = p.getFloat("corner_radius_dp", 8f).coerceIn(6f, 30f),
+            cornerRadiusDp = p.getFloat("corner_radius_dp", 12f).coerceIn(6f, 30f),
             keySpacingDp = p.getFloat("key_spacing_dp", 5f).coerceIn(2f, 8f),
             rowSpacingDp = p.getFloat("row_spacing_dp", 8f).coerceIn(2f, 12f),
             bottomOffsetDp = p.getFloat("bottom_offset_dp", DEFAULT_BOTTOM_OFFSET_DP).coerceIn(BOTTOM_OFFSET_RANGE),
@@ -560,8 +560,8 @@ object KeyboardPrefs {
             fontStyle = if (font == null || font == "DEFAULT") "ROUNDED" else font,
             customFontName = p.getString("custom_font_name", "") ?: "",
             customFontVersion = p.getLong("custom_font_version", 0L),
-            colorSource = p.getString("color_source", "DYNAMIC") ?: "DYNAMIC",
-            seedColor = p.getInt("seed_color", 0xFF6750A4.toInt()),
+            colorSource = p.getString("color_source", "SEED") ?: "SEED",
+            seedColor = p.getInt("seed_color", 0xFF2B47E8.toInt()),
             colorBackground = p.getInt("color_background", 0),
             colorKey = p.getInt("color_key", 0),
             colorKeyText = p.getInt("color_key_text", 0),
@@ -680,7 +680,7 @@ object KeyboardPrefs {
                 ?: if (p.getLong("custom_sound_version", 0L) != 0L) "CUSTOM" else "SYSTEM",
             autoPair = p.getBoolean("auto_pair", false),
             incognito = p.getBoolean("incognito", false),
-            skinPlugin = (p.getString("skin_plugin", "builtin.material") ?: "builtin.material").ifEmpty { "builtin.material" },
+            skinPlugin = (p.getString("skin_plugin", "builtin.cream_ink") ?: "builtin.cream_ink").ifEmpty { "builtin.cream_ink" },
             skinOptions = p.getString("skin_options", "") ?: "",
             languages = p.getString("languages", "en")?.ifBlank { "en" } ?: "en",
             autoCorrectStrength = p.getString("auto_correct_strength", "NORMAL") ?: "NORMAL",
@@ -712,7 +712,7 @@ object KeyboardPrefs {
             emojiSizeDp = p.getFloat("emoji_size_dp", 32f).takeIf { it.isFinite() }?.coerceIn(24f, 56f) ?: 32f,
             emojiReturnToKeyboard = p.getBoolean("emoji_return_keyboard", false),
             appLanguage = p.getString("app_language", null).let { if (it == "ru" || it == "en") it else "SYSTEM" },
-            designStyle = (p.getString("design_style", "MATERIAL") ?: "MATERIAL").let { if (it == "EXPRESSIVE") "MATERIAL" else it },
+            designStyle = (p.getString("design_style", "CREAM_INK") ?: "CREAM_INK").let { if (it == "EXPRESSIVE") "CREAM_INK" else it },
             shapeAmount = p.getString("shape_amount", ShapeAmount.FULL) ?: ShapeAmount.FULL
         )
     }

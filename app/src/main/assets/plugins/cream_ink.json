@@ -1,0 +1,148 @@
+{
+  "id": "builtin.cream_ink",
+  "name": "Cream Ink",
+  "version": "1.1",
+  "author": "Kakushi-board",
+  "description": "Calm. Sharp. Anime. Built on Material 3 with warm cream surfaces, tonal squircles, and a single ink-blue accent.",
+  "icon": "🖋️",
+  "enabledByDefault": true,
+  "skin": {
+    "keyboard": {
+      "background": "#F2EBDD",
+      "corner": 28,
+      "trail": "#2B47E8"
+    },
+    "colors": {
+      "background": "#F2EBDD",
+      "key": "#FBF8F1",
+      "keyText": "#1A1714",
+      "func": "#E8DFCE",
+      "funcText": "#1A1714",
+      "accent": "#2B47E8",
+      "accentText": "#FFFFFF"
+    },
+    "keys": {
+      "*": {
+        "material": "solid",
+        "background": "#FBF8F1",
+        "pressedBackground": "#EFE8DA",
+        "text": "#1A1714",
+        "border": "#DDD3C2",
+        "borderWidth": 0.75,
+        "radius": 12,
+        "pressedRadius": 12,
+        "shape": "squircle",
+        "shadow": 1.5,
+        "shadowY": 1,
+        "shadowColor": "#141A1714",
+        "press": "scale",
+        "pressScale": 0.97,
+        "fontWeight": 500,
+        "fontScale": 1.04,
+        "hideHint": false
+      },
+      "func": {
+        "background": "#E8DFCE",
+        "pressedBackground": "#DDD3C2",
+        "text": "#1A1714"
+      },
+      "space": {
+        "background": "#FBF8F1",
+        "pressedBackground": "#EFE8DA"
+      },
+      "enter": {
+        "background": "#2B47E8",
+        "pressedBackground": "#1F37C4",
+        "text": "#FFFFFF",
+        "shape": "pill",
+        "borderWidth": 0
+      },
+      "mode": {
+        "fontWeight": 500,
+        "fontScale": 0.9
+      }
+    },
+    "popup": {
+      "radius": 28,
+      "background": "#FBF8F1",
+      "text": "#1A1714",
+      "border": "#DDD3C2",
+      "borderWidth": 1,
+      "pressedBackground": "#2B47E8",
+      "pressedText": "#FFFFFF",
+      "shadow": 6,
+      "shadowY": 2,
+      "shadowColor": "#1F1A1714"
+    },
+    "chips": {
+      "material": "none",
+      "text": "#1A1714"
+    },
+    "buttons": {
+      "material": "none",
+      "text": "#6E665B"
+    },
+    "panel": {
+      "background": "#FBF8F1",
+      "border": "#DDD3C2",
+      "borderWidth": 1,
+      "radius": 28
+    },
+    "dark": {
+      "keyboard": {
+        "background": "#171512",
+        "trail": "#7B91FF"
+      },
+      "colors": {
+        "background": "#171512",
+        "key": "#26221D",
+        "keyText": "#F2EBDD",
+        "func": "#2D2822",
+        "funcText": "#F2EBDD",
+        "accent": "#7B91FF",
+        "accentText": "#111633"
+      },
+      "keys": {
+        "*": {
+          "background": "#26221D",
+          "pressedBackground": "#34302A",
+          "text": "#F2EBDD",
+          "border": "#34302A",
+          "shadowColor": "#4D000000"
+        },
+        "func": {
+          "background": "#2D2822",
+          "pressedBackground": "#38322A",
+          "text": "#F2EBDD"
+        },
+        "space": {
+          "background": "#26221D",
+          "pressedBackground": "#34302A"
+        },
+        "enter": {
+          "background": "#7B91FF",
+          "pressedBackground": "#647BF0",
+          "text": "#111633"
+        }
+      },
+      "popup": {
+        "background": "#26221D",
+        "text": "#F2EBDD",
+        "border": "#34302A",
+        "pressedBackground": "#7B91FF",
+        "pressedText": "#111633",
+        "shadowColor": "#66000000"
+      },
+      "chips": {
+        "text": "#F2EBDD"
+      },
+      "buttons": {
+        "text": "#A39A8B"
+      },
+      "panel": {
+        "background": "#1F1C18",
+        "border": "#34302A"
+      }
+    }
+  }
+}
