@@ -696,6 +696,7 @@ private fun PanelBody(
 ) {
     when (target.panel) {
         ActivePanel.TOOLS_MENU -> ToolsMenuPanel(state, actions, settings, palette, font, spec)
+        ActivePanel.RESIZE -> ResizePanel(target, state, actions, settings, palette, font, popup, layer, glide, keyMotion, animationScope)
         ActivePanel.EMOJI -> EmojiPanel(state.emojiRecents, actions, settings, palette, font)
         ActivePanel.GIF -> GifPanel(state, actions, settings, palette, font)
         ActivePanel.CLIPBOARD -> ClipboardPanel(state, actions, settings, palette, font)
@@ -705,6 +706,95 @@ private fun PanelBody(
             KeyArea(target.page, state, lang, actions, settings, palette, font, popup, layer, glide,
                 active, keyMotion, animationScope)
         } ?: Unit
+    }
+}
+
+/** Живая настройка высоты и ширины клавиатуры прямо поверх неё. */
+@Composable
+private fun ResizePanel(
+    target: KeyboardBody,
+    state: KeyboardState,
+    actions: KeyboardActions,
+    settings: KeyboardSettings,
+    palette: KeyPalette,
+    font: FontFamily,
+    popup: PopupController,
+    layer: CoordsHolder,
+    glide: GlideController,
+    keyMotion: KeyboardBodyMotion?,
+    animationScope: AnimatedVisibilityScope?
+) {
+    val context = LocalContext.current
+    val maxKeyH = if (LocalConfiguration.current.smallestScreenWidthDp >= 600) 96f else 68f
+    Box(Modifier.fillMaxSize()) {
+        target.language?.let { lang ->
+            KeyArea(target.page, state, lang, actions, settings, palette, font, popup, layer, glide, false, keyMotion, animationScope)
+        }
+        Surface(
+            modifier = Modifier.align(Alignment.Center).fillMaxWidth().padding(horizontal = 12.dp),
+            shape = RoundedCornerShape(24.dp),
+            color = palette.panel.copy(alpha = 0.94f),
+            border = BorderStroke(1.dp, palette.outline),
+            shadowElevation = 6.dp
+        ) {
+            Column(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                if (settings.landscape) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Text(tr("Высота"), color = palette.onLetter, fontFamily = font, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                        Text("${(settings.landscapeScale * 100).roundToInt()}%", color = palette.muted, fontFamily = font, fontSize = 12.sp)
+                    }
+                    Slider(
+                        value = settings.landscapeScale,
+                        onValueChange = { v -> KeyboardPrefs.edit(context) { putFloat("landscape_scale", v) } },
+                        valueRange = 0.7f..1.8f,
+                        colors = SliderDefaults.colors(thumbColor = palette.accent, activeTrackColor = palette.accent)
+                    )
+                } else {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Text(tr("Высота"), color = palette.onLetter, fontFamily = font, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                        Text("${settings.keyHeightDp.roundToInt()} dp", color = palette.muted, fontFamily = font, fontSize = 12.sp)
+                    }
+                    Slider(
+                        value = settings.keyHeightDp.coerceIn(32f, maxKeyH),
+                        onValueChange = { v -> KeyboardPrefs.edit(context) { putFloat("key_height_dp", v) } },
+                        valueRange = 32f..maxKeyH,
+                        colors = SliderDefaults.colors(thumbColor = palette.accent, activeTrackColor = palette.accent)
+                    )
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text(tr("Ширина"), color = palette.onLetter, fontFamily = font, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                    Text("${(settings.keyboardWidth * 100).roundToInt()}%", color = palette.muted, fontFamily = font, fontSize = 12.sp)
+                }
+                Slider(
+                    value = settings.keyboardWidth,
+                    onValueChange = { v -> KeyboardPrefs.edit(context) { putFloat("keyboard_width", if (v > 0.98f) 1f else v) } },
+                    valueRange = 0.5f..1f,
+                    colors = SliderDefaults.colors(thumbColor = palette.accent, activeTrackColor = palette.accent)
+                )
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(onClick = {
+                        KeyboardPrefs.edit(context) {
+                            putFloat("key_height_dp", 54f)
+                            putFloat("keyboard_width", 1f)
+                            putFloat("landscape_scale", 1f)
+                        }
+                    }) {
+                        Text(tr("Сбросить"), color = palette.muted, fontFamily = font, fontWeight = FontWeight.Medium)
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    Button(
+                        onClick = { actions.togglePanel(ActivePanel.KEYBOARD) },
+                        shape = RoundedCornerShape(20.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = palette.onAccent)
+                    ) {
+                        Text(tr("Готово"), fontFamily = font, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
     }
 }
 

@@ -691,7 +691,7 @@ object Toolbar {
             id == "clipboard" -> actions.togglePanel(ActivePanel.CLIPBOARD)
             id == "emoji" -> actions.togglePanel(ActivePanel.EMOJI)
             id == "one_handed" -> KeyboardPrefs.edit(context) { putString("one_handed", if (settings.oneHanded == "OFF") "RIGHT" else "OFF") }
-            id == "resize" -> Toast.makeText(context, tr("Будет доступно в шаге 11"), Toast.LENGTH_SHORT).show()
+            id == "resize" -> actions.togglePanel(ActivePanel.RESIZE)
             id == "theme" -> {
                 PendingSettingsNav.page = SettingsPage.THEMES
                 actions.openSettings()
@@ -718,6 +718,7 @@ object Toolbar {
         "clipboard" -> state.panel == ActivePanel.CLIPBOARD
         "emoji" -> state.panel == ActivePanel.EMOJI || state.panel == ActivePanel.EMOJI_SEARCH
         "one_handed" -> settings.oneHanded != "OFF"
+        "resize" -> state.panel == ActivePanel.RESIZE
         "floating" -> settings.floating
         "incognito" -> settings.incognito
         else -> false
