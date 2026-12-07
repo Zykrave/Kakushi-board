@@ -10,7 +10,7 @@
 🙂		slightly smiling face	слегка улыбается	face | happy | slightly | smile | smiling | легкая | лицо | радость | смайлик | улыбка
 🙃		upside-down face	вверх тормашками	face | hehe | smile | upside-down | вверх | ногами | перевернутый | смайлик | тормашками | улыбка
 🫠		melting face	тает	disappear | dissolve | embarrassed | face | haha | heat | hot | liquid | lol | melt | melting | sarcasm | sarcastic | грустная | жара | жарко | лол | нежность | печальная | плавится | растаять | таю | улыбка
-🫫		cracking face	трескающееся лицо		-1
+🫫		cracking face	трескается	breaking | crumbling | masking | resilience | reveal | tension | transformation | ломается | маска | напряжение | раскрытие | стойкость | трансформация | трещины
 😉		winking face	подмигивает	face | flirt | heartbreaker | sexy | slide | tease | wink | winking | winks | глаз | договорились | ироничная | легкая | окей | подмигивает | улыбка | флирт | хорошо | шутка
 😊		smiling face with smiling eyes	довольно улыбается	blush | eye | eyes | face | glad | satisfied | smile | smiling | глаза | довольный | закрытые | краснеть | легкая | радость | румянец | улыбка | щеки
 😇		smiling face with halo	с нимбом	angel | angelic | angels | blessed | face | fairy | fairytale | fantasy | halo | happy | innocent | peaceful | smile | smiling | spirit | tale | ангел | глаза | добрый | закрытые | легкая | невинная | нимб | улыбка
@@ -85,7 +85,7 @@
 😯		hushed face	неприятный сюрприз	epic | face | hushed | omg | stunned | surprised | whoa | woah | вау | верю | неприятный | ого | омг | сюрприз | удивление
 😲		astonished face	в шоке	astonished | cost | face | no | omg | shocked | totally | way | вау | глаза | изумление | лоб | ого | омг | ох | потрясение | удивление | шок
 😳		flushed face	краснеет	amazed | awkward | crazy | dazed | dead | disbelief | embarrassed | face | flushed | geez | heat | hot | impressed | jeez | what | wow | извини | краснеет | обидел | прости | румянец | смущение | стесняется | стыдно | хотел
-🫪		distorted face	искажённое лицо		-1
+🫪		distorted face	лицо перекосило	anxiety | bloated | panic | shocked | surprised | vulnerable | выпучить | глаза | паника | тревога | удивление | шок | эмоции
 🥺		pleading face	умоляет	begging | big | eyes | face | mercy | not | pleading | please | pretty | puppy | sad | why | большие | глаза | грустно | почему | просить | сжалься | слезы | умолять | щенячьи
 🥹		face holding back tears	еле сдерживает слезы	admiration | aww | back | cry | embarrassed | face | feelings | grateful | gratitude | holding | joy | please | proud | resist | sad | tears | благодарность | восхищение | гордость | плакать | радость | слезы | счастья | умиление
 😦		frowning face with open mouth	в изумлении	caught | face | frown | frowning | guard | mouth | open | scared | scary | surprise | what | wow | изумление | испуг | неприятный | ого | омг | страх | сюрприз | устал
@@ -140,7 +140,7 @@
 💞		revolving hearts	вращающиеся сердца	143 | adorbs | anniversary | emotion | heart | hearts | revolving | вращающиеся сердца | вращение | два | круги | сердца | танец любви
 💕		two hearts	два сердца	143 | anniversary | date | dating | emotion | heart | hearts | ily | kisses | love | loving | two | xoxo | влюблен | влюблена | влюбленные | два | любовь | отношения | свидание | сердечки | сердца | чувства
 💟		heart decoration	значок «сердце»	143 | decoration | emotion | heart | hearth | purple | white | белое | значок | квадрат | любовь | сердце | сиреневый | фиолетовый | чувства | эмоция
-❣️		heart exclamation	восклицательный знак в виде сердца	exclamation | heart | heavy | mark | punctuation | восклицание | восклицательный знак в виде сердца | знак | препинания | сердце | сердце в виде восклицательного знака
+❣️		heart exclamation	восклицательный знак в виде сердца	bang | exclamation | heart | heavy | mark | punctuation | восклицание | восклицательный знак в виде сердца | знак | препинания | сердце | сердце в виде восклицательного знака
 💔		broken heart	разбитое сердце	break | broken | crushed | emotion | heart | heartbroken | lonely | sad | разбитое | разочарование | сердце | части
 ❤️‍🔥		heart on fire	горящее сердце	burn | fire | heart | love | lust | sacred | горящее сердце | любовь | огонь | пламенное сердце | пламя | страсть
 ❤️‍🩹		mending heart	заживающее сердце	healthier | heart | improving | mending | recovering | recuperating | well | выздоровление | заживающее сердце | излечение | поправка | улучшение | хорошо
@@ -159,7 +159,7 @@
 💋		kiss mark	след от поцелуя	dating | emotion | heart | kiss | kissing | lips | mark | romance | sexy | губы | любовь | помада | поцелуй | романтика | свидание | целовать | чувства | эмоции
 💯		hundred points	сто баллов	100 | a+ | agree | clearly | definitely | faithful | fleek | full | hundred | keep | perfect | point | score | true | truth | yup | именно | сотка | сотня | сто | сто баллов | сто процентов | сто пудов | точно
 💢		anger symbol	значок «гнев»	anger | angry | comic | mad | symbol | upset | гнев | злость | значок «гнев» | ярость
-🫯		fight cloud	облако драки		-1
+🫯		fight cloud	драка	argument | brawl | debate | disagreement | fight | ruckus | wrestle | агрессия | драться | заварушка | конфликт | потасовка | разборка | склоки | спор
 💥		collision	взрыв	bomb | boom | collide | collision | comic | explode | бомба | бум | взрыв | вспышка | искра | столкновение
 💫		dizzy	кружащаяся звезда	comic | dizzy | shining | shooting | star | stars | астероид | головокружение | звезда | звездочка | звезды | метеорит
 💦		sweat droplets	капли пота	comic | drip | droplet | droplets | drops | splashing | squirt | sweat | water | wet | work | workout | брызги | вода | капать | капельки | капли | мокрый | пот | тренировка
@@ -201,8 +201,8 @@
 🫵	🫵🏻 🫵🏼 🫵🏽 🫵🏾 🫵🏿	index pointing at the viewer	указательный палец на себя	at | finger | hand | index | pointing | poke | viewer | you | жест | палец | показать | рука | ты | указательный | указывать
 👍	👍🏻 👍🏼 👍🏽 👍🏾 👍🏿	thumbs up	большой палец вверх	+1 | good | hand | like | thumb | up | yes | вверх | договорились | жест | лайк | нравится | одобрение | отлично | палец | рука | супер | хорошо
 👎	👎🏻 👎🏼 👎🏽 👎🏾 👎🏿	thumbs down	большой палец вниз	-1 | bad | dislike | down | good | hand | no | nope | thumb | thumbs | бу | вниз | недоволен | недовольна | нет | палец | плохо | порицание | рука | фу
-🫹	🫹🏻 🫹🏼 🫹🏽 🫹🏾 🫹🏿	leftwards thumb sign	большой палец влево		-1
-🫺	🫺🏻 🫺🏼 🫺🏽 🫺🏾 🫺🏿	rightwards thumb sign	большой палец вправо		-1
+🫹	🫹🏻 🫹🏼 🫹🏽 🫹🏾 🫹🏿	leftwards thumb sign	большой палец влево	grip | left | neutral | point | that | this | влево | нейтральный | там | туда | указывать | хват | это
+🫺	🫺🏻 🫺🏼 🫺🏽 🫺🏾 🫺🏿	rightwards thumb sign	большой палец вправо	grip | neutral | point | right | that | this | вправо | нейтральный | там | туда | указывать | хват | это
 ✊	✊🏻 ✊🏼 ✊🏽 ✊🏾 ✊🏿	raised fist	поднятый кулак	clenched | fist | hand | punch | raised | solidarity | кулак | пальцы | поднятый кулак | рука | удар
 👊	👊🏻 👊🏼 👊🏽 👊🏾 👊🏿	oncoming fist	кулак	absolutely | agree | boom | bro | bruh | bump | clenched | correct | fist | hand | knuckle | oncoming | pound | punch | rock | ttyl | бокс | боксировать | бро | кулак | кулачок | опасность | рука | удар
 🤛	🤛🏻 🤛🏼 🤛🏽 🤛🏾 🤛🏿	left-facing fist	кулак влево	fist | left-facing | leftwards | влево | кулак | рука
@@ -408,7 +408,7 @@
 🧟‍♂️		man zombie	мужчина-зомби	apocalypse | dead | halloween | horror | man | scary | undead | walking | zombie | живой | живой метрвец | зомби | мертвец | мужчина | мужчина-зомби
 🧟‍♀️		woman zombie	женщина-зомби	apocalypse | dead | halloween | horror | scary | undead | walking | woman | zombie | женщина | женщина-зомби | живой | зомби | мертвец
 🧌		troll	тролль	fairy | fantasy | monster | tale | troll | trolling | монстр | сказка | троллинг | тролль | чудище | чудовище
-🫈		hairy creature	снежный человек		-1
+🫈		hairy creature	снежный человек	bigfoot | cryptid | forest | giant | hairy | sasquatch | woodwose | yeti | великан | волосатый | йети | криптид | монстр | снежный | человек
 💆	💆🏻 💆🏼 💆🏽 💆🏾 💆🏿	person getting massage	человеку массируют лицо	face | getting | headache | massage | person | relax | relaxing | salon | soothe | spa | tension | therapy | treatment | голова | лицо | массаж | массаж головы | массаж лица | процедура | салон | спа | человеку массируют лицо
 💆‍♂️	💆🏻‍♂️ 💆🏼‍♂️ 💆🏽‍♂️ 💆🏾‍♂️ 💆🏿‍♂️	man getting massage	мужчине массируют лицо	face | getting | headache | man | massage | relax | relaxing | salon | soothe | spa | tension | therapy | treatment | голова | лицо | массаж | массаж головы | массаж лица | мужчина | мужчине массируют лицо | процедура | салон | спа
 💆‍♀️	💆🏻‍♀️ 💆🏼‍♀️ 💆🏽‍♀️ 💆🏾‍♀️ 💆🏿‍♀️	woman getting massage	женщине массируют лицо	face | getting | headache | massage | relax | relaxing | salon | soothe | spa | tension | therapy | treatment | woman | женщине массируют лицо | массаж | массаж головы | массаж лица | спа
@@ -454,13 +454,16 @@
 🏃‍➡️	🏃🏻‍➡️ 🏃🏼‍➡️ 🏃🏽‍➡️ 🏃🏾‍➡️ 🏃🏿‍➡️	person running: facing right	человек бежит: , направленные вправо	facing | fast | hurry | marathon | move | person | quick | race | racing | right | run | rush | speed | , | бег | бежит | вправо | марафон | направленные | спорт | трусцой | человек
 🏃‍♀️‍➡️	🏃🏻‍♀️‍➡️ 🏃🏼‍♀️‍➡️ 🏃🏽‍♀️‍➡️ 🏃🏾‍♀️‍➡️ 🏃🏿‍♀️‍➡️	woman running: facing right	женщина бежит: , направленные вправо	facing | fast | hurry | marathon | move | quick | race | racing | right | run | rush | speed | woman | , | бег | бежит | вправо | женщина | марафон | направленные | спешу | спорт | трусцой | убегаю
 🏃‍♂️‍➡️	🏃🏻‍♂️‍➡️ 🏃🏼‍♂️‍➡️ 🏃🏽‍♂️‍➡️ 🏃🏾‍♂️‍➡️ 🏃🏿‍♂️‍➡️	man running: facing right	мужчина бежит: , направленные вправо	facing | fast | hurry | man | marathon | move | quick | race | racing | right | run | rush | speed | , | бег | вправо | марафон | мужчина | мужчина бежит | направленные | спорт | трусцой
-🧑‍🩰	🧑🏻‍🩰 🧑🏼‍🩰 🧑🏽‍🩰 🧑🏾‍🩰 🧑🏿‍🩰	ballet dancer	артист балета		-1
+🧑‍🩰	🧑🏻‍🩰 🧑🏼‍🩰 🧑🏽‍🩰 🧑🏾‍🩰 🧑🏿‍🩰	ballet dancer	артист балета	ballet | dancer | артист | балерина | балет | искусство | пуанты | сцена | танец | танцор
 💃	💃🏻 💃🏼 💃🏽 💃🏾 💃🏿	woman dancing	танцующая женщина	dance | dancer | dancing | elegant | festive | flair | flamenco | groove | let’s | salsa | tango | woman | движения | дискотека | женщина | красное платье | красота | танцовщица | танцующая женщина | танцы | человек
 🕺	🕺🏻 🕺🏼 🕺🏽 🕺🏾 🕺🏿	man dancing	танцующий мужчина	dance | dancer | dancing | elegant | festive | flair | flamenco | groove | let’s | man | salsa | tango | движения | красота | мужчина | танец | танцующий мужчина | танцы | человек
 🕴️	🕴🏻 🕴🏼 🕴🏽 🕴🏾 🕴🏿	person in suit levitating	бизнесмен в воздухе	business | levitating | person | suit | бизнес | бизнесмен в воздухе | костюм | полет | человек
-👯	👯🏻 👯🏼 👯🏽 👯🏾 👯🏿 🧑🏻‍🐰‍🧑🏼 🧑🏻‍🐰‍🧑🏽 🧑🏻‍🐰‍🧑🏾 🧑🏻‍🐰‍🧑🏿 🧑🏼‍🐰‍🧑🏻 🧑🏼‍🐰‍🧑🏽 🧑🏼‍🐰‍🧑🏾 🧑🏼‍🐰‍🧑🏿 🧑🏽‍🐰‍🧑🏻 🧑🏽‍🐰‍🧑🏼 🧑🏽‍🐰‍🧑🏾 🧑🏽‍🐰‍🧑🏿 🧑🏾‍🐰‍🧑🏻 🧑🏾‍🐰‍🧑🏼 🧑🏾‍🐰‍🧑🏽 🧑🏾‍🐰‍🧑🏿 🧑🏿‍🐰‍🧑🏻 🧑🏿‍🐰‍🧑🏼 🧑🏿‍🐰‍🧑🏽 🧑🏿‍🐰‍🧑🏾	people with bunny ears	люди с ушами кролика	bestie | bff | bunny | counterpart | dancer | double | ear | identical | pair | party | partying | people | soulmate | twin | twinsies | близкие | вечеринка | двое | двойняшки | кордебалет | кролик | парочка | подруги | танец | уши	0
-👯‍♂️	👯🏻‍♂️ 👯🏼‍♂️ 👯🏽‍♂️ 👯🏾‍♂️ 👯🏿‍♂️ 👨🏻‍🐰‍👨🏼 👨🏻‍🐰‍👨🏽 👨🏻‍🐰‍👨🏾 👨🏻‍🐰‍👨🏿 👨🏼‍🐰‍👨🏻 👨🏼‍🐰‍👨🏽 👨🏼‍🐰‍👨🏾 👨🏼‍🐰‍👨🏿 👨🏽‍🐰‍👨🏻 👨🏽‍🐰‍👨🏼 👨🏽‍🐰‍👨🏾 👨🏽‍🐰‍👨🏿 👨🏾‍🐰‍👨🏻 👨🏾‍🐰‍👨🏼 👨🏾‍🐰‍👨🏽 👨🏾‍🐰‍👨🏿 👨🏿‍🐰‍👨🏻 👨🏿‍🐰‍👨🏼 👨🏿‍🐰‍👨🏽 👨🏿‍🐰‍👨🏾	men with bunny ears	мужчины с ушами кролика	bestie | bff | bunny | counterpart | dancer | double | ear | identical | men | pair | party | partying | people | soulmate | twin | twinsies | вечеринка | кордебалет | кролик | мужчины с ушами кролика | танец | танцор | уши | уши кролика	0
-👯‍♀️	👯🏻‍♀️ 👯🏼‍♀️ 👯🏽‍♀️ 👯🏾‍♀️ 👯🏿‍♀️ 👩🏻‍🐰‍👩🏼 👩🏻‍🐰‍👩🏽 👩🏻‍🐰‍👩🏾 👩🏻‍🐰‍👩🏿 👩🏼‍🐰‍👩🏻 👩🏼‍🐰‍👩🏽 👩🏼‍🐰‍👩🏾 👩🏼‍🐰‍👩🏿 👩🏽‍🐰‍👩🏻 👩🏽‍🐰‍👩🏼 👩🏽‍🐰‍👩🏾 👩🏽‍🐰‍👩🏿 👩🏾‍🐰‍👩🏻 👩🏾‍🐰‍👩🏼 👩🏾‍🐰‍👩🏽 👩🏾‍🐰‍👩🏿 👩🏿‍🐰‍👩🏻 👩🏿‍🐰‍👩🏼 👩🏿‍🐰‍👩🏽 👩🏿‍🐰‍👩🏾	women with bunny ears	женщины с ушами кролика	bestie | bff | bunny | counterpart | dancer | double | ear | identical | pair | party | partying | people | soulmate | twin | twinsies | women | вечеринка | женщины с ушами кролика | кордебалет | кролик | танец | уши | уши кролика	0
+👯	👯🏻 👯🏼 👯🏽 👯🏾 👯🏿	people with bunny ears	люди с ушами кролика	bestie | bff | bunny | counterpart | dancer | double | ear | identical | pair | party | partying | people | soulmate | twin | twinsies | близкие | вечеринка | двое | двойняшки | кордебалет | кролик | парочка | подруги | танец | уши
+👯‍♂️	👯🏻‍♂️ 👯🏼‍♂️ 👯🏽‍♂️ 👯🏾‍♂️ 👯🏿‍♂️	men with bunny ears	мужчины с ушами кролика	bestie | bff | bunny | counterpart | dancer | double | ear | identical | men | pair | party | partying | people | soulmate | twin | twinsies | вечеринка | кордебалет | кролик | мужчины с ушами кролика | танец | танцор | уши | уши кролика
+👯‍♀️	👯🏻‍♀️ 👯🏼‍♀️ 👯🏽‍♀️ 👯🏾‍♀️ 👯🏿‍♀️	women with bunny ears	женщины с ушами кролика	bestie | bff | bunny | counterpart | dancer | double | ear | identical | pair | party | partying | people | soulmate | twin | twinsies | women | вечеринка | женщины с ушами кролика | кордебалет | кролик | танец | уши | уши кролика
+🧑🏻‍🐰‍🧑🏼	🧑🏻‍🐰‍🧑🏽 🧑🏻‍🐰‍🧑🏾 🧑🏻‍🐰‍🧑🏿 🧑🏼‍🐰‍🧑🏻 🧑🏼‍🐰‍🧑🏽 🧑🏼‍🐰‍🧑🏾 🧑🏼‍🐰‍🧑🏿 🧑🏽‍🐰‍🧑🏻 🧑🏽‍🐰‍🧑🏼 🧑🏽‍🐰‍🧑🏾 🧑🏽‍🐰‍🧑🏿 🧑🏾‍🐰‍🧑🏻 🧑🏾‍🐰‍🧑🏼 🧑🏾‍🐰‍🧑🏽 🧑🏾‍🐰‍🧑🏿 🧑🏿‍🐰‍🧑🏻 🧑🏿‍🐰‍🧑🏼 🧑🏿‍🐰‍🧑🏽 🧑🏿‍🐰‍🧑🏾	people with bunny ears: light skin tone, medium-light skin tone	люди с ушами кролика: очень светлый тон кожи светлый тон кожи	bestie | bff | bunny | counterpart | dancer | double | ear | identical | light skin tone | medium-light skin tone | pair | party | partying | people | soulmate | twin | twinsies | близкие | вечеринка | двое | двойняшки | кордебалет | кролик | очень светлый тон кожи | парочка | подруги | светлый тон кожи | танец | уши
+👨🏻‍🐰‍👨🏼	👨🏻‍🐰‍👨🏽 👨🏻‍🐰‍👨🏾 👨🏻‍🐰‍👨🏿 👨🏼‍🐰‍👨🏻 👨🏼‍🐰‍👨🏽 👨🏼‍🐰‍👨🏾 👨🏼‍🐰‍👨🏿 👨🏽‍🐰‍👨🏻 👨🏽‍🐰‍👨🏼 👨🏽‍🐰‍👨🏾 👨🏽‍🐰‍👨🏿 👨🏾‍🐰‍👨🏻 👨🏾‍🐰‍👨🏼 👨🏾‍🐰‍👨🏽 👨🏾‍🐰‍👨🏿 👨🏿‍🐰‍👨🏻 👨🏿‍🐰‍👨🏼 👨🏿‍🐰‍👨🏽 👨🏿‍🐰‍👨🏾	men with bunny ears: light skin tone, medium-light skin tone	мужчины с ушами кролика: очень светлый тон кожи светлый тон кожи	bestie | bff | bunny | counterpart | dancer | double | ear | identical | light skin tone | medium-light skin tone | men | pair | party | partying | people | soulmate | twin | twinsies | вечеринка | кордебалет | кролик | мужчины с ушами кролика | очень светлый тон кожи | светлый тон кожи | танец | танцор | уши | уши кролика
+👩🏻‍🐰‍👩🏼	👩🏻‍🐰‍👩🏽 👩🏻‍🐰‍👩🏾 👩🏻‍🐰‍👩🏿 👩🏼‍🐰‍👩🏻 👩🏼‍🐰‍👩🏽 👩🏼‍🐰‍👩🏾 👩🏼‍🐰‍👩🏿 👩🏽‍🐰‍👩🏻 👩🏽‍🐰‍👩🏼 👩🏽‍🐰‍👩🏾 👩🏽‍🐰‍👩🏿 👩🏾‍🐰‍👩🏻 👩🏾‍🐰‍👩🏼 👩🏾‍🐰‍👩🏽 👩🏾‍🐰‍👩🏿 👩🏿‍🐰‍👩🏻 👩🏿‍🐰‍👩🏼 👩🏿‍🐰‍👩🏽 👩🏿‍🐰‍👩🏾	women with bunny ears: light skin tone, medium-light skin tone	женщины с ушами кролика: очень светлый тон кожи светлый тон кожи	bestie | bff | bunny | counterpart | dancer | double | ear | identical | light skin tone | medium-light skin tone | pair | party | partying | people | soulmate | twin | twinsies | women | вечеринка | женщины с ушами кролика | кордебалет | кролик | очень светлый тон кожи | светлый тон кожи | танец | уши | уши кролика
 🧖	🧖🏻 🧖🏼 🧖🏽 🧖🏾 🧖🏿	person in steamy room	человек в бане	day | luxurious | pamper | person | relax | room | sauna | spa | steam | steambath | unwind | баня | париться | парная | паровая | паром | пропотеть | сауна | хамам
 🧖‍♂️	🧖🏻‍♂️ 🧖🏼‍♂️ 🧖🏽‍♂️ 🧖🏾‍♂️ 🧖🏿‍♂️	man in steamy room	мужчина в бане	day | luxurious | man | pamper | relax | room | sauna | spa | steam | steambath | unwind | мужчина в бане | парная | сауна
 🧖‍♀️	🧖🏻‍♀️ 🧖🏼‍♀️ 🧖🏽‍♀️ 🧖🏾‍♀️ 🧖🏿‍♀️	woman in steamy room	женщина в бане	day | luxurious | pamper | relax | room | sauna | spa | steam | steambath | unwind | woman | женщина в бане | парная | сауна
@@ -498,9 +501,12 @@
 🤸	🤸🏻 🤸🏼 🤸🏽 🤸🏾 🤸🏿	person cartwheeling	акробатический трюк	active | cartwheel | cartwheeling | excited | flip | gymnastics | happy | person | somersault | акробатика | акробатический трюк | активный | вверх ногами | гимнастика | колесо | спорт | счастливый | трюк | человек
 🤸‍♂️	🤸🏻‍♂️ 🤸🏼‍♂️ 🤸🏽‍♂️ 🤸🏾‍♂️ 🤸🏿‍♂️	man cartwheeling	акробат	active | cartwheel | cartwheeling | excited | flip | gymnastics | happy | man | somersault | акробат | акробатика | гимнастика | мужчина | спорт | трюк
 🤸‍♀️	🤸🏻‍♀️ 🤸🏼‍♀️ 🤸🏽‍♀️ 🤸🏾‍♀️ 🤸🏿‍♀️	woman cartwheeling	женщина-акробат	active | cartwheel | cartwheeling | excited | flip | gymnastics | happy | somersault | woman | акробат | акробатика | гимнастика | женщина | спорт | трюк
-🤼	🤼🏻 🤼🏼 🤼🏽 🤼🏾 🤼🏿 🧑🏻‍🫯‍🧑🏼 🧑🏻‍🫯‍🧑🏽 🧑🏻‍🫯‍🧑🏾 🧑🏻‍🫯‍🧑🏿 🧑🏼‍🫯‍🧑🏻 🧑🏼‍🫯‍🧑🏽 🧑🏼‍🫯‍🧑🏾 🧑🏼‍🫯‍🧑🏿 🧑🏽‍🫯‍🧑🏻 🧑🏽‍🫯‍🧑🏼 🧑🏽‍🫯‍🧑🏾 🧑🏽‍🫯‍🧑🏿 🧑🏾‍🫯‍🧑🏻 🧑🏾‍🫯‍🧑🏼 🧑🏾‍🫯‍🧑🏽 🧑🏾‍🫯‍🧑🏿 🧑🏿‍🫯‍🧑🏻 🧑🏿‍🫯‍🧑🏼 🧑🏿‍🫯‍🧑🏽 🧑🏿‍🫯‍🧑🏾	people wrestling	борцы	combat | duel | grapple | people | ring | tournament | wrestle | wrestling | бороться | борцы | борьба | драка | рестлинг | ринг | спаринг | спарринг | спорт | человек	0
-🤼‍♂️	🤼🏻‍♂️ 🤼🏼‍♂️ 🤼🏽‍♂️ 🤼🏾‍♂️ 🤼🏿‍♂️ 👨🏻‍🫯‍👨🏼 👨🏻‍🫯‍👨🏽 👨🏻‍🫯‍👨🏾 👨🏻‍🫯‍👨🏿 👨🏼‍🫯‍👨🏻 👨🏼‍🫯‍👨🏽 👨🏼‍🫯‍👨🏾 👨🏼‍🫯‍👨🏿 👨🏽‍🫯‍👨🏻 👨🏽‍🫯‍👨🏼 👨🏽‍🫯‍👨🏾 👨🏽‍🫯‍👨🏿 👨🏾‍🫯‍👨🏻 👨🏾‍🫯‍👨🏼 👨🏾‍🫯‍👨🏽 👨🏾‍🫯‍👨🏿 👨🏿‍🫯‍👨🏻 👨🏿‍🫯‍👨🏼 👨🏿‍🫯‍👨🏽 👨🏿‍🫯‍👨🏾	men wrestling	мужчины-борцы	combat | duel | grapple | men | ring | tournament | wrestle | wrestling | борьба | мужчина | мужчины-борцы | спорт	0
-🤼‍♀️	🤼🏻‍♀️ 🤼🏼‍♀️ 🤼🏽‍♀️ 🤼🏾‍♀️ 🤼🏿‍♀️ 👩🏻‍🫯‍👩🏼 👩🏻‍🫯‍👩🏽 👩🏻‍🫯‍👩🏾 👩🏻‍🫯‍👩🏿 👩🏼‍🫯‍👩🏻 👩🏼‍🫯‍👩🏽 👩🏼‍🫯‍👩🏾 👩🏼‍🫯‍👩🏿 👩🏽‍🫯‍👩🏻 👩🏽‍🫯‍👩🏼 👩🏽‍🫯‍👩🏾 👩🏽‍🫯‍👩🏿 👩🏾‍🫯‍👩🏻 👩🏾‍🫯‍👩🏼 👩🏾‍🫯‍👩🏽 👩🏾‍🫯‍👩🏿 👩🏿‍🫯‍👩🏻 👩🏿‍🫯‍👩🏼 👩🏿‍🫯‍👩🏽 👩🏿‍🫯‍👩🏾	women wrestling	женщины-борцы	combat | duel | grapple | ring | tournament | women | wrestle | wrestling | борцы | борчихи | борьба | женщины | спарринг | спорт	0
+🤼	🤼🏻 🤼🏼 🤼🏽 🤼🏾 🤼🏿	people wrestling	борцы	combat | duel | grapple | people | ring | tournament | wrestle | wrestling | бороться | борцы | борьба | драка | рестлинг | ринг | спаринг | спарринг | спорт | человек
+🤼‍♂️	🤼🏻‍♂️ 🤼🏼‍♂️ 🤼🏽‍♂️ 🤼🏾‍♂️ 🤼🏿‍♂️	men wrestling	мужчины-борцы	combat | duel | grapple | men | ring | tournament | wrestle | wrestling | борьба | мужчина | мужчины-борцы | спорт
+🤼‍♀️	🤼🏻‍♀️ 🤼🏼‍♀️ 🤼🏽‍♀️ 🤼🏾‍♀️ 🤼🏿‍♀️	women wrestling	женщины-борцы	combat | duel | grapple | ring | tournament | women | wrestle | wrestling | борцы | борчихи | борьба | женщины | спарринг | спорт
+🧑🏻‍🫯‍🧑🏼	🧑🏻‍🫯‍🧑🏽 🧑🏻‍🫯‍🧑🏾 🧑🏻‍🫯‍🧑🏿 🧑🏼‍🫯‍🧑🏻 🧑🏼‍🫯‍🧑🏽 🧑🏼‍🫯‍🧑🏾 🧑🏼‍🫯‍🧑🏿 🧑🏽‍🫯‍🧑🏻 🧑🏽‍🫯‍🧑🏼 🧑🏽‍🫯‍🧑🏾 🧑🏽‍🫯‍🧑🏿 🧑🏾‍🫯‍🧑🏻 🧑🏾‍🫯‍🧑🏼 🧑🏾‍🫯‍🧑🏽 🧑🏾‍🫯‍🧑🏿 🧑🏿‍🫯‍🧑🏻 🧑🏿‍🫯‍🧑🏼 🧑🏿‍🫯‍🧑🏽 🧑🏿‍🫯‍🧑🏾	people wrestling: light skin tone, medium-light skin tone	борцы: очень светлый тон кожи светлый тон кожи	combat | duel | grapple | light skin tone | medium-light skin tone | people | ring | tournament | wrestle | wrestling | бороться | борцы | борьба | драка | очень светлый тон кожи | рестлинг | ринг | светлый тон кожи | спаринг | спарринг | спорт | человек
+👨🏻‍🫯‍👨🏼	👨🏻‍🫯‍👨🏽 👨🏻‍🫯‍👨🏾 👨🏻‍🫯‍👨🏿 👨🏼‍🫯‍👨🏻 👨🏼‍🫯‍👨🏽 👨🏼‍🫯‍👨🏾 👨🏼‍🫯‍👨🏿 👨🏽‍🫯‍👨🏻 👨🏽‍🫯‍👨🏼 👨🏽‍🫯‍👨🏾 👨🏽‍🫯‍👨🏿 👨🏾‍🫯‍👨🏻 👨🏾‍🫯‍👨🏼 👨🏾‍🫯‍👨🏽 👨🏾‍🫯‍👨🏿 👨🏿‍🫯‍👨🏻 👨🏿‍🫯‍👨🏼 👨🏿‍🫯‍👨🏽 👨🏿‍🫯‍👨🏾	men wrestling: light skin tone, medium-light skin tone	мужчины-борцы: очень светлый тон кожи светлый тон кожи	combat | duel | grapple | light skin tone | medium-light skin tone | men | ring | tournament | wrestle | wrestling | борьба | мужчина | мужчины-борцы | очень светлый тон кожи | светлый тон кожи | спорт
+👩🏻‍🫯‍👩🏼	👩🏻‍🫯‍👩🏽 👩🏻‍🫯‍👩🏾 👩🏻‍🫯‍👩🏿 👩🏼‍🫯‍👩🏻 👩🏼‍🫯‍👩🏽 👩🏼‍🫯‍👩🏾 👩🏼‍🫯‍👩🏿 👩🏽‍🫯‍👩🏻 👩🏽‍🫯‍👩🏼 👩🏽‍🫯‍👩🏾 👩🏽‍🫯‍👩🏿 👩🏾‍🫯‍👩🏻 👩🏾‍🫯‍👩🏼 👩🏾‍🫯‍👩🏽 👩🏾‍🫯‍👩🏿 👩🏿‍🫯‍👩🏻 👩🏿‍🫯‍👩🏼 👩🏿‍🫯‍👩🏽 👩🏿‍🫯‍👩🏾	women wrestling: light skin tone, medium-light skin tone	женщины-борцы: очень светлый тон кожи светлый тон кожи	combat | duel | grapple | light skin tone | medium-light skin tone | ring | tournament | women | wrestle | wrestling | борцы | борчихи | борьба | женщины | очень светлый тон кожи | светлый тон кожи | спарринг | спорт
 🤽	🤽🏻 🤽🏼 🤽🏽 🤽🏾 🤽🏿	person playing water polo	водное поло	person | playing | polo | sport | swimming | water | waterpolo | вода | водное | поло | спорт | человек
 🤽‍♂️	🤽🏻‍♂️ 🤽🏼‍♂️ 🤽🏽‍♂️ 🤽🏾‍♂️ 🤽🏿‍♂️	man playing water polo	мужчина играет в водное поло	man | playing | polo | sport | swimming | water | waterpolo | вода | водное | мужчина | мяч | поло | спорт
 🤽‍♀️	🤽🏻‍♀️ 🤽🏼‍♀️ 🤽🏽‍♀️ 🤽🏾‍♀️ 🤽🏿‍♀️	woman playing water polo	женщина играет в водное поло	playing | polo | sport | swimming | water | waterpolo | woman | вода | водное | женщина | мяч | поло | спорт
@@ -669,7 +675,7 @@
 🐳		spouting whale	кит с фонтанчиком	animal | beach | face | ocean | spouting | whale | брызги | вода | кит | кит с фонтанчиком
 🐋		whale	кит	animal | beach | ocean | whale | животное | кит | океан
 🐬		dolphin	дельфин	animal | beach | dolphin | flipper | ocean | вода | дельфин | море | океан | пляж
-🫍		orca	косатка		-1
+🫍		orca	косатка	marine | ocean | whale | животное | касатка | кит | море | морское | хищник | черно-белый
 🦭		seal	тюлень	animal | lion | ocean | sea | seal | животное | морской котик | морской лев | нерпа | океан | тюлень
 🐟		fish	рыба	animal | dinner | fish | fishes | fishing | pisces | zodiac | гороскоп | знак зодиака | зодиак | рыба | рыбалка | рыбы
 🐠		tropical fish	тропическая рыба	animal | fish | fishes | tropical | рыба | тропики | тропическая рыба | экзотическая
@@ -686,7 +692,7 @@
 🦪		oyster	устрица	diving | oyster | pearl | жемчуг | жемчужина | нырять | раковина | ракушка | устрица | устричный
 🐌		snail	улитка	animal | escargot | garden | nature | slug | snail | медленно | ползти | раковина | улитка
 🦋		butterfly	бабочка	butterfly | insect | pretty | бабочка | красота | мотылек | насекомое
-🫌		monarch butterfly	бабочка монарх		-1
+🫌		monarch butterfly	бабочка-монарх	caterpillar | change | fragile | hope | insect | metamorphosis | migration | transformation | гусеница | изменение | метаморфозы | миграция | надежда | насекомое | трансформация | хрупкость
 🐛		bug	гусеница	animal | bug | garden | insect | гусеница | жук | многоножка | насекомое | сороконожка
 🐜		ant	муравей	animal | ant | garden | insect | муравей | насекомое
 🐝		honeybee	пчела	animal | bee | bumblebee | honey | honeybee | insect | nature | spring | жало | желто-черная | мед | насекомое | природа | пчела
@@ -759,7 +765,7 @@
 🌶️		hot pepper	острый перец	hot | pepper | красный | острый | перец | растение | чили
 🫑		bell pepper	болгарский перец	bell | capsicum | food | pepper | vegetable | болгарский перец | еда | овощ | перец | растение | сладкий
 🥒		cucumber	огурец	cucumber | food | pickle | vegetable | еда | зелень | овощ | огурец | огурчик | соленье
-🫝		pickle	солёный огурец		-1
+🫝		pickle	маринованный огурец	brine | condiment | cucumber | ferment | gherkin | relish | trouble | закуска | засолка | огурец | огурчик | рассол | соленья | ферментация
 🥬		leafy green	зеленый салат	bok | burgers | cabbage | choy | green | kale | leafy | lettuce | salad | ботва | зеленый | капуста | латук | листовой | листья | салат
 🥦		broccoli	брокколи	broccoli | cabbage | wild | брокколи | капуста
 🧄		garlic	чеснок	flavoring | garlic | вкус | головка | готовить | еда | запах | приправа | специя | чеснок | чесночный
@@ -873,7 +879,7 @@
 🧭		compass	компас	compass | direction | magnetic | navigation | orienteering | компас | магнит | навигация | направление | ориентирование | поход | путешествие | путь | света | стороны | турист
 🏔️		snow-capped mountain	гора со снежной шапкой	cold | mountain | snow | snow-capped | вершина | гора | гора со снежной шапкой | снег
 ⛰️		mountain	гора	mountain | вершина | гора | пик
-🛘		landslide	оползень		-1
+🛘		landslide	оползень	avalanche | danger | disaster | earthquake | mountain | mudslide | rocks | землетрясение | камнепад | лавина | обвал | опасность | осыпь | сель
 🌋		volcano	вулкан	eruption | mountain | nature | volcano | вулкан | извержение вулкана | кратер | лава
 🗻		mount fuji	Фудзияма	fuji | mount | mountain | nature | вулкан | гора | фудзияма
 🏕️		camping	кемпинг	camping | кемпинг | лагерь | палатка | поход
@@ -981,7 +987,7 @@
 🚦		vertical traffic light	вертикальный светофор	drove | intersection | light | signal | stop | stoplight | traffic | vertical | вертикальный светофор | перекресток | свет | светофор
 🛑		stop sign	знак «стоп»	octagonal | sign | stop | восьмиугольник | знак | знак «стоп» | красный знак | остановка | стоп
 🚧		construction	строительные работы	barrier | construction | барьер | заграждение | опасность | преграда | препятствие | строительные работы | строительство | стройка
-🛙		lighthouse	маяк		-1
+🛙		lighthouse	маяк	beacon | enlightenment | guidance | hope | light | maritime | navigation | sea | signal | башня | море | навигация | надежда | ориентир | свет | сигнал
 ⚓		anchor	якорь	anchor | ship | tool | корабль | якорь
 🛟		ring buoy	спасательный круг	buoy | float | life | lifesaver | preserver | rescue | ring | safety | save | saver | swim | безопасность | круг | надувной | помощь | спасательный круг | спасение
 ⛵		sailboat	парусник	boat | resort | sailboat | sailing | sea | yacht | кораблик | лодка | отдых | парус | парусник | яхта
@@ -1081,7 +1087,7 @@
 ☃️		snowman	снеговик под снегом	cold | man | snow | snowman | снег | снеговик | снеговик под снегом | фигура | человек | человечек
 ⛄		snowman without snow	снеговик	cold | man | snow | snowman | снег | снеговик | снеговичок | снежная баба | снежная скульптура | фигура | человек | человечек
 ☄️		comet	комета	comet | space | комета | космос | метеор | метеорит | метеоритный дождь | небо | планета
-🪋		meteor	метеор		-1
+🪋		meteor	метеорит	apocalypse | falling | fireball | gravity | rock | space | star | апокалипсис | гравитация | звезда | камень | космос | огненный | падающая | падение | шар
 🔥		fire	огонь	af | burn | fire | flame | hot | lit | litaf | tool | костер | огонь | очаг | пламя
 💧		droplet	капля	cold | comic | drop | droplet | nature | sad | sweat | tear | water | weather | вода | дождь | капелька | капля | пот | слеза
 🌊		water wave	волна	nature | ocean | surf | surfer | surfing | water | wave | вода | волна | море | морская пена | океан | серфинг
@@ -1238,11 +1244,11 @@
 🎧		headphone	наушники	earbud | headphone | sound | вкладыши | гарнитура | затычки | звук | капли | музыка | наушники
 📻		radio	радио	entertainment | radio | tbt | video | передача | приемник | радио | сигнал
 🎷		saxophone	саксофон	instrument | music | sax | saxophone | инструмент | музыка | музыкальный инструмент | саксофон
+🎺		trumpet	труба	instrument | music | trumpet | духовой инструмент | инструмент | музыка | музыкальный инструмент | труба
+🪊		trombone	тромбон	brass | instrument | jazz | music | sad | slide | грусть | джаз | духовой | инструмент | музыка | тромбон
 🪗		accordion	аккордеон	accordion | box | concertina | instrument | music | squeeze | squeezebox | аккордеон | баян | гармонь | гармошка | концертина
 🎸		guitar	гитара	guitar | instrument | music | strat | гитара | гитарист | инструмент | концерт | музыка | музыкальный | рок
 🎹		musical keyboard	клавишные	instrument | keyboard | music | musical | piano | инструмент | клавиши | клавишные | музыка | музыкальный инструмент | пианино | рояль | синтезатор
-🎺		trumpet	труба	instrument | music | trumpet | духовой инструмент | инструмент | музыка | музыкальный инструмент | труба
-🪊		trombone	тромбон		-1
 🎻		violin	скрипка	instrument | music | violin | инструмент | музыка | музыкальный инструмент | скрипка | смычковый | смычок | струнный инструмент | струны
 🪕		banjo	банджо	banjo | music | stringed | банджо | гитара | играть | инструмент | музыка | струнный
 🥁		drum	барабан	drum | drumsticks | music | барабан | инструмент | музыка | музыкальный инструмент | палочки | ударные
@@ -1303,9 +1309,9 @@
 📑		bookmark tabs	стикеры-закладки	bookmark | mark | marker | tabs | закладки | клеящиеся | наклейки | отметки | стикеры | стикеры-закладки
 🔖		bookmark	закладка	bookmark | mark | закладка | книга | книжка | отметка
 🏷️		label	бирка	label | tag | бирка | сведения | этикетка | ярлык
-💰		money bag	мешок денег	bag | bank | bet | billion | cash | cost | dollar | gold | million | money | moneybag | paid | paying | pot | rich | win | банкноты | деньги | доллар | доллары | мешок | мешок денег | миллион | много
-🪎		treasure chest	сундук с сокровищами		-1
 🪙		coin	монета	coin | dollar | euro | gold | metal | money | rich | silver | treasure | деньги | доллар | евро | золото | казна | металл | монета | рубль | серебро
+💰		money bag	мешок денег	bag | bank | bet | billion | cash | cost | dollar | gold | million | money | moneybag | paid | paying | pot | rich | win | банкноты | деньги | доллар | доллары | мешок | мешок денег | миллион | много
+🪎		treasure chest	сундук с сокровищами	gem | gold | jewels | loot | money | prize | silver | valuables | wealth | богатство | деньги | драгоценности | золото | клад | монеты | награда | сокровища | сундук
 💴		yen banknote	банкнота иены	bank | banknote | bill | currency | money | note | yen | банкнота | банкнота иены | валюта | деньги | иена | япония
 💵		dollar banknote	банкнота доллара	bank | banknote | bill | currency | dollar | money | note | австралия | бакс | банкнота | банкнота доллара | валюта | деньги | доллар | канада | купюра | сша
 💶		euro banknote	банкнота евро	100 | bank | banknote | bill | currency | euro | money | note | rich | банкнота | валюта | деньги | евро | евросоюз
@@ -1334,7 +1340,7 @@
 🖌️		paintbrush	кисточка	paintbrush | painting | кисточка | кисть | рисование | щетина
 🖍️		crayon	восковой мелок	crayon | восковой мелок | выделение | карандаш | красный | маркер | мелки | фломастер | цвет
 📝		memo	заметка	communication | media | memo | notes | pencil | заметка | запись | карандаш | писать | письмо
-🪌		eraser	ластик		-1
+🪌		eraser	ластик	correction | delete | drawing | erase | error | mistake | remove | rub | undo | writing | исправить | исправление | ошибка | резинка | стереть | стирательная | удалить
 💼		briefcase	портфель	briefcase | office | бумаги | дипломат | документы | офис | портфель | работа
 📁		file folder	папка	file | folder | бумаги | документы | папка | файл
 📂		open file folder	открытая папка	file | folder | open | бумаги | документы | открытая | папка | файл
@@ -1364,7 +1370,7 @@
 🔐		locked with key	закрытый замок с ключом	bike | closed | key | lock | locked | secure | безопасность | закрытый | закрытый замок с ключом | замок | ключ
 🔑		key	ключ	key | keys | lock | major | password | unlock | закрыть | ключ | открыть | пароль
 🗝️		old key	старинный ключ	clue | key | lock | old | винтажный | замок | ключ | старинный | старый
-🪍		net with handle	сачок		-1
+🪍		net with handle	сачок	catch | collect | mesh | trap | коллекционирование | ловить | ловушка | поймать | сеть | собирать
 🔨		hammer	молоток	hammer | home | improvement | repairs | tool | забить | инструмент | молот | молоток | ремонт | удар
 🪓		axe	топор	ax | axe | chop | hatchet | split | wood | дрова | дровосек | рубить | рубка | топор
 ⛏️		pick	кирка	hammer | mining | pick | tool | добыча | инструмент | кирка | шахта
@@ -1455,7 +1461,7 @@
 🛄		baggage claim	получение багажа	arrived | baggage | bags | case | checked | claim | journey | packing | plane | ready | travel | trip | багаж | лента | получение | прибытие | чемодан
 🛅		left luggage	забытый багаж	baggage | case | left | locker | luggage | багаж | замок | кабинка | камера | ключ | хранения | чемодан
 ⚠️		warning	значок предупреждения	caution | warning | восклицательный | желтый | знак | оповещение | осторожно | предупреждение | треугольный
-🚸		children crossing	знак «дети»	child | children | crossing | pedestrian | traffic | движение | дети | дорога | знак "дети" | знак «дети» | переход | пешеход | пешеходы
+🚸		children crossing	знак «дети»	child | children | crossing | pedestrian | traffic | движение | дети | дорога | дорожное | знак | переход | пешеход
 ⛔		no entry	въезд запрещен	do | entry | fail | forbidden | no | not | pass | prohibited | traffic | вход | въезд | запрещен | запрещено | кирпич | красный | круг | нет | стоп
 🚫		prohibited	запрещено	entry | forbidden | no | not | prohibited | smoke | вход | входа | запрещено | зачеркнутый | красный | круг | нельзя | нет
 🚳		no bicycles	перечеркнутый велосипед	bicycle | bicycles | bike | forbidden | no | not | prohibited | велосипед | въезд | въезда | запрещено | нельзя | нет | перечеркнутый
@@ -1552,8 +1558,8 @@
 ⁉️		exclamation question mark	восклицательный и вопросительный знаки	! | !? | ? | exclamation | interrobang | mark | punctuation | question | вопрос | вопросительный | восклицание | восклицательный | знак | знаки | и | пунктуация
 ❓		red question mark	красный вопросительный знак	? | mark | punctuation | question | red | вопрос | вопроса | вопросительный | знак | красный | пунктуация
 ❔		white question mark	белый вопросительный знак	? | mark | outlined | punctuation | question | white | белый | вопрос | вопросительный | знак | пунктуация
-❕		white exclamation mark	белый восклицательный знак	! | exclamation | mark | outlined | punctuation | white | белый | белый восклицательный знак | восклицание | восклицательный знак | восклицать | знак | пунктуация
-❗		red exclamation mark	красный восклицательный знак	! | exclamation | mark | punctuation | red | восклицание | восклицательный знак | знак | красный | пунктуация
+❕		white exclamation mark	белый восклицательный знак	! | bang | exclamation | mark | outlined | punctuation | white | белый | белый восклицательный знак | восклицание | восклицательный знак | восклицать | знак | пунктуация
+❗		red exclamation mark	красный восклицательный знак	! | bang | exclamation | mark | punctuation | red | восклицание | восклицательный знак | знак | красный | пунктуация
 〰️		wavy dash	волнистая линия	dash | punctuation | wavy | волна | волнистая | знак | линия | пунктуация
 💱		currency exchange	обмен валюты	bank | currency | exchange | money | банк | валюта | валюты | деньги | касса | курс | обмен
 💲		heavy dollar sign	жирный знак доллара	billion | cash | charge | currency | dollar | heavy | million | money | pay | sign | валюта | деньги | доллар | сша
@@ -1568,7 +1574,7 @@
 ☑️		check box with check	галочка в квадрате	✓ | ballot | box | check | checked | done | off | tick | бюллетень | бюллетень с галочкой | выполнено | галочка | галочка в квадрате | голосование | готово | проверено | проверка | сделано
 ✔️		check mark	галочка	✓ | check | checked | checkmark | done | heavy | mark | tick | галка | галочка | готово | знак | значок | отметка | отмечено | помечено | черная галочка | черный
 ❌		cross mark	крестик	× | cancel | cross | mark | multiplication | multiply | x | закрытие | значок | крестик | отмена | умножение
-❎		cross mark button	кнопка «крестик»	× | button | cross | mark | multiplication | multiply | square | x | закрытие | квадрат | кнопка | кнопка "крестик" | кнопка «крестик» | крестик | умножение
+❎		cross mark button	кнопка «крестик»	× | button | cross | mark | multiplication | multiply | square | x | закрытие | квадрат | кнопка | крестик | отметка | умножение | умножить
 ➰		curly loop	петля	curl | curly | loop | значок | петелька | петля
 ➿		double curly loop	двойная петля	curl | curly | double | loop | две | двойная | петелька | петельки | петли | петля
 〽️		part alternation mark	вступает другой голос	alternation | mark | part | вступает другой голос | голос | другой голос | знак | певцы | япония
@@ -1605,14 +1611,14 @@
 🆓		FREE button	значок «бесплатно»	button | free | бесплатно | значок | кнопка
 ℹ️		information	значок информации	i | information | значок | инфо | информации | информация | подробнее | сведения | справка | справки
 🆔		ID button	значок «идентификация»	button | id | identity | значок | значок «идентификация» | идентификатор | идентификация | кнопка
-Ⓜ️		circled M	буква «м» в кружке	circle | circled | m | буква | буква "м" в кружке | буква «м» в кружке | буква в кружке | кружок | м
-🆕		NEW button	значок «новинка»	button | new | значок | значок "новинка" | значок «новинка» | новинка | новое | новый
-🆖		NG button	значок «не годится»	button | ng | значок | значок "не годится" | не годится | нехорошо | плохо
+Ⓜ️		circled M	буква «м» в кружке	circle | circled | m | буква | в кружке | кружок | м
+🆕		NEW button	значок «новинка»	button | new | значок | новая | новинка | новое | новый
+🆖		NG button	значок «не годится»	button | ng | значок | не годится | нехорошо | плохо
 🅾️		O button (blood type)	I группа крови	blood | button | o | type | 1 группа крови | i группа крови | буква о | группа крови | группа крови o | кнопка с о | кровь | о | первая группа крови
 🆗		OK button	значок «ОК»	button | ok | okay | значок | значок «ок» | о’кей | ок | окей | хорошо
 🅿️		P button	парковка	button | p | parking | автостоянка | машины | парковаться | парковка | припарковаться | стоянка
 🆘		SOS button	значок SOS	button | help | sos | значок sos | помогите | помощь | сос | спасите
-🆙		UP! button	значок «обновление»	button | mark | up | up! | вверх | значок | значок "обновление" | значок «обновление» | обновление
+🆙		UP! button	значок «обновление»	button | mark | up | up! | вверх | значок | обновление | отметка
 🆚		VS button	значок «против»	button | versus | vs | значок | кнопка | против | сравнение
 🈁		Japanese “here” button	значок «здесь»	button | here | japanese | katakana | здесь | значок | кнопка | япония
 🈂️		Japanese “service charge” button	цена услуги	button | charge | japanese | katakana | service | значок | кнопка | стоимость | услуги | цена | япония
@@ -1620,7 +1626,7 @@
 🈶		Japanese “not free of charge” button	платно	button | charge | free | ideograph | japanese | not | значок | иероглиф | кнопка | наличие | платно | япония
 🈯		Japanese “reserved” button	забронировано	button | ideograph | japanese | reserved | забронировано | занято | значок | кнопка | япония
 🉐		Japanese “bargain” button	удачная сделка	bargain | button | ideograph | japanese | выгода | значок | кнопка | сделка | япония
-🈹		Japanese “discount” button	скидка	button | discount | ideograph | japanese | деление | значок | значок "скидка" | иероглиф | кнопка | кнопка "скидка" | скидка | япония
+🈹		Japanese “discount” button	скидка	button | discount | ideograph | japanese | деление | значок | иероглиф | кнопка | скидка | япония | японский
 🈚		Japanese “free of charge” button	бесплатно	button | charge | free | ideograph | japanese | бесплатно | значок | иероглиф | кнопка | нет в наличии | отсутствие | япония
 🈲		Japanese “prohibited” button	запрет	button | ideograph | japanese | prohibited | воспрещен | вход запрещен | запрет | запрещено | значок | иероглиф | кнопка | нельзя | япония
 🉑		Japanese “acceptable” button	допустимость	acceptable | button | ideograph | japanese | допустимо | допустимость | значок | иероглиф | китай | кнопка | можно | приемлемо | принятие
@@ -1775,7 +1781,7 @@
 🇬🇼		flag: Guinea-Bissau	флаг: Гвинея-Бисау	flag | флаг
 🇬🇾		flag: Guyana	флаг: Гайана	flag | флаг
 🇭🇰		flag: Hong Kong SAR China	флаг: Гонконг (САР)	flag | флаг
-🇭🇲		flag: Heard & McDonald Islands	флаг: о-ва Херд и Макдональд	flag | флаг
+🇭🇲		flag: Heard Island & McDonald Islands	флаг: о-ва Херд и Макдональд	flag | флаг
 🇭🇳		flag: Honduras	флаг: Гондурас	flag | флаг
 🇭🇷		flag: Croatia	флаг: Хорватия	flag | флаг
 🇭🇹		flag: Haiti	флаг: Гаити	flag | флаг
@@ -1879,7 +1885,7 @@
 🇸🇩		flag: Sudan	флаг: Судан	flag | флаг
 🇸🇪		flag: Sweden	флаг: Швеция	flag | флаг
 🇸🇬		flag: Singapore	флаг: Сингапур	flag | флаг
-🇸🇭		flag: St. Helena	флаг: о-в Св. Елены	flag | флаг
+🇸🇭		flag: St. Helena, Ascension & Tristan da Cunha	флаг: о-в Св. Елены	flag | флаг
 🇸🇮		flag: Slovenia	флаг: Словения	flag | флаг
 🇸🇯		flag: Svalbard & Jan Mayen	флаг: Шпицберген и Ян-Майен	flag | флаг
 🇸🇰		flag: Slovakia	флаг: Словакия	flag | флаг
@@ -1897,7 +1903,7 @@
 🇹🇦		flag: Tristan da Cunha	флаг: Тристан-да-Кунья	flag | флаг
 🇹🇨		flag: Turks & Caicos Islands	флаг: Тёркс и Кайкос	flag | флаг
 🇹🇩		flag: Chad	флаг: Чад	flag | флаг
-🇹🇫		flag: French Southern Territories	флаг: Французские Южные территории	flag | флаг
+🇹🇫		flag: French Southern and Antarctic Lands	флаг: Французские Южные территории	flag | флаг
 🇹🇬		flag: Togo	флаг: Того	flag | флаг
 🇹🇭		flag: Thailand	флаг: Таиланд	flag | флаг
 🇹🇯		flag: Tajikistan	флаг: Таджикистан	flag | флаг

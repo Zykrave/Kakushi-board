@@ -1005,7 +1005,7 @@ internal fun AboutContent(
             Icons.Rounded.Palette to "Material You и Cream Ink: цвета из обоев, свой цвет и анимированные фоны",
             Icons.Rounded.Tune to "Меню инструментов, редактор верхней панели и изменение размера",
             Icons.Rounded.Language to tr("Языков: {0} — с частотными словарями, пиньинем, каной, хангылем, Telex и Avro", Languages.all.size),
-            Icons.Rounded.EmojiEmotions to "Все эмодзи Unicode 16 с поиском и встроенными стилями",
+            Icons.Rounded.EmojiEmotions to "Все эмодзи Unicode 18 с поиском и встроенными стилями",
             Icons.Rounded.Brush to "Свои иконки для любых кнопок и вкладок эмодзи",
             Icons.Rounded.Swipe to "Курсор свайпом по пробелу, удаление слов свайпом по ⌫",
             Icons.Rounded.SwapHoriz to "Режим одной руки",

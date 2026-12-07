@@ -798,7 +798,7 @@ internal val ES_STRINGS: Map<String, String> = hashMapOf(
     "Неоморфизм" to "Neumorfismo",
     "Лицензии" to "Licencias",
     "Языков: {0} — с частотными словарями, пиньинем, каной, хангылем и Telex" to "{0} idiomas — con diccionarios de frecuencia, Pinyin, Kana, Hangul y Telex",
-    "Все эмодзи Unicode 16 с поиском и встроенными стилями" to "Todos los emoji de Unicode 16 con búsqueda y estilos integrados",
+    "Все эмодзи Unicode 18 с поиском и встроенными стилями" to "Todos los emoji de Unicode 18 con búsqueda y estilos integrados",
     "Слушаю ({0})…" to "Escuchando ({0})…",
     "Запятая на основной клавиатуре" to "Coma en el teclado principal",
     "Точка на основной клавиатуре" to "Punto en el teclado principal",
