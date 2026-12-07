@@ -165,7 +165,9 @@ data class KeyModel(
     /** Клавиша добавлена в редакторе раскладки: она дополняет ряд, а не занимает чужое место. */
     val added: Boolean = false,
     /** Основная подсказка на клавише (верхний угол и приоритет при удержании/свайпе вверх). */
-    val hint: String? = null
+    val hint: String? = null,
+    /** Число колонок сетки всплывающих вариантов (0 — обычная одна строка). */
+    val popupCols: Int = 0
 ) {
     fun variants(upper: Boolean): List<String> {
         // свои символы пользователя важнее всего остального (настройка «Символы при удержании»)
@@ -287,18 +289,21 @@ object KeyboardLayouts {
         }, r.heightWeight)
     }
     private val PERIOD_VARIANTS = listOf("?", "!", "…", ".", ",", ":", "-")
+    private val EN_PERIOD_VARIANTS = listOf(
+        "&", "%", "+", "\"", "-", ":", "'", "@",
+        ";", "/", "(", ")", "#", "!", ",", "?"
+    )
 
     /** Своя клавиша у пробела на буквенной раскладке: «,» и «.» с вариантами как в Gboard, остальное — из каталога. */
-    private fun slotKey(symbol: String): KeyModel? {
+    private fun slotKey(symbol: String, langId: String = ""): KeyModel? {
         val s = symbol.trim().take(4)
         if (s.isEmpty()) return null
-        return KeyModel(
-            s, weight = 1f, customVariants = when (s) {
-                "," -> COMMA_VARIANTS
-                "." -> PERIOD_VARIANTS
-                else -> null
-            }
-        )
+        return when {
+            s == "," -> KeyModel(s, weight = 1f, customVariants = COMMA_VARIANTS)
+            s == "." && langId == "en" -> KeyModel(s, weight = 1f, customVariants = EN_PERIOD_VARIANTS, popupCols = 8)
+            s == "." -> KeyModel(s, weight = 1f, customVariants = PERIOD_VARIANTS)
+            else -> KeyModel(s, weight = 1f)
+        }
     }
 
     /**
@@ -309,12 +314,12 @@ object KeyboardLayouts {
      */
     private fun bottom(
         mode: String, space: String, letters: Boolean, globe: Boolean, emoji: Boolean, punct: Boolean,
-        languages: List<String>, leftSlot: String = "", rightSlot: String = ""
+        languages: List<String>, leftSlot: String = "", rightSlot: String = "", langId: String = ""
     ): KeyRow {
         // «,» и «.» — только на страницах символов (?123), на буквах — клавиши, выбранные в настройках
         val withPunct = punct && !letters
-        val left = if (letters) slotKey(leftSlot) else null
-        val right = if (letters) slotKey(rightSlot) else null
+        val left = if (letters) slotKey(leftSlot, langId) else null
+        val right = if (letters) slotKey(rightSlot, langId) else null
         // ряд — 11 долей, как ряд из 11 букв; пробел забирает всё, что осталось от остальных клавиш. Раньше каждая
         // добавленная клавиша («,» у пробела) отнимала ширину только у пробела, и он становился совсем узким
         val small = listOf(globe, emoji, withPunct, withPunct, left != null, right != null).count { it }
@@ -334,7 +339,10 @@ object KeyboardLayouts {
                 left?.let { add(it.copy(weight = sideW)) }
                 add(KeyModel(space, KeyType.SPACE, spaceWeight))
                 right?.let { add(it.copy(weight = sideW)) }
-                if (withPunct) add(KeyModel(".", weight = sideW, customVariants = PERIOD_VARIANTS))
+                if (withPunct) add(
+                    if (langId == "en") KeyModel(".", weight = sideW, customVariants = EN_PERIOD_VARIANTS, popupCols = 8)
+                    else KeyModel(".", weight = sideW, customVariants = PERIOD_VARIANTS)
+                )
                 add(KeyModel("enter", KeyType.ENTER, enterW))
             }
         )
@@ -464,12 +472,12 @@ object KeyboardLayouts {
             } else saved
         }
         return when (page) {
-            1 -> UserLayouts.apply(custom ?: symbols1For(lang), order, bottom("ABC", lang.spaceLabel, false, globe, emoji, punct, languages))
-            2 -> UserLayouts.apply(custom ?: symbols2, order, bottom("ABC", lang.spaceLabel, false, globe, emoji, punct, languages))
+            1 -> UserLayouts.apply(custom ?: symbols1For(lang), order, bottom("ABC", lang.spaceLabel, false, globe, emoji, punct, languages, langId = lang.id))
+            2 -> UserLayouts.apply(custom ?: symbols2, order, bottom("ABC", lang.spaceLabel, false, globe, emoji, punct, languages, langId = lang.id))
             else -> {
                 val base = UserLayouts.apply(
                     custom ?: lettersFor(lang), order,
-                    bottom("?123", lang.spaceLabel, true, globe, emoji, punct, languages, leftSlot, rightSlot)
+                    bottom("?123", lang.spaceLabel, true, globe, emoji, punct, languages, leftSlot, rightSlot, langId = lang.id)
                 )
                 val rows = if (withNumbers) UserLayouts.apply(listOf(numberRow), user[UserLayouts.NUMBERS]) + base else base
                 if (lang.composer == Composer.ETHIOPIC) withEthiopicPunct(rows) else rows

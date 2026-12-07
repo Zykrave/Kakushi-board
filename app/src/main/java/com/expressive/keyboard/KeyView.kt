@@ -160,8 +160,35 @@ data class PopupState(
     val primary: String,
     val variants: List<String>,
     val selected: Int,
-    val expanded: Boolean
+    val expanded: Boolean,
+    val cols: Int = 0
 )
+
+internal data class PopupGridMetrics(
+    val left: Float,
+    val top: Float,
+    val width: Float,
+    val height: Float,
+    val pad: Float,
+    val slotW: Float,
+    val slotH: Float,
+    val cols: Int,
+    val rows: Int
+)
+
+internal fun popupGrid(n: Int, cols: Int, anchorX: Float, anchorTop: Float, layerWidth: Float, density: Float): PopupGridMetrics {
+    val c = max(1, cols)
+    val rows = max(1, (n + c - 1) / c)
+    val margin = 6f * density
+    val pad = 6f * density
+    val slotW = min(44f * density, (layerWidth - 2f * margin - 2f * pad) / c)
+    val slotH = 44f * density
+    val width = c * slotW + 2f * pad
+    val height = rows * slotH + 2f * pad
+    val left = (anchorX - width + slotW).coerceIn(margin, max(margin, layerWidth - width - margin))
+    val top = max(margin, anchorTop - 6f * density - height)
+    return PopupGridMetrics(left, top, width, height, pad, slotW, slotH, c, rows)
+}
 
 /**
  * Где стоят варианты буквы: левый край ряда и шаг ячейки (в пикселях слоя клавиатуры). Одно и то же и для
@@ -822,14 +849,20 @@ internal fun KeyView(
                                             if (!ch.pressed) break
                                         }
                                     } else {
-                                        val def = vars.size / 2
+                                        val isGrid = k.popupCols > 0 && vars.size > 1
+                                        val def = if (isGrid) vars.lastIndex else vars.size / 2
                                         var sel = def
                                         val a = anchor() ?: a0
-                                        if (a != null) popup.show(PopupState(holder, a.x, a.y, lbl, vars, sel, true))
+                                        if (a != null) popup.show(PopupState(holder, a.x, a.y, lbl, vars, sel, true, if (isGrid) k.popupCols else 0))
                                         act.keyTick()
                                         // выбор — по ячейке под пальцем: так достаются все варианты, даже когда ряд
                                         // упёрся в край экрана и стоит не над клавишей
-                                        val row = a?.let { an -> layer.coords?.let { popupRow(vars.size, an.x, it.size.width.toFloat(), density) } }
+                                        val grid = if (isGrid) a?.let { an ->
+                                            layer.coords?.let { popupGrid(vars.size, k.popupCols, an.x, an.y, it.size.width.toFloat(), density) }
+                                        } else null
+                                        val row = if (!isGrid) a?.let { an ->
+                                            layer.coords?.let { popupRow(vars.size, an.x, it.size.width.toFloat(), density) }
+                                        } else null
                                         var moved = false
                                         while (true) {
                                             val ch = awaitPointerEvent().changes.firstOrNull { it.id == id } ?: break
@@ -842,9 +875,19 @@ internal fun KeyView(
                                                 }
                                                 break
                                             }
-                                            if (!moved && abs(ch.position.x - down.position.x) > slop / 2f) moved = true
+                                            if (!moved && (abs(ch.position.x - down.position.x) > slop / 2f || (isGrid && abs(ch.position.y - down.position.y) > slop / 2f))) {
+                                                moved = true
+                                            }
                                             val o = origin()
-                                            val idx = if (row != null && o != null) {
+                                            val idx = if (grid != null && o != null) {
+                                                if (!moved) sel else {
+                                                    val fx = o.x + ch.position.x
+                                                    val fy = o.y + ch.position.y
+                                                    val gc = ((fx - (grid.left + grid.pad)) / grid.slotW).toInt().coerceIn(0, grid.cols - 1)
+                                                    val gr = ((fy - (grid.top + grid.pad)) / grid.slotH).toInt().coerceIn(0, grid.rows - 1)
+                                                    (gr * grid.cols + gc).coerceIn(0, vars.lastIndex)
+                                                }
+                                            } else if (row != null && o != null) {
                                                 val x = o.x + ch.position.x
                                                 val w = layer.coords?.size?.width?.toFloat() ?: Float.MAX_VALUE
                                                 // у самого края экрана палец не дотягивается до крайней ячейки
@@ -1130,6 +1173,41 @@ internal fun BoxScope.PopupBubbles(
         }
     }) {
         val n = layouts.size
+        if (s.expanded && s.cols > 0 && n > 1) {
+            val g = popupGrid(n, s.cols, s.anchorX, s.anchorTop, size.width, density)
+            val rr = min(boxRadius ?: 18f, 20f).dp.toPx()
+            val cardBg = skinPopup?.fill?.primary ?: palette.panel
+            val cardBorder = popupBorder ?: palette.outline
+            val cellBg = palette.accentSoft
+            val cellText = palette.onAccentSoft
+            path.reset()
+            path.addRoundRect(RoundRect(Rect(g.left, g.top, g.left + g.width, g.top + g.height), CornerRadius(rr, rr)))
+            if (!glass) translate(top = 2.dp.toPx()) { drawPath(path, Color.Black.copy(alpha = 0.14f)) }
+            drawPath(path, cardBg)
+            drawPath(path, cardBorder, style = Stroke(1.dp.toPx()))
+            val selIdx = s.selected.coerceIn(0, n - 1)
+            val scCol = selIdx % g.cols
+            val scRow = selIdx / g.cols
+            val inset = 2.dp.toPx()
+            val sx = g.left + g.pad + scCol * g.slotW + inset
+            val sy = g.top + g.pad + scRow * g.slotH + inset
+            val cellRr = 10.dp.toPx()
+            path.reset()
+            path.addRoundRect(RoundRect(Rect(sx, sy, sx + g.slotW - 2f * inset, sy + g.slotH - 2f * inset), CornerRadius(cellRr, cellRr)))
+            drawPath(path, cellBg)
+            for (i in 0 until n) {
+                val gc = i % g.cols
+                val gr = i / g.cols
+                val cx = g.left + g.pad + (gc + 0.5f) * g.slotW
+                val cy = g.top + g.pad + (gr + 0.5f) * g.slotH
+                val lay = layouts[i]
+                val tc = if (i == selIdx) cellText else baseText
+                scale(scale = 0.88f, pivot = Offset(cx, cy)) {
+                    drawText(lay, color = tc, topLeft = Offset(cx - lay.size.width / 2f, cy - lay.size.height / 2f))
+                }
+            }
+            return@Canvas
+        }
         val (rowLeft, slot) = popupRow(n, s.anchorX, size.width, density)
         // много вариантов — ячейки уже, и кружки уменьшаются вместе с ними
         val fit = (slot / 50.dp.toPx()).coerceAtMost(1f)
