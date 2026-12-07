@@ -516,16 +516,18 @@ internal fun KeyboardScreen(
             }
             // верхнюю панель можно убрать совсем; в панелях она остаётся ради кнопки «назад»,
             // а панель инструментов показывается, если её открыли вручную
-            if (settings.showHeader || panel != ActivePanel.KEYBOARD || state.toolbarOpen) {
+            val headerH = (if (settings.landscape) settings.headerHeightDp - 8f else settings.headerHeightDp).dp
+            if ((settings.showHeader || panel != ActivePanel.KEYBOARD || state.toolbarOpen) && panel != ActivePanel.TOOLS_MENU) {
                 HeaderBar(state, actions, settings, palette, font, spec)
             }
             if (panel == ActivePanel.TRANSLATE) TranslatorBar(state, actions, settings, palette, font)
             if (panel == ActivePanel.EMOJI_SEARCH) EmojiSearchBar(state, actions, settings, palette, font)
             if (panel == ActivePanel.GIF_SEARCH) GifSearchBar(state, actions, palette, font)
             if (panel == ActivePanel.AI_WRITE || panel == ActivePanel.AI_PROMPT) AiWriteBar(state, actions, palette, font)
-            Box(Modifier.fillMaxWidth().height(bodyHeight)) {
+            val panelH = if (panel == ActivePanel.TOOLS_MENU) bodyHeight + headerH + gap else bodyHeight
+            Box(Modifier.fillMaxWidth().height(panelH)) {
                 val targetBody = when (panel) {
-                    ActivePanel.EMOJI, ActivePanel.GIF, ActivePanel.CLIPBOARD, ActivePanel.VOICE, ActivePanel.PLUGINS ->
+                    ActivePanel.TOOLS_MENU, ActivePanel.EMOJI, ActivePanel.GIF, ActivePanel.CLIPBOARD, ActivePanel.VOICE, ActivePanel.PLUGINS ->
                         KeyboardBody(panel)
                     else -> KeyboardBody(panel, state.symbolsPage, lang)
                 }
@@ -693,6 +695,7 @@ private fun PanelBody(
     animationScope: AnimatedVisibilityScope? = null
 ) {
     when (target.panel) {
+        ActivePanel.TOOLS_MENU -> ToolsMenuPanel(state, actions, settings, palette, font, spec)
         ActivePanel.EMOJI -> EmojiPanel(state.emojiRecents, actions, settings, palette, font)
         ActivePanel.GIF -> GifPanel(state, actions, settings, palette, font)
         ActivePanel.CLIPBOARD -> ClipboardPanel(state, actions, settings, palette, font)

@@ -2534,11 +2534,9 @@ class ComposeKeyboardService : InputMethodService(),
             KeyboardPrefs.edit(this) { putBoolean("pinned_tools", false) }
             kb.toolbarOpen = false
             if (kb.fieldEmpty) kb.toolsDismissed = true
-        } else if (kb.toolbarOpen || (kb.fieldEmpty && !kb.toolsDismissed)) {
-            // панель открыта сама (поле пустое) или вручную — убираем, на пустом поле остаются подсказки
-            kb.toolbarOpen = false
-            if (kb.fieldEmpty) kb.toolsDismissed = true
-        } else kb.toolbarOpen = true
+        } else {
+            togglePanel(ActivePanel.TOOLS_MENU)
+        }
     }
 
     override fun togglePanel(panel: ActivePanel) {

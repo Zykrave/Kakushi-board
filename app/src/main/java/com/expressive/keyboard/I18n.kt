@@ -1492,5 +1492,10 @@ internal val EN_STRINGS: Map<String, String> = hashMapOf(
     "Си" to "B",
     "ошибка сети" to "network error",
     "ошибка" to "error",
-    "Нет текста для «{0}»" to "No text for “{0}”"
+    "Нет текста для «{0}»" to "No text for “{0}”",
+    "Размер" to "Resize",
+    "Стикеры" to "Stickers",
+    "Будет доступно в шаге 10" to "Coming in Step 10",
+    "Будет доступно в шаге 11" to "Coming in Step 11",
+    "Будет доступно в шаге 12" to "Coming in Step 12"
 )

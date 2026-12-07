@@ -1387,4 +1387,9 @@ internal val ES_STRINGS: Map<String, String> = hashMapOf(
     "ошибка сети" to "error de red",
     "ошибка" to "error",
     "Нет текста для «{0}»" to "No hay texto para «{0}»",
+    "Размер" to "Tamaño",
+    "Стикеры" to "Stickers",
+    "Будет доступно в шаге 10" to "Disponible en el paso 10",
+    "Будет доступно в шаге 11" to "Disponible en el paso 11",
+    "Будет доступно в шаге 12" to "Disponible en el paso 12"
 )

@@ -226,6 +226,10 @@ internal object MicPermissionPrompt {
     var pending by mutableStateOf(false)
 }
 
+internal object PendingSettingsNav {
+    var page by mutableStateOf<SettingsPage?>(null)
+}
+
 internal fun importCustomFont(context: Context, uri: Uri): String? = runCatching {
     var name = "CustomFont.ttf"
     context.contentResolver.query(uri, null, null, null, null)?.use { c ->
@@ -292,6 +296,12 @@ private fun SettingsNavigation(settings: KeyboardSettings) {
     var history by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(arrayListOf<SettingsPage>()) }
     val page = history.lastOrNull() ?: SettingsPage.HOME
     var section by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(SettingsTab.APPEARANCE) }
+    LaunchedEffect(PendingSettingsNav.page) {
+        PendingSettingsNav.page?.let { target ->
+            PendingSettingsNav.page = null
+            history = arrayListOf(target)
+        }
+    }
     val back: () -> Unit = { history = ArrayList(history.dropLast(1)) }
     val navigate: (SettingsPage) -> Unit = { next ->
         if (next == SettingsPage.HOME) history = arrayListOf()
