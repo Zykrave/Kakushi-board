@@ -462,7 +462,7 @@ private fun SettingsPageScaffold(
                     SettingsPage.GESTURES -> TypingPage(settings, SettingsPage.GESTURES)
                     SettingsPage.CLIPBOARD -> TypingPage(settings, SettingsPage.CLIPBOARD)
                     SettingsPage.FEEDBACK -> FeedbackPage(settings)
-                    SettingsPage.PLUGINS -> PluginsPage()
+                    SettingsPage.PLUGINS -> PluginsPage(settings)
                     SettingsPage.BACKUP -> BackupPage()
                     SettingsPage.ABOUT -> AboutPage(settings, onNavigate)
                 }

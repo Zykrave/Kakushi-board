@@ -785,7 +785,7 @@ internal fun DrawScope.drawSkinKey(
     val shadowColor = st.shadowColor ?: if (material == SkinMaterial.NEUMORPH) Color.Black.copy(alpha = if (dark) 0.55f else 0.22f)
     else Color.Black.copy(alpha = 0.3f)
     val lightColor = Color.White.copy(alpha = if (dark) 0.11f else 0.75f)
-    val tilt = if ((part and SKIN_SHADOW) != 0 && shadow > 0f) ModSensors.shadowOffset else Offset.Zero
+    val tilt = Offset.Zero
     fun shadows(cv: android.graphics.Canvas, p: Float) {
         if (shadow > 0f) {
             val blur = shadow.dp.toPx() * (1f - 0.5f * p)

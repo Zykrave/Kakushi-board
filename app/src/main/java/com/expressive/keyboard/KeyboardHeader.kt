@@ -993,8 +993,8 @@ internal fun ToolsMenuPanel(
                                 dragDx = 0f
                                 if (dragging != null) actions.keyTick()
                             },
-                            onDrag = { change, amount ->
-                                val id = dragging ?: return@detectDrag
+                            onDrag = drag@{ change, amount ->
+                                val id = dragging ?: return@drag
                                 change.consume()
                                 dragDx += amount.x
                                 val cur = topOrder.indexOf(id)
@@ -1054,8 +1054,7 @@ internal fun ToolsMenuPanel(
                                 contentAlignment = Alignment.Center
                             ) {
                                 val tint = if (active && !editing) palette.accent else palette.onLetter
-                                if (def.icon != null) Icon(def.icon, def.title, tint = tint, modifier = Modifier.size(20.dp))
-                                else if (def.emoji != null) Text(def.emoji, fontSize = 18.sp)
+                                ToolDefIcon(def, tint, 20.dp)
                             }
                             if (editing) {
                                 Box(
@@ -1132,8 +1131,7 @@ internal fun ToolsMenuPanel(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Icon(Icons.Rounded.Add, null, tint = palette.accent, modifier = Modifier.size(16.dp))
-                            if (def.icon != null) Icon(def.icon, null, tint = palette.onLetter, modifier = Modifier.size(18.dp))
-                            else if (def.emoji != null) Text(def.emoji, fontSize = 16.sp)
+                            ToolDefIcon(def, palette.onLetter, 18.dp)
                             Text(
                                 def.title,
                                 color = palette.onLetter,
@@ -1185,8 +1183,7 @@ internal fun ToolsMenuPanel(
                                             verticalAlignment = Alignment.CenterVertically,
                                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                                         ) {
-                                            if (def.icon != null) Icon(def.icon, null, tint = fg, modifier = Modifier.size(20.dp))
-                                            else if (def.emoji != null) Text(def.emoji, fontSize = 18.sp)
+                                            ToolDefIcon(def, fg, 20.dp)
                                             Text(
                                                 def.title,
                                                 color = fg,
@@ -1250,6 +1247,14 @@ internal fun ToolsMenuPanel(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun ToolDefIcon(def: ToolDef, tint: Color, size: Dp) {
+    when {
+        def.icon != null -> Icon(def.icon, def.title, tint = tint, modifier = Modifier.size(size))
+        def.spec != null -> SpecIcon(def.spec, tint, size)
     }
 }
 

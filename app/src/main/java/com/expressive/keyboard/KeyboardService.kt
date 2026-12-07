@@ -609,7 +609,6 @@ class ComposeKeyboardService : InputMethodService(),
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
-        typingStats = null
         moveLifecycle(Lifecycle.State.RESUMED)
         // разрешение могли выдать, пока клавиатура была скрыта (например, из настроек) — обновляем панель
         voice.refreshPermission()

@@ -902,7 +902,7 @@ private fun KeyGrid(
     val baseRows = if (state.numberPad) padRows else letterRows
     val rows = remember(baseRows, split) { if (split) KeyboardLayouts.split(baseRows) else baseRows }
     // удержание как в Gboard: символ с того же места на странице «?123»
-    val holdSymbols = remember(lang, page, settings.holdMode, baseRows, pluginLayouts, scriptLayouts, settings.userLayouts, state.numberPad) {
+    val holdSymbols = remember(lang, page, settings.holdMode, baseRows, pluginLayouts, settings.userLayouts, state.numberPad) {
         if (state.numberPad || settings.holdMode != "SYMBOLS" || page != 0) emptyMap()
         else KeyboardLayouts.holdSymbols(baseRows, KeyboardLayouts.rows(lang, 1, false, user = settings.userLayoutMap))
     }

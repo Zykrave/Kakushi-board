@@ -583,24 +583,6 @@ object PluginParser {
         return out
     }
 
-    private val JS_MANIFEST = Regex("/\\*\\s*@plugin\\s*([\\s\\S]*?)\\*/")
-
-    /**
-     * Мод одним файлом .js: манифест — JSON в комментарии в начале файла.
-     * ```
-     * /* @plugin { "id": "my.mod", "name": "Мой мод", "permissions": ["read_text"] } */
-     * kb.on("word", e => ...)
-     * ```
-     */
-    fun jsToJson(source: String): String {
-        val m = JS_MANIFEST.find(source) ?: throw IllegalArgumentException("В начале .js нужен комментарий /* @plugin { \"id\": …, \"name\": … } */")
-        val o = JSONObject(m.groupValues[1].trim())
-        o.put("script", source)
-        return o.toString()
-    }
-
-    fun jsToJson(raw: String): String = raw
-
     /** Эмодзи/текст обрезается до 8 символов; "@значок" и data:image — целиком. */
     fun iconSpec(s: String): String = if (s.startsWith("@") || s.startsWith("data:image")) s.take(400_000) else s.take(8)
 
@@ -820,10 +802,10 @@ object PluginRepository {
         val errs = ArrayList<String>()
         val list = ArrayList<KeyboardPlugin>()
         runCatching { app.assets.list(DIR).orEmpty() }.getOrDefault(emptyArray()).sorted().forEach { f ->
-            if (!f.endsWith(".json") && !f.endsWith(".js")) return@forEach
+            if (!f.endsWith(".json")) return@forEach
             runCatching {
                 val raw = app.assets.open("$DIR/$f").bufferedReader().use { it.readText() }
-                PluginParser.parse(if (f.endsWith(".js")) PluginParser.jsToJson(raw) else raw, true)
+                PluginParser.parse(raw, true)
             }.onSuccess { list += it }.onFailure { errs += "$f: ${it.message}" }
         }
         val builtInIds = list.map { it.id }.toSet()
@@ -868,6 +850,8 @@ object PluginRepository {
         val icons = LinkedHashMap<String, String>()
         for (p in act) for ((k, v) in p.icons) icons.putIfAbsent(k, v)
         IconStore.setManifestIcons(icons)
+        val lay = LinkedHashMap<String, List<KeyRow>>()
+        val vars = LinkedHashMap<String, List<String>>()
         for (p in act) {
             for ((k, v) in p.layouts) lay.putIfAbsent(k, v)
             for ((k, v) in p.variants) vars.putIfAbsent(k, v)
