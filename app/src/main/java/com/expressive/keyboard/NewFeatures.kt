@@ -26,33 +26,33 @@ internal fun WhatsNewPage(onNavigate: (SettingsPage) -> Unit) {
     SettingsSection("В этом обновлении") {
         ActionItem(
             Icons.Rounded.Palette,
-            "Обновлённый Material 3 Expressive",
-            "Плавное затухание панелей, новая нижняя навигация (можно вернуть классический список), плавающее поле проверки и 2-колоночная галерея тем.",
+            "Тема Cream Ink и шрифт Manrope",
+            "Новый стиль по умолчанию (светлый, тёмный и AMOLED) с тёплой бумажной палитрой и шрифтом Manrope.",
             onClick = { onNavigate(SettingsPage.THEMES) }
         )
         ActionItem(
-            Icons.Rounded.TextFields,
-            "Отдельные разделы «Шрифт» и «Форма кнопок»",
-            "Шрифт и форма кнопок вынесены в «Внешний вид», «Плагины и моды» — рядом с «Новое», а «Энергосбережение» — в «Клавиатура».",
-            onClick = { onNavigate(SettingsPage.FONT) }
+            Icons.Rounded.AutoAwesome,
+            "Анимированные фоны клавиатуры",
+            "Четыре живых фона (Лепестки, Дождь, Луна и Чернила), которые автоматически ставятся на паузу в фоне и в режиме экономии заряда.",
+            onClick = { onNavigate(SettingsPage.BACKGROUND) }
         )
         ActionItem(
-            Icons.Rounded.Spellcheck,
-            "Улучшенный Т9 и языковая модель",
-            "Персональное обучение триграммам, точнее подсказки для русского и английского и исправление слитных написаний.",
-            onClick = { onNavigate(SettingsPage.TYPING) }
+            Icons.Rounded.Tune,
+            "Меню инструментов, редактор панели и размер",
+            "Закрепляйте до 5 инструментов в верхней панели, открывайте полный список по кнопке и меняйте размер прямо поверх клавиатуры.",
+            onClick = { onNavigate(SettingsPage.TOOLBAR) }
         )
         ActionItem(
-            Icons.Rounded.ContentPaste,
-            "Буфер обмена",
-            "Фильтр закреплённых в панели, скрытие скопированного при начале печати и надёжное удаление записей.",
+            Icons.Rounded.Language,
+            "Фонетическая раскладка বাংলা (ফোনেটিক)",
+            "Ввод на бенгальском в стиле Avro, а также объединённая раскладка বাংলা (bn-bd).",
+            onClick = { onNavigate(SettingsPage.LANGUAGES) }
+        )
+        ActionItem(
+            Icons.Rounded.EmojiObjects,
+            "Подсказки на клавишах, сетка символов и стикеры",
+            "Подсказки символов на кнопках, сетка 2×8 по удержанию точки, быстрые действия на запятой и поиск стикеров GIPHY.",
             onClick = { onNavigate(SettingsPage.CLIPBOARD) }
-        )
-        ActionItem(
-            Icons.Rounded.Swipe,
-            "Курсор по пробелу и быстрый ⌫",
-            "Исправлена скорость курсора по пробелу, добавлено ускоренное удаление по словам при долгом удержании ⌫.",
-            onClick = { onNavigate(SettingsPage.GESTURES) }
         )
     }
 }

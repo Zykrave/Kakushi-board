@@ -1002,9 +1002,9 @@ internal fun AboutContent(
     UpdateCard()
     SettingsSection("Возможности") {
         listOf(
-            Icons.Rounded.Palette to "Material You: цвета из обоев или из любого своего цвета",
-            Icons.Rounded.Extension to "Моды на JavaScript: свои панели, кнопки, клавиши, события и подсказки",
-            Icons.Rounded.Language to tr("Языков: {0} — с частотными словарями, пиньинем, каной, хангылем и Telex", Languages.all.size),
+            Icons.Rounded.Palette to "Material You и Cream Ink: цвета из обоев, свой цвет и анимированные фоны",
+            Icons.Rounded.Tune to "Меню инструментов, редактор верхней панели и изменение размера",
+            Icons.Rounded.Language to tr("Языков: {0} — с частотными словарями, пиньинем, каной, хангылем, Telex и Avro", Languages.all.size),
             Icons.Rounded.EmojiEmotions to "Все эмодзи Unicode 16 с поиском и встроенными стилями",
             Icons.Rounded.Brush to "Свои иконки для любых кнопок и вкладок эмодзи",
             Icons.Rounded.Swipe to "Курсор свайпом по пробелу, удаление слов свайпом по ⌫",
@@ -1023,7 +1023,8 @@ internal fun AboutContent(
     SettingsSection("Лицензии") {
         GroupItem {
             Text(
-                "Twemoji © Twitter / jdecked — CC-BY 4.0\n" +
+                "Expressive-Keyboard (upstream, kotlalipopus & PythonEather) — MIT\n" +
+                    "Twemoji © Twitter / jdecked — CC-BY 4.0\n" +
                     "Noto Emoji, Blobmoji © Google — Apache 2.0\n" +
                     "OpenMoji © HfG Schwäbisch Gmünd — CC BY-SA 4.0\n" +
                     "Emoji names: Unicode CLDR — Unicode License\n" +
@@ -1034,9 +1035,17 @@ internal fun AboutContent(
                     "Leipzig Corpora Collection (web 2019, news 2023, Wikipedia 2021) — CC BY 4.0\n" +
                     "Amharic word list: Leipzig Corpora Collection (Wikipedia 2021, community 2017) — CC BY 4.0\n" +
                     "English word pairs: Peter Norvig, count_1w / count_2w (from Google Web 1T)\n" +
-                    "Nunito font — SIL OFL 1.1",
+                    "Jolpai Keyboard (Bangla phonetic engine) — Apache 2.0\n" +
+                    "OpenBangla rupantor-rs (AvroPhonetic.json) — MPL-2.0\n" +
+                    "Manrope font — SIL OFL 1.1",
                 Modifier.padding(16.dp), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant
             )
         }
+        ActionItem(
+            Icons.Rounded.Description,
+            "THIRD_PARTY_NOTICES.md",
+            "Полный список авторов, лицензий и коммитов на GitHub",
+            onClick = { openUrl("https://github.com/Zykrave/Kakushi-board/blob/main/THIRD_PARTY_NOTICES.md") }
+        )
     }
 }
