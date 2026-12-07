@@ -741,6 +741,30 @@ object Toolbar {
         KeyboardPrefs.edit(context) { putString("toolbar_order", all.joinToString(",")) }
     }
 
+    const val MAX_TOP_BAR = 5
+    val DEFAULT_TOP_BAR = listOf("emoji", "clipboard", "gif")
+
+    /** Видимые кнопки верхней панели с безопасной миграцией: по умолчанию только emoji, clipboard, GIF. */
+    fun visibleTopBar(catalog: List<ToolDef>, settings: KeyboardSettings): List<String> {
+        val available = catalog.map { it.id }
+        val bySet = available.toSet()
+        return if (settings.toolbarOrder.isBlank() && settings.toolbarHidden.isBlank()) {
+            DEFAULT_TOP_BAR.filter { it in bySet }
+        } else {
+            arrange(available, settings.toolbarOrderList, settings.toolbarHiddenSet).take(MAX_TOP_BAR)
+        }
+    }
+
+    fun reset(context: Context) {
+        val all = catalog().map { it.id }
+        val defSet = DEFAULT_TOP_BAR.toSet()
+        val hidden = all.filter { it !in defSet }
+        KeyboardPrefs.edit(context) {
+            putString("toolbar_order", (DEFAULT_TOP_BAR.filter { it in all } + hidden).joinToString(","))
+            putString("toolbar_hidden", hidden.joinToString(","))
+        }
+    }
+
     fun setHidden(context: Context, hidden: Set<String>) =
         KeyboardPrefs.edit(context) { putString("toolbar_hidden", hidden.joinToString(",")) }
 }
@@ -822,18 +846,7 @@ internal fun ToolbarPill(state: KeyboardState, actions: KeyboardActions, setting
         for (id in order) {
             val def = byId[id] ?: continue
             key(id) {
-                val selected = when (id) {
-                    "plugins" -> state.panel == ActivePanel.PLUGINS
-                    "translate" -> state.panel == ActivePanel.TRANSLATE
-                    "ai_fix" -> state.aiBusy || state.panel == ActivePanel.AI_WRITE || state.panel == ActivePanel.AI_PROMPT
-                    "gif" -> state.panel == ActivePanel.GIF || state.panel == ActivePanel.GIF_SEARCH
-                    "clipboard" -> state.panel == ActivePanel.CLIPBOARD
-                    "emoji" -> state.panel == ActivePanel.EMOJI || state.panel == ActivePanel.EMOJI_SEARCH
-                    "one_handed" -> settings.oneHanded != "OFF"
-                    "floating" -> settings.floating
-                    "incognito" -> settings.incognito
-                    else -> false
-                }
+                val selected = Toolbar.isActive(id, state, settings)
                 val isDrag = dragging == id
                 Box(
                     Modifier
@@ -917,17 +930,30 @@ internal fun ToolsMenuPanel(
     val context = LocalContext.current
     val catalog = Toolbar.catalog()
     val byId = remember(catalog) { catalog.associateBy { it.id } }
-    val shortcutIds = remember(catalog, settings.toolbarOrder, settings.toolbarHidden) {
-        if (settings.toolbarOrder.isBlank() && settings.toolbarHidden.isBlank()) {
-            listOf("emoji", "clipboard", "gif").filter { it in byId }
-        } else {
-            Toolbar.arrange(catalog.map { it.id }, settings.toolbarOrderList, settings.toolbarHiddenSet).take(5)
-        }
+    val savedVisible = remember(catalog, settings.toolbarOrder, settings.toolbarHidden) {
+        Toolbar.visibleTopBar(catalog, settings)
     }
+    var editing by remember { mutableStateOf(false) }
+    var topOrder by remember(savedVisible) { mutableStateOf(savedVisible) }
+    var dragging by remember(savedVisible) { mutableStateOf<String?>(null) }
+    var dragDx by remember(savedVisible) { mutableFloatStateOf(0f) }
+    val stepPx = with(LocalDensity.current) { 46.dp.toPx() }
+
+    fun persistTopBar(newVisible: List<String>) {
+        val clipped = newVisible.distinct().take(Toolbar.MAX_TOP_BAR)
+        val hidden = catalog.map { it.id }.filter { it !in clipped }.toSet()
+        topOrder = clipped
+        Toolbar.save(context, clipped, hidden)
+        Toolbar.setHidden(context, hidden)
+    }
+
     val gridIds = remember(catalog) {
         val primary = listOf("settings", "one_handed", "resize", "translate", "theme", "gif", "stickers", "clipboard")
         val rest = catalog.map { it.id }.filter { it !in primary && it != "hide" }
         (primary + rest).filter { it in byId }
+    }
+    val hiddenTrayIds = remember(catalog, topOrder) {
+        catalog.map { it.id }.filter { it !in topOrder && it != "hide" }
     }
     val pages = remember(gridIds) { gridIds.chunked(6) }
     val pagerState = rememberPagerState(pageCount = { max(1, pages.size) })
@@ -944,32 +970,100 @@ internal fun ToolsMenuPanel(
         modifier = Modifier.fillMaxSize().padding(horizontal = 4.dp, vertical = 2.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        // Top row: X on left, shortcut icons in middle, Mic on right
+        // Top row: X on left, shortcut icons (draggable + removable in edit mode), Mic on right
         Row(
             modifier = Modifier.fillMaxWidth().height(headerH),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            topButton({ actions.togglePanel(ActivePanel.KEYBOARD) }, null) {
+            topButton({ if (editing) editing = false else actions.togglePanel(ActivePanel.KEYBOARD) }, null) {
                 Icon(Icons.Rounded.Close, tr("Закрыть"), tint = btnFg, modifier = Modifier.size(20.dp))
             }
             Row(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).then(
+                    if (!editing) Modifier else Modifier.pointerInput(topOrder) {
+                        detectDragGestures(
+                            onDragStart = { at ->
+                                val used = topOrder.size * stepPx
+                                val offset = max(0f, (size.width - used) / 2f)
+                                val i = ((at.x - offset) / stepPx).toInt()
+                                dragging = topOrder.getOrNull(i)
+                                dragDx = 0f
+                                if (dragging != null) actions.keyTick()
+                            },
+                            onDrag = { change, amount ->
+                                val id = dragging ?: return@detectDrag
+                                change.consume()
+                                dragDx += amount.x
+                                val cur = topOrder.indexOf(id)
+                                if (dragDx > stepPx / 2f && cur in 0 until topOrder.lastIndex) {
+                                    topOrder = topOrder.toMutableList().also { java.util.Collections.swap(it, cur, cur + 1) }
+                                    dragDx -= stepPx
+                                    actions.keyTick()
+                                } else if (dragDx < -stepPx / 2f && cur > 0) {
+                                    topOrder = topOrder.toMutableList().also { java.util.Collections.swap(it, cur, cur - 1) }
+                                    dragDx += stepPx
+                                    actions.keyTick()
+                                }
+                            },
+                            onDragEnd = {
+                                if (dragging != null) persistTopBar(topOrder)
+                                dragging = null
+                                dragDx = 0f
+                            },
+                            onDragCancel = {
+                                dragging = null
+                                dragDx = 0f
+                            }
+                        )
+                    }
+                ),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                shortcutIds.forEach { id ->
+                topOrder.forEach { id ->
                     val def = byId[id] ?: return@forEach
-                    val active = Toolbar.isActive(id, state, settings)
-                    Box(
-                        modifier = Modifier.padding(horizontal = 4.dp).size(38.dp).clip(CircleShape)
-                            .background(if (active) palette.accentSoft else Color.Transparent)
-                            .clickable { Toolbar.run(id, context, actions, settings) },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        val tint = if (active) palette.accent else palette.onLetter
-                        if (def.icon != null) Icon(def.icon, def.title, tint = tint, modifier = Modifier.size(20.dp))
-                        else if (def.emoji != null) Text(def.emoji, fontSize = 18.sp)
+                    key(id) {
+                        val active = Toolbar.isActive(id, state, settings)
+                        val isDrag = dragging == id
+                        Box(
+                            modifier = Modifier.padding(horizontal = 4.dp).size(38.dp)
+                                .graphicsLayer {
+                                    if (isDrag) {
+                                        translationX = dragDx
+                                        scaleX = 1.12f
+                                        scaleY = 1.12f
+                                    }
+                                }
+                                .zIndex(if (isDrag) 2f else 0f)
+                        ) {
+                            Box(
+                                modifier = Modifier.fillMaxSize().clip(CircleShape)
+                                    .background(if (editing) palette.panel else if (active) palette.accentSoft else Color.Transparent)
+                                    .border(
+                                        if (editing) 1.dp else 0.dp,
+                                        if (editing) palette.outline else Color.Transparent,
+                                        CircleShape
+                                    )
+                                    .clickable {
+                                        if (editing) persistTopBar(topOrder - id)
+                                        else Toolbar.run(id, context, actions, settings)
+                                    },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                val tint = if (active && !editing) palette.accent else palette.onLetter
+                                if (def.icon != null) Icon(def.icon, def.title, tint = tint, modifier = Modifier.size(20.dp))
+                                else if (def.emoji != null) Text(def.emoji, fontSize = 18.sp)
+                            }
+                            if (editing) {
+                                Box(
+                                    modifier = Modifier.align(Alignment.TopEnd).size(14.dp).clip(CircleShape).background(palette.accent),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(Icons.Rounded.Remove, null, tint = palette.onAccent, modifier = Modifier.size(10.dp))
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -978,82 +1072,157 @@ internal fun ToolsMenuPanel(
             }
         }
 
-        // 2-column grid of tool pills (6 per page) with page dots
-        HorizontalPager(
-            state = pagerState,
-            modifier = Modifier.fillMaxWidth().weight(1f)
-        ) { pageIdx ->
-            val pageItems = pages.getOrElse(pageIdx) { emptyList() }
+        if (editing) {
+            // Edit tray: add hidden tools + Reset to default
             Column(
-                modifier = Modifier.fillMaxSize().padding(horizontal = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically)
+                modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                for (rowIdx in 0 until 3) {
-                    val left = pageItems.getOrNull(rowIdx * 2)
-                    val right = pageItems.getOrNull(rowIdx * 2 + 1)
-                    if (left == null && right == null) continue
-                    Row(
-                        modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        listOf(left, right).forEach { id ->
-                            if (id == null) {
-                                Spacer(Modifier.weight(1f))
-                            } else {
-                                val def = byId[id]
-                                if (def != null) {
-                                    val active = Toolbar.isActive(id, state, settings)
-                                    val bg = if (active) palette.accent else palette.panel
-                                    val fg = if (active) palette.onAccent else palette.onLetter
-                                    Row(
-                                        modifier = Modifier.weight(1f).height(48.dp)
-                                            .clip(RoundedCornerShape(20.dp))
-                                            .background(bg)
-                                            .border(1.dp, if (active) palette.accent else palette.outline, RoundedCornerShape(20.dp))
-                                            .clickable { Toolbar.run(id, context, actions, settings) }
-                                            .padding(horizontal = 14.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                                    ) {
-                                        if (def.icon != null) Icon(def.icon, null, tint = fg, modifier = Modifier.size(20.dp))
-                                        else if (def.emoji != null) Text(def.emoji, fontSize = 18.sp)
-                                        Text(
-                                            def.title,
-                                            color = fg,
-                                            fontFamily = font,
-                                            fontSize = 13.sp,
-                                            fontWeight = FontWeight.Medium,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        tr("Добавить на панель ({0}/5)", topOrder.size),
+                        color = palette.muted,
+                        fontFamily = font,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                    Text(
+                        tr("Сбросить по умолчанию"),
+                        color = palette.accent,
+                        fontFamily = font,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.clip(RoundedCornerShape(8.dp))
+                            .clickable {
+                                Toolbar.reset(context)
+                                actions.keyTick()
+                            }
+                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                    )
+                }
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(2),
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    gridItems(hiddenTrayIds, key = { it }) { id ->
+                        val def = byId[id] ?: return@gridItems
+                        Row(
+                            modifier = Modifier.fillMaxWidth().height(44.dp)
+                                .clip(RoundedCornerShape(20.dp))
+                                .background(palette.panel)
+                                .border(1.dp, palette.outline, RoundedCornerShape(20.dp))
+                                .clickable {
+                                    if (topOrder.size >= Toolbar.MAX_TOP_BAR) {
+                                        Toast.makeText(context, tr("Максимум 5 кнопок"), Toast.LENGTH_SHORT).show()
+                                    } else {
+                                        persistTopBar(topOrder + id)
+                                        actions.keyTick()
                                     }
-                                } else {
+                                }
+                                .padding(horizontal = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(Icons.Rounded.Add, null, tint = palette.accent, modifier = Modifier.size(16.dp))
+                            if (def.icon != null) Icon(def.icon, null, tint = palette.onLetter, modifier = Modifier.size(18.dp))
+                            else if (def.emoji != null) Text(def.emoji, fontSize = 16.sp)
+                            Text(
+                                def.title,
+                                color = palette.onLetter,
+                                fontFamily = font,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                }
+            }
+        } else {
+            // 2-column grid of tool pills (6 per page) with page dots
+            HorizontalPager(
+                state = pagerState,
+                modifier = Modifier.fillMaxWidth().weight(1f)
+            ) { pageIdx ->
+                val pageItems = pages.getOrElse(pageIdx) { emptyList() }
+                Column(
+                    modifier = Modifier.fillMaxSize().padding(horizontal = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically)
+                ) {
+                    for (rowIdx in 0 until 3) {
+                        val left = pageItems.getOrNull(rowIdx * 2)
+                        val right = pageItems.getOrNull(rowIdx * 2 + 1)
+                        if (left == null && right == null) continue
+                        Row(
+                            modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            listOf(left, right).forEach { id ->
+                                if (id == null) {
                                     Spacer(Modifier.weight(1f))
+                                } else {
+                                    val def = byId[id]
+                                    if (def != null) {
+                                        val active = Toolbar.isActive(id, state, settings)
+                                        val bg = if (active) palette.accent else palette.panel
+                                        val fg = if (active) palette.onAccent else palette.onLetter
+                                        Row(
+                                            modifier = Modifier.weight(1f).height(48.dp)
+                                                .clip(RoundedCornerShape(20.dp))
+                                                .background(bg)
+                                                .border(1.dp, if (active) palette.accent else palette.outline, RoundedCornerShape(20.dp))
+                                                .clickable { Toolbar.run(id, context, actions, settings) }
+                                                .padding(horizontal = 14.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                        ) {
+                                            if (def.icon != null) Icon(def.icon, null, tint = fg, modifier = Modifier.size(20.dp))
+                                            else if (def.emoji != null) Text(def.emoji, fontSize = 18.sp)
+                                            Text(
+                                                def.title,
+                                                color = fg,
+                                                fontFamily = font,
+                                                fontSize = 13.sp,
+                                                fontWeight = FontWeight.Medium,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                        }
+                                    } else {
+                                        Spacer(Modifier.weight(1f))
+                                    }
                                 }
                             }
                         }
                     }
                 }
             }
-        }
 
-        if (pages.size > 1) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                repeat(pages.size) { i ->
-                    val sel = i == pagerState.currentPage
-                    Box(
-                        Modifier.size(if (sel) 7.dp else 5.dp).clip(CircleShape)
-                            .background(if (sel) palette.accent else palette.muted.copy(alpha = 0.4f))
-                    )
+            if (pages.size > 1) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    repeat(pages.size) { i ->
+                        val sel = i == pagerState.currentPage
+                        Box(
+                            Modifier.size(if (sel) 7.dp else 5.dp).clip(CircleShape)
+                                .background(if (sel) palette.accent else palette.muted.copy(alpha = 0.4f))
+                        )
+                    }
                 }
             }
         }
 
-        // Bottom row: Keyboard (back to typing), Pencil (edit in Step 10), Chevron (hide keyboard)
+        // Bottom row: Keyboard (back to typing), Pencil/Done (edit mode), Chevron (hide keyboard)
         Row(
             modifier = Modifier.fillMaxWidth().height(38.dp).padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -1064,10 +1233,15 @@ internal fun ToolsMenuPanel(
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 IconButton(
-                    onClick = { Toast.makeText(context, tr("Будет доступно в шаге 10"), Toast.LENGTH_SHORT).show() },
+                    onClick = { editing = !editing },
                     modifier = Modifier.size(38.dp)
                 ) {
-                    Icon(Icons.Rounded.Edit, tr("Редактировать"), tint = palette.muted, modifier = Modifier.size(20.dp))
+                    Icon(
+                        if (editing) Icons.Rounded.Check else Icons.Rounded.Edit,
+                        tr(if (editing) "Готово" else "Редактировать"),
+                        tint = if (editing) palette.accent else palette.muted,
+                        modifier = Modifier.size(20.dp)
+                    )
                 }
                 IconButton(onClick = { actions.hideKeyboard() }, modifier = Modifier.size(38.dp)) {
                     Icon(Icons.Rounded.KeyboardArrowDown, tr("Скрыть клавиатуру"), tint = palette.onLetter, modifier = Modifier.size(24.dp))

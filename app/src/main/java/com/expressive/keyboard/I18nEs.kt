@@ -1391,5 +1391,8 @@ internal val ES_STRINGS: Map<String, String> = hashMapOf(
     "Стикеры" to "Stickers",
     "Будет доступно в шаге 10" to "Disponible en el paso 10",
     "Будет доступно в шаге 11" to "Disponible en el paso 11",
-    "Будет доступно в шаге 12" to "Disponible en el paso 12"
+    "Будет доступно в шаге 12" to "Disponible en el paso 12",
+    "Добавить на панель ({0}/5)" to "Añadir a la barra ({0}/5)",
+    "Сбросить по умолчанию" to "Restablecer predeterminados",
+    "Максимум 5 кнопок" to "Máximo 5 accesos"
 )
