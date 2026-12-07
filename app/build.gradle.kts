@@ -34,11 +34,20 @@ android {
     // своя подпись релиза — если в local.properties (он не попадает в git) указан keystore:
     // RELEASE_STORE_FILE=…, RELEASE_STORE_PASSWORD=…, RELEASE_KEY_ALIAS=…, RELEASE_KEY_PASSWORD=…
     // Без него релиз подписывается отладочным ключом, как раньше (иначе уже установленные копии не обновятся).
+    val keystoreProps = Properties().apply {
+        val f = rootProject.file("keystore.properties")
+        if (f.exists()) f.inputStream().use { load(it) }
+    }
     val localProps = Properties().apply {
         val f = rootProject.file("local.properties")
         if (f.exists()) f.inputStream().use { load(it) }
     }
-    val releaseStore = localProps.getProperty("RELEASE_STORE_FILE")?.let { rootProject.file(it) }?.takeIf { it.exists() }
+    val keystoreStore = keystoreProps.getProperty("storeFile")?.trim()?.takeIf { it.isNotEmpty() }
+        ?.let { rootProject.file(it) }?.takeIf { it.exists() }
+    val localStore = localProps.getProperty("RELEASE_STORE_FILE")?.trim()?.takeIf { it.isNotEmpty() }
+        ?.let { rootProject.file(it) }?.takeIf { it.exists() }
+    val releaseStore = keystoreStore ?: localStore
+    val useKeystoreProps = keystoreStore != null
     signingConfigs {
         getByName("debug") {
             enableV2Signing = true
@@ -46,9 +55,9 @@ android {
         }
         if (releaseStore != null) create("release") {
             storeFile = releaseStore
-            storePassword = localProps.getProperty("RELEASE_STORE_PASSWORD")
-            keyAlias = localProps.getProperty("RELEASE_KEY_ALIAS")
-            keyPassword = localProps.getProperty("RELEASE_KEY_PASSWORD")
+            storePassword = if (useKeystoreProps) keystoreProps.getProperty("storePassword")?.trim() else localProps.getProperty("RELEASE_STORE_PASSWORD")?.trim()
+            keyAlias = if (useKeystoreProps) keystoreProps.getProperty("keyAlias")?.trim() else localProps.getProperty("RELEASE_KEY_ALIAS")?.trim()
+            keyPassword = if (useKeystoreProps) keystoreProps.getProperty("keyPassword")?.trim() else localProps.getProperty("RELEASE_KEY_PASSWORD")?.trim()
             enableV2Signing = true
             enableV3Signing = true
         }
