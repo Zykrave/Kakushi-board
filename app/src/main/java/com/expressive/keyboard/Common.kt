@@ -153,7 +153,7 @@ internal const val ENTER_NEWLINE = -100
 
 /** Ошибка фоновой задачи (словарь, загрузка, мод) пишется в журнал и не роняет клавиатуру. */
 internal val BackgroundErrors = kotlinx.coroutines.CoroutineExceptionHandler { _, e ->
-    android.util.Log.e("ExpressiveKeyboard", "background task failed", e)
+    android.util.Log.e("KakushiBoard", "background task failed", e)
 }
 
 /**

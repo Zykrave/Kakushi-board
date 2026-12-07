@@ -291,7 +291,7 @@ internal class SafeActions(private val a: KeyboardActions, private val onError: 
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
-            android.util.Log.e("ExpressiveKeyboard", "action failed", e)
+            android.util.Log.e("KakushiBoard", "action failed", e)
             runCatching(onError)
         }
     }

@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "ExpressiveKeyboard"
+rootProject.name = "KakushiBoard"
 include(":app")

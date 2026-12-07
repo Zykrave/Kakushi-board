@@ -173,7 +173,7 @@ class ComposeKeyboardService : InputMethodService(),
     // ошибка в фоновой задаче (подсказки, буфер, GIF) пишется в журнал, а не роняет клавиатуру
     private val serviceScope = CoroutineScope(
         SupervisorJob() + Dispatchers.Main.immediate +
-            kotlinx.coroutines.CoroutineExceptionHandler { _, e -> android.util.Log.e("ExpressiveKeyboard", "background task failed", e) }
+            kotlinx.coroutines.CoroutineExceptionHandler { _, e -> android.util.Log.e("KakushiBoard", "background task failed", e) }
     )
 
     override val lifecycle: Lifecycle get() = lifecycleRegistry
@@ -2045,7 +2045,7 @@ class ComposeKeyboardService : InputMethodService(),
         try {
             commitKeySafe(key, text)
         } catch (e: RuntimeException) {
-            android.util.Log.e("ExpressiveKeyboard", "key ${key.type} failed", e)
+            android.util.Log.e("KakushiBoard", "key ${key.type} failed", e)
             recoverInputState()
         }
     }
