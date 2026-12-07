@@ -113,6 +113,15 @@ object Languages {
     )
 
     private val QWERTY = listOf("qwertyuiop", "asdfghjkl", "zxcvbnm")
+    /** Символы-подсказки в стиле Gboard для английской раскладки (удержание / свайп вверх). */
+    private val EN_HINTS: Map<String, String> = mapOf(
+        "q" to "%", "w" to "\\", "e" to "|", "r" to "=", "t" to "[",
+        "y" to "]", "u" to "<", "i" to ">", "o" to "{", "p" to "}",
+        "a" to "@", "s" to "#", "d" to "$", "f" to "_", "g" to "&",
+        "h" to "-", "j" to "+", "k" to "(", "l" to ")",
+        "z" to "*", "x" to "\"", "c" to "'", "v" to ":", "b" to ";",
+        "n" to "!", "m" to "?"
+    )
     private val BENGALI_ROWS = listOf(
         "অ আ ই ঈ উ ঊ এ ঐ ও ঔ",
         "ক খ গ ঘ ঙ চ ছ জ ঝ ঞ",
@@ -571,13 +580,20 @@ object Languages {
         )
     }
 
-    /** Варианты при удержании: главный (цифра в верхнем ряду или первая буква с диакритикой) встаёт по центру. */
+    /** Варианты при удержании: главный (подсказка, цифра в верхнем ряду или первая буква с диакритикой) встаёт по центру. */
     fun variantsFor(lang: KeyboardLanguage, key: String, digit: String?): List<String>? {
         val acc = lang.accents[key].orEmpty()
         val shifted = lang.shiftMap[key]
+        val enHint = if (lang.id == "en") EN_HINTS[key.lowercase()] else null
         val primary: String
         val others = ArrayList<String>()
         when {
+            enHint != null -> {
+                primary = enHint
+                if (digit != null) others += digit
+                others += acc
+                others += KeyVariantsCatalog.getVariantsFor(key, false).filter { !it.equals(key, ignoreCase = true) }
+            }
             digit != null -> {
                 primary = digit
                 others += key
@@ -616,7 +632,8 @@ object Languages {
                 KeyModel(
                     label = k,
                     upperLabel = lang.shiftMap[k],
-                    langVariants = variantsFor(lang, k, digit)
+                    langVariants = variantsFor(lang, k, digit),
+                    hint = if (lang.id == "en") EN_HINTS[k.lowercase()] else null
                 )
             }
             if (ri == last) {
