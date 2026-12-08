@@ -251,6 +251,62 @@ internal fun TypingPage(settings: KeyboardSettings, part: SettingsPage) {
             KeyboardPrefs.edit(context) { putBoolean("swipe_down_hide", it) }
         }
     }
+    if (part == SettingsPage.TYPING) SettingsSection("Быстрые действия") {
+        ToggleItem(
+            Icons.Rounded.SpaceBar,
+            "Долгое нажатие пробела — трекпад",
+            "Даже если выключено, по пробелу можно провести для управления курсором",
+            settings.spaceLongTrackpad
+        ) { KeyboardPrefs.edit(context) { putBoolean("space_long_trackpad", it) } }
+        ToggleItem(
+            Icons.Rounded.MoreHoriz,
+            "Точка двойным пробелом",
+            "Двойное нажатие пробела ставит точку и пробел",
+            settings.doubleSpacePeriod
+        ) { KeyboardPrefs.edit(context) { putBoolean("double_space_period", it) } }
+        ToggleItem(
+            Icons.Rounded.SpaceBar,
+            "Пробел после знака препинания",
+            null,
+            settings.autoSpacePunct
+        ) { KeyboardPrefs.edit(context) { putBoolean("auto_space_punct", it) } }
+        ToggleItem(
+            Icons.Rounded.KeyboardReturn,
+            "Возврат к буквам после апострофа",
+            "Автоматически возвращаться на буквенную клавиатуру после апострофа (')",
+            settings.autoSwitchAfterApostrophe
+        ) { KeyboardPrefs.edit(context) { putBoolean("auto_switch_after_apostrophe", it) } }
+        ToggleItem(
+            Icons.Rounded.TouchApp,
+            "Символы при удержании клавиш",
+            null,
+            settings.holdMode == "SYMBOLS"
+        ) { on ->
+            KeyboardPrefs.edit(context) { putString("hold_mode", if (on) "SYMBOLS" else "VARIANTS") }
+        }
+        ToggleItem(
+            Icons.Rounded.South,
+            "Символ свайпом вниз по клавише",
+            "Нажмите на клавишу и потяните вниз, чтобы ввести символ-подсказку",
+            settings.flickDownSymbol
+        ) { KeyboardPrefs.edit(context) { putBoolean("flick_down_symbol", it) } }
+        val flickLevels = listOf(
+            "0.15" to "Очень низкая",
+            "0.32" to "Низкая",
+            "0.50" to "Обычная",
+            "0.72" to "Высокая",
+            "0.90" to "Очень высокая"
+        )
+        val currentLevel = flickLevels.minByOrNull { abs(it.first.toFloat() - settings.flickSensitivity) }?.first ?: "0.50"
+        val currentLabel = flickLevels.firstOrNull { it.first == currentLevel }?.second ?: "Обычная"
+        ChoiceItem(
+            Icons.Rounded.Tune,
+            "Чувствительность свайпа по клавише",
+            currentLabel,
+            flickLevels,
+            currentLevel
+        ) { v -> KeyboardPrefs.edit(context) { putFloat("flick_sensitivity", v.toFloat()) } }
+    }
     if (part == SettingsPage.TYPING) SettingsSection("Исправление текста ИИ") {
         InfoCard(
             Icons.Rounded.AutoFixHigh,

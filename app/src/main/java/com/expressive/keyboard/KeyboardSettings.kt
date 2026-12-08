@@ -334,6 +334,9 @@ data class KeyboardSettings(
     val glideTyping: Boolean = true,              // печать, не отрывая пальца
     val glideTrail: Boolean = true,
     val swipeUpHint: Boolean = true,              // свайп вверх по клавише вводит символ-подсказку
+    val flickDownSymbol: Boolean = true,          // свайп вниз по клавише вводит символ-подсказку (как в Gboard/PixelBoard)
+    val autoSwitchAfterApostrophe: Boolean = true, // возвращаться к буквам после апострофа на странице символов
+    val spaceLongTrackpad: Boolean = true,        // удержание пробела включает режим трекпада (движение курсора)
     val spaceLongPress: Boolean = true,           // удержание пробела включено
     /** Удержание пробела: PICKER | AI_FIX | VOICE | EMOJI | CLIPBOARD | TOOLBAR | SETTINGS | OFF */
     val spaceLongAction: String = "PICKER",
@@ -371,7 +374,7 @@ data class KeyboardSettings(
     /** Панель функций закреплена отдельной строкой над подсказками (удержание кнопки панели функций). */
     val pinnedTools: Boolean = false,
     /** Что по удержанию буквы: VARIANTS — варианты буквы и символы (как раньше), SYMBOLS — символ с того же места на «?123», как в Gboard. */
-    val holdMode: String = "VARIANTS",
+    val holdMode: String = "SYMBOLS",
     /** В альбомной ориентации клавиатура делится на две половины — до букв легко дотянуться большими пальцами. */
     val landscapeSplit: Boolean = true,
     /** Размер клавиатуры в альбомной: 1 — как подобрано под экран. */
@@ -713,6 +716,9 @@ object KeyboardPrefs {
             glideTyping = p.getBoolean("glide_typing", true),
             glideTrail = p.getBoolean("glide_trail", true),
             swipeUpHint = p.getBoolean("swipe_up_hint", true),
+            flickDownSymbol = p.getBoolean("flick_down_symbol", true),
+            autoSwitchAfterApostrophe = p.getBoolean("auto_switch_after_apostrophe", true),
+            spaceLongTrackpad = p.getBoolean("space_long_trackpad", true),
             spaceLongPress = p.getBoolean("space_long_press", true),
             spaceLongAction = if (!p.getBoolean("space_long_press", true)) "OFF" else p.getString("space_long_action", "PICKER") ?: "PICKER",
             customSoundVersion = p.getLong("custom_sound_version", 0L),
@@ -738,7 +744,7 @@ object KeyboardPrefs {
             aiVoiceCleanup = p.getBoolean("ai_voice_cleanup", true),
             toolsButton = p.getBoolean("tools_button", true),
             pinnedTools = p.getBoolean("pinned_tools", false),
-            holdMode = p.getString("hold_mode", "VARIANTS") ?: "VARIANTS",
+            holdMode = p.getString("hold_mode", "SYMBOLS") ?: "SYMBOLS",
             landscapeSplit = p.getBoolean("landscape_split", true),
             landscapeScale = p.getFloat("landscape_scale", 1f).coerceIn(0.7f, 1.8f),
             langLayouts = migrateBanglaLangLayouts(p.getString("lang_layouts", "") ?: ""),
@@ -789,7 +795,7 @@ object KeyboardPrefs {
             "show_number_row", "show_key_borders", "key_preview", "key_background", "emoji_return_keyboard", "auto_capitalize", "auto_correct_enabled",
             "double_space_period", "haptics_enabled", "vibrate_on_release", "strong_special_keys", "sound_enabled",
             "show_hints", "show_header", "number_pad", "floating_keyboard", "liquid_glass", "glass_merge", "myanmar_visual", "show_suggestions", "enter_hold_send", "show_mic_button", "suggestions_full_width", "show_emoji_key", "show_globe_key", "panel_animations",
-            "backspace_swipe", "fast_backspace_repeat", "swipe_down_hide", "clipboard_history", "clipboard_space_after_paste", "clipboard_pinned_top", "clipboard_hide_on_type", "classic_settings_ui", "show_keyboard_preview", "instant_input", "glide_typing", "glide_trail", "swipe_up_hint",
+            "backspace_swipe", "fast_backspace_repeat", "swipe_down_hide", "clipboard_history", "clipboard_space_after_paste", "clipboard_pinned_top", "clipboard_hide_on_type", "classic_settings_ui", "show_keyboard_preview", "instant_input", "glide_typing", "glide_trail", "swipe_up_hint", "flick_down_symbol", "auto_switch_after_apostrophe", "space_long_trackpad",
             "space_long_press", "auto_pair", "incognito", "dict_auto_download", "punctuation_keys", "smart_punctuation", "static_photo_blur", "dynamic_shadows",
             "system_spellcheck", "edit_bar", "auto_space_punct", "eco_mode", "eco_press", "eco_panels", "eco_blur", "eco_trail", "eco_preview", "eco_haptics", "eco_sound", "eco_suggestions", "dash_merge", "clip_screenshots", "correct_everywhere", "dynamic_zones", "ai_voice_cleanup", "tools_button", "pinned_tools", "landscape_split"
         ).forEach { put(it, 'b') }

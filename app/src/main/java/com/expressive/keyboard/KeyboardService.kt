@@ -2124,7 +2124,7 @@ class ComposeKeyboardService : InputMethodService(),
                     if (typed.isNotEmpty() && (kb.language.id != "my" || !typeMyanmar(typed))) typeCharacter(typed, pendingTouch, typingShift)
                 }
                 pendingTouch = null
-                if (kb.symbolsPage != 0 && (text == "'" || text == "’")) kb.symbolsPage = 0
+                if (settings.autoSwitchAfterApostrophe && kb.symbolsPage != 0 && (text == "'" || text == "’")) kb.symbolsPage = 0
             }
             KeyType.SHIFT -> toggleShift()
             KeyType.BACKSPACE -> if (text == DELETE_WORD) deleteWord() else deleteBackward()

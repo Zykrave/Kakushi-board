@@ -234,6 +234,20 @@ internal enum class KeyGesture { RELEASED, CANCELED, HOLD, SLIDE, GLIDE, SWIPE_U
 internal fun isIntentionalUpFlick(dx: Float, dy: Float, minDistance: Float, elapsedMs: Long): Boolean =
     elapsedMs >= 65L && dy < -minDistance && kotlin.math.abs(dx) < -dy * 0.7f
 
+internal fun isIntentionalDownFlick(dx: Float, dy: Float, minDistance: Float, elapsedMs: Long): Boolean =
+    elapsedMs >= 65L && dy > minDistance && kotlin.math.abs(dx) < dy * 0.7f
+
+internal fun isFlickedSymbol(
+    dx: Float,
+    dy: Float,
+    minDistance: Float,
+    elapsedMs: Long,
+    upEnabled: Boolean,
+    downEnabled: Boolean
+): Boolean =
+    (upEnabled && isIntentionalUpFlick(dx, dy, minDistance, elapsedMs)) ||
+        (downEnabled && isIntentionalDownFlick(dx, dy, minDistance, elapsedMs))
+
 internal suspend fun AwaitPointerEventScope.awaitPressEnd(id: PointerId): Boolean {
     while (true) {
         val change = awaitPointerEvent().changes.firstOrNull { it.id == id } ?: return false
@@ -588,6 +602,7 @@ internal fun KeyView(
                                 var verticalLanguageDone = false
                                 var cursorMode = false
                                 var langIntent = false
+                                var trackpadActive = false
                                 Rollover.press(holder) {
                                     if (!swiped && !picker && !rolled) {
                                         rolled = true
@@ -595,9 +610,10 @@ internal fun KeyView(
                                         releaseEarly()
                                     }
                                 }
-                                // удержание пробела без движения — выбор клавиатуры
+                                // удержание пробела без движения — трекпад или выбор клавиатуры
                                 val lpAt = when {
                                     inTranslator -> down.uptimeMillis + BOTH_HOLD_MS
+                                    cSettings.spaceLongTrackpad -> down.uptimeMillis + cSettings.longPressMs.toLong()
                                     cSettings.spaceLongAction != "OFF" -> down.uptimeMillis + 550L
                                     else -> Long.MAX_VALUE
                                 }
@@ -611,8 +627,10 @@ internal fun KeyView(
                                         if (rolled) continue
                                         Rollover.done(holder)
                                         act.keyTick()
-                                        if (inTranslator) swiped = true
-                                        else {
+                                        if (inTranslator || cSettings.spaceLongTrackpad) {
+                                            swiped = true
+                                            trackpadActive = cSettings.spaceLongTrackpad && !inTranslator
+                                        } else {
                                             picker = true
                                             act.spaceHold()
                                         }
@@ -624,6 +642,22 @@ internal fun KeyView(
                                         break
                                     }
                                     if (picker || rolled) continue
+                                    if (trackpadActive) {
+                                        ch.consume()
+                                        val cursorStep = 18.dp.toPx() / cSettings.spaceCursorSpeed.coerceIn(0.25f, 4f)
+                                        val stepsX = ((ch.position.x - lastX) / cursorStep).toInt()
+                                        if (stepsX != 0) {
+                                            lastX += stepsX * cursorStep
+                                            act.spaceCursor(stepsX)
+                                        }
+                                        val verticalStep = 32.dp.toPx() / cSettings.spaceVerticalSpeed.coerceIn(0.25f, 4f)
+                                        val stepsY = ((ch.position.y - lastY) / verticalStep).toInt()
+                                        if (stepsY != 0) {
+                                            lastY += stepsY * verticalStep
+                                            act.spaceCursorVertical(stepsY)
+                                        }
+                                        continue
+                                    }
                                     val dx = ch.position.x - down.position.x
                                     val dy = ch.position.y - down.position.y
                                     if (!swiped && !horizontal && verticalMode != "OFF" && abs(dy) > slop && abs(dy) > abs(dx)) {
@@ -710,7 +744,7 @@ internal fun KeyView(
                                 val glideOn = letterKey && cGlide && lbl.length == 1 && lbl[0].isLetter()
                                 // мгновенный ввод: буква/цифра уходит в поле в момент касания
                                 val instant = letterKey && cSettings.instantInput && out.length in 1..2 && out.all { it.isLetterOrDigit() }
-                                val upSymbol = if (letterKey && cSettings.swipeUpHint) {
+                                val upSymbol = if (letterKey && (cSettings.swipeUpHint || cSettings.flickDownSymbol)) {
                                     if (caseChanged) (k.hint ?: hintFor(lbl, vars)) else cUpHint
                                 } else null
                                 val a0 = anchor()
@@ -781,7 +815,7 @@ internal fun KeyView(
                                     }
                                     val ch = ev.changes.firstOrNull { it.id == id } ?: break
                                     val d = ch.position - down.position
-                                    if (ch.pressed && isIntentionalUpFlick(d.x, d.y, upDist, ch.uptimeMillis - down.uptimeMillis)) flickArmed = true
+                                    if (ch.pressed && isFlickedSymbol(d.x, d.y, upDist, ch.uptimeMillis - down.uptimeMillis, cSettings.swipeUpHint, cSettings.flickDownSymbol)) flickArmed = true
                                     val prev = last
                                     last = ch.position
                                     lastT = ch.uptimeMillis
@@ -806,7 +840,7 @@ internal fun KeyView(
                                         continue
                                     }
                                     if (!ch.pressed) {
-                                        gesture = if (upSymbol != null && flickArmed && isIntentionalUpFlick(d.x, d.y, upDist, ch.uptimeMillis - down.uptimeMillis)) {
+                                        gesture = if (upSymbol != null && flickArmed && isFlickedSymbol(d.x, d.y, upDist, ch.uptimeMillis - down.uptimeMillis, cSettings.swipeUpHint, cSettings.flickDownSymbol)) {
                                             KeyGesture.SWIPE_UP
                                         } else KeyGesture.RELEASED
                                         break
@@ -942,7 +976,7 @@ internal fun KeyView(
                                             val ch = awaitPointerEvent().changes.firstOrNull { it.id == id } ?: break
                                             // промежуточные точки между кадрами: без них быстрый росчерк срезал углы
                                             val movement = ch.position - down.position
-                                            if (ch.pressed && isIntentionalUpFlick(movement.x, movement.y, upDist, ch.uptimeMillis - down.uptimeMillis)) flickArmed = true
+                                            if (ch.pressed && isFlickedSymbol(movement.x, movement.y, upDist, ch.uptimeMillis - down.uptimeMillis, cSettings.swipeUpHint, cSettings.flickDownSymbol)) flickArmed = true
                                             for (h in ch.historical) glide.trail.add(o + h.position)
                                             glide.trail.add(o + ch.position)
                                             if (!ch.pressed) {
@@ -959,7 +993,7 @@ internal fun KeyView(
                                             var len = 0f
                                             for (i in 1 until pts.size) len += (pts[i] - pts[i - 1]).getDistance()
                                             val snap = layer.coords?.let { glide.snapshot(it) }
-                                            if (upSymbol != null && flickArmed && isIntentionalUpFlick(net.x, net.y, upDist, lastT - down.uptimeMillis) && len < iw * 2.2f) {
+                                            if (upSymbol != null && flickArmed && isFlickedSymbol(net.x, net.y, upDist, lastT - down.uptimeMillis, cSettings.swipeUpHint, cSettings.flickDownSymbol) && len < iw * 2.2f) {
                                                 if (instant) act.replaceLast(tapOut, upSymbol) else act.commitKey(k, upSymbol)
                                             } else if (snap == null || len < iw * 1.25f || !looksLikeGlide(pts, snap.first, iw, lastT - down.uptimeMillis)) {
                                                 // короткий или слишком быстрый мазок при быстром наборе — это нажатие, а не слово:

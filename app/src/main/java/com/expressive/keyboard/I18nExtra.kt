@@ -133,7 +133,23 @@ internal val EN_EXTRA: Map<String, String> = hashMapOf(
     "Очистить диктовку" to "Clean up dictation",
     "Предпросмотр клавиатуры" to "Keyboard preview",
     "Показывать мини-клавиатуру в разделах оформления" to "Show mini keyboard in Appearance sections",
-    "Первый настроенный сервис ИИ по ключу" to "First configured AI service with a key"
+    "Первый настроенный сервис ИИ по ключу" to "First configured AI service with a key",
+    "Быстрые действия" to "Shortcuts",
+    "Долгое нажатие пробела — трекпад" to "Long press spacebar for Trackpad",
+    "Даже если выключено, по пробелу можно провести для управления курсором" to "Even when disabled, you can still swipe on the spacebar for Trackpad",
+    "Двойное нажатие пробела ставит точку и пробел" to "Double tap on spacebar to add period followed by a space",
+    "Пробел после знака препинания" to "Auto-space after punctuation",
+    "Возврат к буквам после апострофа" to "Auto-switch after apostrophes",
+    "Автоматически возвращаться на буквенную клавиатуру после апострофа (')" to "Automatically switch back to the letter keyboard after an apostrophe (')",
+    "Символы при удержании клавиш" to "Touch & hold keys for symbols",
+    "Символ свайпом вниз по клавише" to "Flick keys to enter symbols",
+    "Нажмите на клавишу и потяните вниз, чтобы ввести символ-подсказку" to "Touch a key and pull downward to enter its hinted symbol",
+    "Чувствительность свайпа по клавише" to "Flick input sensitivity",
+    "Очень низкая" to "Very low",
+    "Низкая" to "Low",
+    "Обычная" to "Normal",
+    "Высокая" to "High",
+    "Очень высокая" to "Very high"
 )
 
 internal val ES_EXTRA: Map<String, String> = hashMapOf(
