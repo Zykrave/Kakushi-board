@@ -543,6 +543,24 @@ private fun ThemeCard(
 private fun previewSkin(p: KeyboardPlugin?, settings: KeyboardSettings, dark: Boolean): KeyboardSkin? =
     if (p == null) null else runCatching { ThemeOptions.build(p, p.skin ?: return null, ThemeOptions.values(settings, p.id), settings, dark) }.getOrNull()
 
+private enum class ThemeCategory(val title: String) {
+    ALL("All"),
+    ESSENTIALS("Essentials"),
+    TACTILE("Tactile & Glass"),
+    PRINT("Print & Craft"),
+    EXPRESSIVE("Expressive")
+}
+
+private fun themeCategory(skinId: String): ThemeCategory = when (skinId) {
+    "builtin.cream_ink", "builtin.material", "builtin.classic", "builtin.samsung",
+    "builtin.nothing", "builtin.minimalism", "builtin.swiss_design", "builtin.bento_grid" -> ThemeCategory.ESSENTIALS
+    "builtin.liquid-glass", "builtin.glassmorphism", "builtin.neumorph", "builtin.claymorphism",
+    "builtin.y2k_aesthetic", "builtin.neo_brutalism" -> ThemeCategory.TACTILE
+    "builtin.editorial_design", "builtin.classic_typewriter", "builtin.luxury_typography",
+    "builtin.conceptual_sketch", "builtin.scrapbook", "builtin.pixel_art", "builtin.minecraft" -> ThemeCategory.PRINT
+    else -> ThemeCategory.EXPRESSIVE
+}
+
 @Composable
 internal fun ThemesPage(settings: KeyboardSettings, onNavigate: (SettingsPage) -> Unit) {
     val context = LocalContext.current
@@ -552,6 +570,7 @@ internal fun ThemesPage(settings: KeyboardSettings, onNavigate: (SettingsPage) -
     val plugins = PluginRepository.plugins
     val media = rememberBackgroundBitmap(settings.bgImageVersion)
     var confirmDelete by remember { mutableStateOf<KeyboardPlugin?>(null) }
+    var selectedCategory by remember { mutableStateOf(ThemeCategory.ALL) }
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri != null) scope.launch {
             val r = withContext(Dispatchers.IO) { PluginRepository.importFrom(context, uri) }
@@ -562,33 +581,76 @@ internal fun ThemesPage(settings: KeyboardSettings, onNavigate: (SettingsPage) -
         }
     }
 
-    // галерея: готовые стили + темы из плагинов и свои (напрямую, без двойной вложенности карточек)
+    // галерея: готовые стили + темы из плагинов и свои, сгруппированные по категориям
     val designSkins = DesignStyle.entries.map { it.skin }.toSet()
     val extra = plugins.filter { it.skin != null && it.id !in designSkins }
+    val allItems = remember(plugins) {
+        DesignStyle.entries.map { Triple(it.title, it.subtitle, it.skin) } +
+            extra.map { Triple(it.name, it.description, it.id) }
+    }
+    val pluginById = remember(plugins) { plugins.associateBy { it.id } }
+
+    @Composable
+    fun GalleryCard(title: String, subtitle: String?, skinId: String, modifier: Modifier = Modifier) {
+        val design = DesignStyle.entries.firstOrNull { it.skin == skinId }
+        val previewSettings = remember(settings, design, skinId) {
+            settings.copy(
+                skinPlugin = skinId, designStyle = design?.id ?: "CUSTOM",
+                shapePreset = design?.shape?.id ?: settings.shapePreset,
+                cornerRadiusDp = design?.corner ?: settings.cornerRadiusDp
+            )
+        }
+        val plugin = pluginById[skinId]
+        val skin = remember(plugin, previewSettings, dark) { previewSkin(plugin, previewSettings, dark) }
+        Box(modifier) {
+            ThemeCard(title, subtitle, settings.skinPlugin == skinId, skin, previewSettings, media) {
+                if (design != null) design.apply(context) else ThemeEditor.apply(context, skinId)
+            }
+        }
+    }
+
     SettingsSection(null) { ThemeModeItem(settings) }
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val columns = if (maxWidth >= 560.dp) 3 else 2
-        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            val items = DesignStyle.entries.map { Triple(it.title, it.subtitle, it.skin) } +
-                extra.map { Triple(it.name, it.description, it.id) }
-            items.chunked(columns).forEach { pair ->
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    pair.forEach { (title, subtitle, skinId) ->
-                        val design = DesignStyle.entries.firstOrNull { it.skin == skinId }
-                        val previewSettings = remember(settings, design, skinId) {
-                            settings.copy(skinPlugin = skinId, designStyle = design?.id ?: "CUSTOM",
-                                shapePreset = design?.shape?.id ?: settings.shapePreset,
-                                cornerRadiusDp = design?.corner ?: settings.cornerRadiusDp)
-                        }
-                        val plugin = plugins.firstOrNull { it.id == skinId }
-                        val skin = remember(plugin, previewSettings, dark) { previewSkin(plugin, previewSettings, dark) }
-                        Box(Modifier.weight(1f)) {
-                            ThemeCard(title, subtitle, settings.skinPlugin == skinId, skin, previewSettings, media) {
-                                if (design != null) design.apply(context) else ThemeEditor.apply(context, skinId)
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        ThemeCategory.entries.forEach { cat ->
+            FilterChip(
+                selected = selectedCategory == cat,
+                onClick = { selectedCategory = cat },
+                label = { Text(tr(cat.title)) }
+            )
+        }
+    }
+    if (selectedCategory == ThemeCategory.ALL) {
+        val categories = listOf(ThemeCategory.ESSENTIALS, ThemeCategory.TACTILE, ThemeCategory.PRINT, ThemeCategory.EXPRESSIVE)
+        Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
+            categories.forEach { cat ->
+                val catItems = allItems.filter { themeCategory(it.third) == cat }
+                if (catItems.isNotEmpty()) {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        CreamInkSectionHeader(cat.title)
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            itemsIndexed(catItems, key = { _, it -> it.third }) { _, (title, subtitle, skinId) ->
+                                GalleryCard(title, subtitle, skinId, Modifier.width(172.dp))
                             }
                         }
                     }
-                    if (pair.size < columns) Spacer(Modifier.weight(1f))
+                }
+            }
+        }
+    } else {
+        val catItems = allItems.filter { themeCategory(it.third) == selectedCategory }
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val columns = if (maxWidth >= 560.dp) 3 else 2
+            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                catItems.chunked(columns).forEach { pair ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        pair.forEach { (title, subtitle, skinId) ->
+                            GalleryCard(title, subtitle, skinId, Modifier.weight(1f))
+                        }
+                        if (pair.size < columns) Spacer(Modifier.weight(1f))
+                    }
                 }
             }
         }
