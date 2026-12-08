@@ -149,7 +149,11 @@ internal val EN_EXTRA: Map<String, String> = hashMapOf(
     "Низкая" to "Low",
     "Обычная" to "Normal",
     "Высокая" to "High",
-    "Очень высокая" to "Very high"
+    "Очень высокая" to "Very high",
+    "Поделиться приложением" to "Share app APK",
+    "Отправить установочный APK-файл друзьям" to "Send the installer APK file to others",
+    "Подготовка файла…" to "Preparing APK…",
+    "Не удалось поделиться APK" to "Couldn't share APK"
 )
 
 internal val ES_EXTRA: Map<String, String> = hashMapOf(

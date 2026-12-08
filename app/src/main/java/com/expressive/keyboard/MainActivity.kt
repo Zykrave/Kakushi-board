@@ -969,6 +969,44 @@ internal fun AboutContent(
             "Показывать мини-клавиатуру в разделах оформления",
             settings.showKeyboardPreview
         ) { KeyboardPrefs.edit(context) { putBoolean("show_keyboard_preview", it) } }
+        val shareScope = rememberCoroutineScope()
+        var sharingApk by remember { mutableStateOf(false) }
+        ActionItem(
+            Icons.Rounded.Share,
+            "Поделиться приложением",
+            if (sharingApk) tr("Подготовка файла…") else tr("Отправить установочный APK-файл друзьям"),
+            onClick = {
+                if (sharingApk) return@ActionItem
+                sharingApk = true
+                shareScope.launch {
+                    val uri = withContext(Dispatchers.IO) {
+                        runCatching {
+                            val src = File(context.applicationInfo.sourceDir)
+                            val dir = File(context.cacheDir, "updates").apply { mkdirs() }
+                            val safeVer = version.replace(Regex("[^A-Za-z0-9._-]"), "_")
+                            val dst = File(dir, "Kakushi-board-$safeVer.apk")
+                            src.copyTo(dst, overwrite = true)
+                            FileProvider.getUriForFile(context, "${BuildConfig.APPLICATION_ID}.fileprovider", dst)
+                        }.getOrNull()
+                    }
+                    sharingApk = false
+                    if (uri != null) {
+                        val send = Intent(Intent.ACTION_SEND).apply {
+                            type = "application/vnd.android.package-archive"
+                            putExtra(Intent.EXTRA_STREAM, uri)
+                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        }
+                        runCatching {
+                            context.startActivity(Intent.createChooser(send, tr("Поделиться приложением")))
+                        }.onFailure {
+                            Toast.makeText(context, tr("Не удалось поделиться APK"), Toast.LENGTH_SHORT).show()
+                        }
+                    } else {
+                        Toast.makeText(context, tr("Не удалось поделиться APK"), Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+        )
     }
     var crash by remember { mutableStateOf(CrashLog.read(context)) }
     crash?.let { report ->
