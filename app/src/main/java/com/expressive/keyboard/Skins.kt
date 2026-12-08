@@ -119,6 +119,57 @@ object PatternTiles {
                 }
                 scaleCells(px, n, cell)
             }
+            "grain" -> {
+                // зерно бумаги: мягкая фактура с редкими крапинками
+                val size = 64
+                val base = colors[0]
+                val speck = colors.getOrElse(1) { shade(base, 0.92f) }
+                val alt = colors.getOrElse(2) { shade(base, 1.04f) }
+                val px = IntArray(size * size) {
+                    when (rnd.nextInt(18)) {
+                        0 -> speck
+                        1 -> alt
+                        else -> base
+                    }
+                }
+                android.graphics.Bitmap.createBitmap(px, size, size, android.graphics.Bitmap.Config.ARGB_8888).asImageBitmap()
+            }
+            "grid" -> {
+                // клетка / сетка
+                val n = max(4, cell * 4)
+                val line = max(1, (density * 0.8f).roundToInt())
+                val bmp = android.graphics.Bitmap.createBitmap(n, n, android.graphics.Bitmap.Config.ARGB_8888)
+                val cv = android.graphics.Canvas(bmp)
+                cv.drawColor(colors[0])
+                val paint = AndroidPaint().apply { color = colors.getOrElse(1) { shade(colors[0], 0.85f) } }
+                cv.drawRect(0f, 0f, n.toFloat(), line.toFloat(), paint)
+                cv.drawRect(0f, 0f, line.toFloat(), n.toFloat(), paint)
+                bmp.asImageBitmap()
+            }
+            "stripes" -> {
+                // полосы: диагональные (по умолчанию) или горизонтальные (seed == 1)
+                val n = max(4, cell * 4)
+                val bg = colors[0]
+                val fg = colors.getOrElse(1) { shade(bg, 0.88f) }
+                val half = max(1, n / 2)
+                val px = IntArray(n * n)
+                for (y in 0 until n) {
+                    for (x in 0 until n) {
+                        val band = if (p.seed == 1) y else (x + y) % n
+                        px[y * n + x] = if (band < half) fg else bg
+                    }
+                }
+                android.graphics.Bitmap.createBitmap(px, n, n, android.graphics.Bitmap.Config.ARGB_8888).asImageBitmap()
+            }
+            "scanlines" -> {
+                // горизонтальные линии развёртки CRT
+                val h = max(2, cell)
+                val line = max(1, h / 3)
+                val bg = colors[0]
+                val fg = colors.getOrElse(1) { shade(bg, 0.72f) }
+                val px = IntArray(h) { y -> if (y < line) fg else bg }
+                android.graphics.Bitmap.createBitmap(px, 1, h, android.graphics.Bitmap.Config.ARGB_8888).asImageBitmap()
+            }
             else -> {
                 // "pixels": случайные клетки; первый цвет встречается чаще — он основной
                 val n = 16
@@ -216,7 +267,13 @@ data class KeyStyle(
     val shape: SkinShape? = null,
     val shadow: Float? = null,
     val shadowColor: Color? = null,
+    val shadowX: Float? = null,
     val shadowY: Float? = null,
+    val shadowBlur: Float? = null,
+    val innerShadow: Float? = null,
+    val innerShadowColor: Color? = null,
+    val innerShadowX: Float? = null,
+    val innerShadowY: Float? = null,
     val glow: Color? = null,
     val textGlow: Color? = null,
     val glass: GlassSpec? = null,
@@ -240,7 +297,10 @@ data class KeyStyle(
         material ?: base.material, fill ?: base.fill, pressedFill ?: base.pressedFill, text ?: base.text,
         pressedText ?: base.pressedText, border ?: base.border, borderWidth ?: base.borderWidth, radius ?: base.radius,
         pressedRadius ?: base.pressedRadius, shape ?: base.shape, shadow ?: base.shadow, shadowColor ?: base.shadowColor,
-        shadowY ?: base.shadowY, glow ?: base.glow, textGlow ?: base.textGlow, glass ?: base.glass,
+        shadowX ?: base.shadowX, shadowY ?: base.shadowY, shadowBlur ?: base.shadowBlur,
+        innerShadow ?: base.innerShadow, innerShadowColor ?: base.innerShadowColor,
+        innerShadowX ?: base.innerShadowX, innerShadowY ?: base.innerShadowY,
+        glow ?: base.glow, textGlow ?: base.textGlow, glass ?: base.glass,
         fontScale ?: base.fontScale, fontWeight ?: base.fontWeight, italic ?: base.italic, label ?: base.label,
         press ?: base.press, pressScale ?: base.pressScale, inset ?: base.inset, hideHint ?: base.hideHint,
         borderStyle ?: base.borderStyle, labelEffect ?: base.labelEffect, textShadow ?: base.textShadow, bevel ?: base.bevel
@@ -249,7 +309,7 @@ data class KeyStyle(
     /** Все цвета стиля через f. */
     fun mapColors(f: (Color) -> Color): KeyStyle = copy(
         fill = fill?.mapColors(f), pressedFill = pressedFill?.mapColors(f), text = text?.let(f), pressedText = pressedText?.let(f),
-        border = border?.mapColors(f), shadowColor = shadowColor?.let(f), glow = glow?.let(f), textGlow = textGlow?.let(f),
+        border = border?.mapColors(f), shadowColor = shadowColor?.let(f), innerShadowColor = innerShadowColor?.let(f), glow = glow?.let(f), textGlow = textGlow?.let(f),
         glass = glass?.let { g -> g.copy(tint = g.tint?.let(f)) }, textShadow = textShadow?.let(f)
     )
 }
@@ -373,6 +433,9 @@ data class KeyboardSkin(
         "sans" -> FontFamily.SansSerif
         "cursive" -> FontFamily.Cursive
         "pixel" -> FontRepository.pixel
+        "typewriter", "courier", "courier_prime" -> FontRepository.courierPrime
+        "editorial", "playfair", "playfair_display" -> FontRepository.playfairDisplay
+        "sketch", "caveat" -> FontRepository.caveat
         else -> fallback
     }
 
@@ -420,7 +483,9 @@ object SkinParser {
             val arr = v.optJSONArray("colors")
             val pattern = v.optString("pattern").lowercase()
             if (pattern.isNotEmpty() && arr != null) {
-                require(pattern in setOf("pixels", "dots", "planks")) { "$field.pattern: pixels, dots или planks" }
+                require(pattern in setOf("pixels", "dots", "planks", "grain", "grid", "stripes", "scanlines")) {
+                    "$field.pattern: pixels, dots, planks, grain, grid, stripes или scanlines"
+                }
                 SkinFill.Pattern(pattern, colors(arr, field), v.optDouble("cell", 3.0).toFloat().coerceIn(1f, 24f), v.optInt("seed", 7))
             } else if (arr == null) color(v.optString("color"), field)?.let { SkinFill.Solid(it) }
             else SkinFill.Gradient(colors(arr, field), v.optDouble("angle", 90.0).toFloat(), v.optString("type") == "radial")
@@ -470,7 +535,13 @@ object SkinParser {
             shape = o.e<SkinShape>("shape"),
             shadow = o.f("shadow")?.coerceIn(0f, 24f),
             shadowColor = color(o.optString("shadowColor"), "$name.shadowColor"),
+            shadowX = o.f("shadowX")?.coerceIn(-16f, 16f),
             shadowY = o.f("shadowY")?.coerceIn(-16f, 16f),
+            shadowBlur = o.f("shadowBlur")?.coerceIn(0f, 24f),
+            innerShadow = o.f("innerShadow")?.coerceIn(0f, 24f),
+            innerShadowColor = color(o.optString("innerShadowColor"), "$name.innerShadowColor"),
+            innerShadowX = o.f("innerShadowX")?.coerceIn(-16f, 16f),
+            innerShadowY = o.f("innerShadowY")?.coerceIn(-16f, 16f),
             glow = color(o.optString("glow"), "$name.glow"),
             textGlow = color(o.optString("textGlow"), "$name.textGlow"),
             glass = o.optJSONObject("glass")?.let { glass(it) } ?: if (material == SkinMaterial.GLASS) GlassSpec() else null,
@@ -645,6 +716,17 @@ internal class SkinKeyCache {
     var shadowKey: Any? = null
     /** Куда нажал палец (в пикселях клавиши): блик жидкого стекла светится под пальцем. */
     var touch: Offset? = null
+    private var innerBlurRadius: Float = -1f
+    private var innerBlurFilter: android.graphics.BlurMaskFilter? = null
+
+    fun innerBlur(radius: Float): android.graphics.BlurMaskFilter? {
+        if (radius <= 0.5f) return null
+        if (kotlin.math.abs(radius - innerBlurRadius) > 0.25f || innerBlurFilter == null) {
+            innerBlurRadius = radius
+            innerBlurFilter = android.graphics.BlurMaskFilter(radius, android.graphics.BlurMaskFilter.Blur.NORMAL)
+        }
+        return innerBlurFilter
+    }
     /** Градиенты по размеру клавиши: создаются один раз, а не на каждый кадр. */
     private val brushes = HashMap<Any, Brush>()
 
@@ -713,16 +795,25 @@ private fun DrawScope.outerShadow(c: SkinKeyCache, blur: Float, dx: Float, dy: F
 }
 
 private fun shadowOn(nc: android.graphics.Canvas, c: SkinKeyCache, blur: Float, dx: Float, dy: Float, color: Color) {
-    if (blur <= 0.5f || color.alpha <= 0.01f) return
+    if (color.alpha <= 0.01f) return
+    val hard = blur <= 0.5f
+    if (hard && kotlin.math.abs(dx) < 0.5f && kotlin.math.abs(dy) < 0.5f) return
     val ap = c.path.asAndroidPath()
     nc.save()
     nc.clipOutPath(ap)
     c.paint.style = AndroidPaint.Style.FILL
     c.paint.shader = null
-    c.paint.color = AndroidColor.BLACK
-    c.paint.setShadowLayer(blur, dx, dy, color.toArgb())
-    nc.drawPath(ap, c.paint)
-    c.paint.clearShadowLayer()
+    if (hard) {
+        c.paint.clearShadowLayer()
+        c.paint.color = color.toArgb()
+        nc.translate(dx, dy)
+        nc.drawPath(ap, c.paint)
+    } else {
+        c.paint.color = AndroidColor.BLACK
+        c.paint.setShadowLayer(blur, dx, dy, color.toArgb())
+        nc.drawPath(ap, c.paint)
+        c.paint.clearShadowLayer()
+    }
     nc.restore()
 }
 
@@ -781,20 +872,25 @@ internal fun DrawScope.drawSkinKey(
 
     // тень: нажатая клавиша «прижимается» к фону; свечение у контура горит всегда, у остальных — при нажатии
     val shadow = st.shadow ?: if (material == SkinMaterial.NEUMORPH) 7f else 0f
+    val hasOffsetShadow = (st.shadowX ?: 0f) != 0f || (st.shadowY ?: 0f) != 0f
+    val hasShadow = shadow > 0f || (hasOffsetShadow && (st.shadowBlur == 0f || st.shadowColor != null))
     val glowPx = 12.dp.toPx()
     val shadowColor = st.shadowColor ?: if (material == SkinMaterial.NEUMORPH) Color.Black.copy(alpha = if (dark) 0.55f else 0.22f)
     else Color.Black.copy(alpha = 0.3f)
     val lightColor = Color.White.copy(alpha = if (dark) 0.11f else 0.75f)
     val tilt = Offset.Zero
+    val blurDp = st.shadowBlur ?: shadow
     fun shadows(cv: android.graphics.Canvas, p: Float) {
-        if (shadow > 0f) {
-            val blur = shadow.dp.toPx() * (1f - 0.5f * p)
-            val off = (st.shadowY ?: shadow * 0.45f).dp.toPx() * (1f - 0.7f * p)
+        if (hasShadow) {
+            val blur = blurDp.dp.toPx() * (1f - 0.5f * p)
+            val offX = (st.shadowX ?: 0f).dp.toPx() * (1f - 0.7f * p)
+            val offY = (st.shadowY ?: shadow * 0.45f).dp.toPx() * (1f - 0.7f * p)
             if (material == SkinMaterial.NEUMORPH) {
-                shadowOn(cv, c, blur, off + tilt.x.dp.toPx(), off + tilt.y.dp.toPx(), shadowColor)
-                shadowOn(cv, c, blur, -off - tilt.x.dp.toPx(), -off - tilt.y.dp.toPx(), lightColor)
+                val nOff = (st.shadowY ?: shadow * 0.45f).dp.toPx() * (1f - 0.7f * p)
+                shadowOn(cv, c, blur, nOff + tilt.x.dp.toPx(), nOff + tilt.y.dp.toPx(), shadowColor)
+                shadowOn(cv, c, blur, -nOff - tilt.x.dp.toPx(), -nOff - tilt.y.dp.toPx(), lightColor)
             } else {
-                shadowOn(cv, c, blur, tilt.x.dp.toPx(), off + tilt.y.dp.toPx(), shadowColor)
+                shadowOn(cv, c, blur, offX + tilt.x.dp.toPx(), offY + tilt.y.dp.toPx(), shadowColor)
             }
         }
         st.glow?.let { g ->
@@ -802,11 +898,12 @@ internal fun DrawScope.drawSkinKey(
             if (k > 0.01f) shadowOn(cv, c, glowPx, 0f, 0f, g.copy(alpha = g.alpha * k))
         }
     }
-    if ((part and SKIN_SHADOW) != 0 && (shadow > 0f || st.glow != null)) {
+    if ((part and SKIN_SHADOW) != 0 && (hasShadow || st.glow != null)) {
         val draw: DrawScope.() -> Unit = {
             if (p < 0.01f) {
                 // в покое — готовая картинка теней; живые тени — только у нажатой клавиши
-                val pad = (shadow.dp.toPx() * 2.5f + glowPx * 2f + tilt.getDistance().dp.toPx()).coerceAtLeast(1f)
+                val maxOff = max(abs(st.shadowX ?: 0f), abs(st.shadowY ?: shadow * 0.45f)).dp.toPx()
+                val pad = (blurDp.dp.toPx() * 2.5f + maxOff + glowPx * 2f + tilt.getDistance().dp.toPx()).coerceAtLeast(1f)
                 restShadows(c, listOf(size.width, size.height, r, st, dark, tilt), pad) { shadows(it, 0f) }
             } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 drawIntoCanvas { shadows(it.nativeCanvas, p) }
@@ -849,6 +946,32 @@ internal fun DrawScope.drawSkinKey(
             drawPixelBevel(st, fill, pressed, p, rect, c)
             return
         } else drawBevel(st, fill, pressed, p, rect, c)
+    }
+
+    val innerSh = st.innerShadow ?: 0f
+    if (innerSh > 0f) {
+        val ish = innerSh.dp.toPx() * (1f - 0.5f * p)
+        if (ish > 0.5f) {
+            val isColor = st.innerShadowColor ?: Color.Black.copy(alpha = if (dark) 0.45f else 0.22f)
+            val idx = (st.innerShadowX ?: (innerSh * 0.35f)).dp.toPx() * (1f - 0.6f * p)
+            val idy = (st.innerShadowY ?: (innerSh * 0.35f)).dp.toPx() * (1f - 0.6f * p)
+            drawIntoCanvas { cv ->
+                val nc = cv.nativeCanvas
+                val ap = c.path.asAndroidPath()
+                nc.save()
+                nc.clipPath(ap)
+                nc.translate(-idx, -idy)
+                c.paint.style = AndroidPaint.Style.STROKE
+                c.paint.shader = null
+                c.paint.strokeWidth = ish * 1.4f
+                c.paint.color = isColor.toArgb()
+                c.paint.maskFilter = c.innerBlur(ish)
+                nc.drawPath(ap, c.paint)
+                c.paint.maskFilter = null
+                c.paint.style = AndroidPaint.Style.FILL
+                nc.restore()
+            }
+        }
     }
 
     val bw = st.borderWidth ?: if (material == SkinMaterial.OUTLINE) 1.5f else 0f

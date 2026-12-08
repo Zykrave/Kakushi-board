@@ -195,6 +195,32 @@ object FontRepository {
         )
     }
 
+    /** Шрифт печатной машинки (Courier Prime, OFL). */
+    val courierPrime: FontFamily by lazy {
+        FontFamily(
+            Font(R.font.courier_prime_regular, FontWeight.Normal),
+            Font(R.font.courier_prime_bold, FontWeight.Bold)
+        )
+    }
+
+    /** Книжный/журнальный шрифт (Playfair Display, OFL). */
+    val playfairDisplay: FontFamily by lazy {
+        FontFamily(
+            listOf(400, 500, 600, 700, 800).map { w ->
+                Font(R.font.playfair_display, FontWeight(w), variationSettings = FontVariation.Settings(FontVariation.weight(w)))
+            }
+        )
+    }
+
+    /** Рукописный шрифт для набросков (Caveat, OFL). */
+    val caveat: FontFamily by lazy {
+        FontFamily(
+            listOf(400, 500, 600, 700).map { w ->
+                Font(R.font.caveat, FontWeight(w), variationSettings = FontVariation.Settings(FontVariation.weight(w)))
+            }
+        )
+    }
+
     private var emojiVersion = -1L
     private var emoji: FontFamily? = null
 

@@ -72,7 +72,7 @@ object ThemeOptions {
     fun common(skin: KeyboardSkin): List<SkinOption> = buildList {
         val all = skin.styles.values + listOfNotNull(skin.dark?.styles?.values).flatten()
         add(SkinOption("radiusScale", "Скругление клавиш в теме", OptionType.SLIDER, 1f, 0f, 2f, "radiusScale"))
-        if (all.any { (it.shadow ?: 0f) > 0f || it.material == SkinMaterial.NEUMORPH }) {
+        if (all.any { (it.shadow ?: 0f) > 0f || (it.shadowX ?: 0f) != 0f || (it.shadowY ?: 0f) != 0f || (it.innerShadow ?: 0f) > 0f || it.material == SkinMaterial.NEUMORPH }) {
             add(SkinOption("shadowScale", "Тени", OptionType.SLIDER, 1f, 0f, 2f, "shadowScale"))
         }
         if (all.any { it.glow != null || it.textGlow != null }) add(SkinOption("glowScale", "Свечение", OptionType.SLIDER, 1f, 0f, 2f, "glowScale"))
@@ -258,7 +258,15 @@ object ThemeOptions {
         }.let { if (it.styles["*"]?.radius == null && v != 1f) it.copy(styles = it.styles + ("*" to ((it.styles["*"] ?: KeyStyle()).copy(radius = 12f * v)))) else it }
         "shadowScale" -> skin.mapStyles { s ->
             val sh = s.shadow ?: if (s.material == SkinMaterial.NEUMORPH) 7f else null
-            s.copy(shadow = sh?.let { (it * v).coerceIn(0f, 24f) }, shadowY = s.shadowY?.let { it * v })
+            s.copy(
+                shadow = sh?.let { (it * v).coerceIn(0f, 24f) },
+                shadowX = s.shadowX?.let { it * v },
+                shadowY = s.shadowY?.let { it * v },
+                shadowBlur = s.shadowBlur?.let { (it * v).coerceIn(0f, 24f) },
+                innerShadow = s.innerShadow?.let { (it * v).coerceIn(0f, 24f) },
+                innerShadowX = s.innerShadowX?.let { it * v },
+                innerShadowY = s.innerShadowY?.let { it * v }
+            )
         }
         "glowScale" -> skin.mapStyles { s ->
             s.copy(glow = s.glow?.let { it.copy(alpha = (it.alpha * v).coerceIn(0f, 1f)) }, textGlow = s.textGlow?.let { it.copy(alpha = (it.alpha * v).coerceIn(0f, 1f)) })
