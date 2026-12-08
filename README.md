@@ -81,4 +81,4 @@ To run local JVM unit tests (including the Avro phonetic corpus tests):
 
 ## Credits & Licenses
 
-Kakushi-board is licensed under the [MIT License](LICENSE). Third-party code, fonts, grammars, and language datasets remain under their respective licenses — see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the full list, commit hashes, and license texts.
+Kakushi-board is licensed under the [MIT License](LICENSE). Third-party code, fonts (**Manrope**, **Pixelify Sans**, **Courier Prime**, **Playfair Display**, and **Caveat**, all under SIL OFL 1.1), grammars, and language datasets remain under their respective licenses — see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the full list, commit hashes, and license texts.

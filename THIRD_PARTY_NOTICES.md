@@ -13,6 +13,12 @@ Kakushi-board is licensed under the [MIT License](LICENSE). It incorporates or b
 - **Manrope** — SIL Open Font License 1.1 (`app/src/main/res/raw/ofl_manrope.txt`)  
   Bundled in `app/src/main/res/font/manrope_*.ttf`.
 - **Pixelify Sans** (`pixelify.ttf`) — SIL Open Font License 1.1 *(license version not verified in repo headers; bundled from upstream)*.
+- **Courier Prime** — SIL Open Font License 1.1 (`third_party/fonts/CourierPrime-OFL.txt`)  
+  Bundled in `app/src/main/res/font/courier_prime_regular.ttf` and `courier_prime_bold.ttf` (used by the *Classic Typewriter* theme).
+- **Playfair Display** — SIL Open Font License 1.1 (`third_party/fonts/PlayfairDisplay-OFL.txt`)  
+  Bundled in `app/src/main/res/font/playfair_display.ttf` (used by *Editorial Design*, *Luxury Typography*, and *Victorian* themes).
+- **Caveat** — SIL Open Font License 1.1 (`third_party/fonts/Caveat-OFL.txt`)  
+  Bundled in `app/src/main/res/font/caveat.ttf` (used by *Conceptual Sketch* and *Scrapbook* themes).
 
 ## Bangla Avro Phonetic Engine & Grammar
 
