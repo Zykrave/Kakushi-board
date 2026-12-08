@@ -218,6 +218,158 @@ fun seedColorScheme(seed: Color, dark: Boolean): ColorScheme {
     )
 }
 
+internal data class CreamInkTokens(
+    val background: Color,
+    val surface: Color,
+    val card: Color,
+    val text: Color,
+    val muted: Color,
+    val hairline: Color,
+    val accent: Color,
+    val onAccent: Color,
+    val dark: Boolean,
+    val amoled: Boolean
+)
+
+internal val LocalCreamInk = staticCompositionLocalOf {
+    CreamInkTokens(
+        background = Color(0xFFF2EBDD),
+        surface = Color(0xFFF9F4EA),
+        card = Color(0xFFFBF8F1),
+        text = Color(0xFF1A1714),
+        muted = Color(0xFF6E665B),
+        hairline = Color(0xFFDDD3C2),
+        accent = Color(0xFF2B47E8),
+        onAccent = Color(0xFFFFFFFF),
+        dark = false,
+        amoled = false
+    )
+}
+
+internal val CreamInkShapes = Shapes(
+    extraSmall = RoundedCornerShape(12.dp),
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(28.dp),
+    extraLarge = RoundedCornerShape(28.dp)
+)
+
+internal fun resolveCreamInkTokens(context: Context, dark: Boolean, amoled: Boolean, settings: KeyboardSettings): CreamInkTokens {
+    val useDynamicAccent = settings.colorSource == "DYNAMIC" && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+    val dyn = if (useDynamicAccent) {
+        if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+    } else null
+    return when {
+        amoled -> CreamInkTokens(
+            background = Color(0xFF000000),
+            surface = Color(0xFF0B0A09),
+            card = Color(0xFF14120F),
+            text = Color(0xFFF2EBDD),
+            muted = Color(0xFFA39A8B),
+            hairline = Color(0xFF26231E),
+            accent = dyn?.primary ?: Color(0xFF7B91FF),
+            onAccent = dyn?.onPrimary ?: Color(0xFF111633),
+            dark = true,
+            amoled = true
+        )
+        dark -> CreamInkTokens(
+            background = Color(0xFF171512),
+            surface = Color(0xFF1F1C18),
+            card = Color(0xFF26221D),
+            text = Color(0xFFF2EBDD),
+            muted = Color(0xFFA39A8B),
+            hairline = Color(0xFF34302A),
+            accent = dyn?.primary ?: Color(0xFF7B91FF),
+            onAccent = dyn?.onPrimary ?: Color(0xFF111633),
+            dark = true,
+            amoled = false
+        )
+        else -> CreamInkTokens(
+            background = Color(0xFFF2EBDD),
+            surface = Color(0xFFF9F4EA),
+            card = Color(0xFFFBF8F1),
+            text = Color(0xFF1A1714),
+            muted = Color(0xFF6E665B),
+            hairline = Color(0xFFDDD3C2),
+            accent = dyn?.primary ?: Color(0xFF2B47E8),
+            onAccent = dyn?.onPrimary ?: Color(0xFFFFFFFF),
+            dark = false,
+            amoled = false
+        )
+    }
+}
+
+internal fun creamInkColorScheme(t: CreamInkTokens): ColorScheme {
+    val accentSoft = lerp(t.card, t.accent, if (t.dark) 0.20f else 0.12f)
+    val onAccentSoft = if (t.dark) t.text else t.accent
+    val surfaceHigh = lerp(t.surface, t.hairline, 0.45f)
+    return if (!t.dark) lightColorScheme(
+        primary = t.accent,
+        onPrimary = t.onAccent,
+        primaryContainer = accentSoft,
+        onPrimaryContainer = onAccentSoft,
+        inversePrimary = Color(0xFF7B91FF),
+        secondary = t.accent,
+        onSecondary = t.onAccent,
+        secondaryContainer = accentSoft,
+        onSecondaryContainer = onAccentSoft,
+        tertiary = t.muted,
+        onTertiary = t.card,
+        tertiaryContainer = t.surface,
+        onTertiaryContainer = t.text,
+        background = t.background,
+        onBackground = t.text,
+        surface = t.surface,
+        onSurface = t.text,
+        surfaceVariant = t.card,
+        onSurfaceVariant = t.muted,
+        surfaceTint = Color.Transparent,
+        inverseSurface = Color(0xFF1F1C18),
+        inverseOnSurface = Color(0xFFF2EBDD),
+        outline = t.muted,
+        outlineVariant = t.hairline,
+        surfaceBright = t.card,
+        surfaceDim = t.background,
+        surfaceContainerLowest = t.card,
+        surfaceContainerLow = t.card,
+        surfaceContainer = t.card,
+        surfaceContainerHigh = surfaceHigh,
+        surfaceContainerHighest = t.hairline
+    ) else darkColorScheme(
+        primary = t.accent,
+        onPrimary = t.onAccent,
+        primaryContainer = accentSoft,
+        onPrimaryContainer = onAccentSoft,
+        inversePrimary = Color(0xFF2B47E8),
+        secondary = t.accent,
+        onSecondary = t.onAccent,
+        secondaryContainer = accentSoft,
+        onSecondaryContainer = onAccentSoft,
+        tertiary = t.muted,
+        onTertiary = t.background,
+        tertiaryContainer = t.surface,
+        onTertiaryContainer = t.text,
+        background = t.background,
+        onBackground = t.text,
+        surface = t.surface,
+        onSurface = t.text,
+        surfaceVariant = t.card,
+        onSurfaceVariant = t.muted,
+        surfaceTint = Color.Transparent,
+        inverseSurface = Color(0xFFF2EBDD),
+        inverseOnSurface = Color(0xFF1A1714),
+        outline = t.muted,
+        outlineVariant = t.hairline,
+        surfaceBright = t.card,
+        surfaceDim = t.background,
+        surfaceContainerLowest = t.card,
+        surfaceContainerLow = t.card,
+        surfaceContainer = t.card,
+        surfaceContainerHigh = surfaceHigh,
+        surfaceContainerHighest = t.hairline
+    )
+}
+
 fun resolveColorScheme(context: Context, dark: Boolean, amoled: Boolean, settings: KeyboardSettings = KeyboardSettings()): ColorScheme {
     val base = when {
         settings.colorSource == "SEED" -> seedColorScheme(Color(settings.seedColor), dark)
@@ -251,8 +403,8 @@ internal fun typographyWith(f: FontFamily): Typography {
         titleMedium = t.titleMedium.copy(fontFamily = f, fontWeight = FontWeight.Bold),
         titleSmall = t.titleSmall.copy(fontFamily = f, fontWeight = FontWeight.Bold),
         bodyLarge = t.bodyLarge.copy(fontFamily = f, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.Normal),
-        bodyMedium = t.bodyMedium.copy(fontFamily = f, fontWeight = FontWeight.Normal),
-        bodySmall = t.bodySmall.copy(fontFamily = f, fontWeight = FontWeight.Normal),
+        bodyMedium = t.bodyMedium.copy(fontFamily = f, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Normal),
+        bodySmall = t.bodySmall.copy(fontFamily = f, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Normal),
         labelLarge = t.labelLarge.copy(fontFamily = f, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium),
         labelMedium = t.labelMedium.copy(fontFamily = f, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium),
         labelSmall = t.labelSmall.copy(fontFamily = f, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Normal)
@@ -270,16 +422,19 @@ fun ExpressiveTheme(settings: KeyboardSettings, appUi: Boolean = false, content:
         "LIGHT" -> false
         else -> systemDark
     }
+    val amoled = settings.themeMode == "AMOLED"
     val configuration = LocalConfiguration.current
-    val scheme = remember(dark, settings.themeMode, settings.colorSource, settings.seedColor, configuration) {
-        resolveColorScheme(context, dark, settings.themeMode == "AMOLED", settings)
+    val creamInk = remember(dark, amoled, settings.colorSource, configuration) {
+        resolveCreamInkTokens(context, dark, amoled, settings)
+    }
+    val scheme = remember(appUi, creamInk, dark, amoled, settings.colorSource, settings.seedColor, configuration) {
+        if (appUi) creamInkColorScheme(creamInk)
+        else resolveColorScheme(context, dark, amoled, settings)
     }
     val font = remember(settings.fontStyle, settings.customFontVersion) { FontRepository.resolve(context, settings) }
-    // экран настроек не берёт свой/моно/serif шрифт клавиатуры: с ним заголовки и кнопки расползаются
-    val uiFont = remember(font, appUi, settings.fontStyle) {
-        if (appUi && settings.fontStyle != "ROUNDED" && settings.fontStyle != "SYSTEM") FontRepository.resolve(context, KeyboardSettings()) else font
-    }
+    val uiFont = if (appUi) FontRepository.manrope else font
     val typography = remember(uiFont) { typographyWith(uiFont) }
+    val shapes = if (appUi) CreamInkShapes else MaterialTheme.shapes
     if (appUi) {
         val view = LocalView.current
         SideEffect {
@@ -289,8 +444,18 @@ fun ExpressiveTheme(settings: KeyboardSettings, appUi: Boolean = false, content:
             insets.isAppearanceLightNavigationBars = !dark
         }
     }
-    CompositionLocalProvider(LocalKeyFont provides font, LocalKeyWeight provides FontWeight(settings.fontWeight)) {
+    CompositionLocalProvider(
+        LocalKeyFont provides font,
+        LocalKeyWeight provides FontWeight(settings.fontWeight),
+        LocalCreamInk provides creamInk
+    ) {
         // настоящая тема M3 Expressive: пружинные анимации MotionScheme.expressive() у всех компонентов material3
-        MaterialExpressiveTheme(colorScheme = scheme, motionScheme = MotionScheme.expressive(), typography = typography, content = content)
+        MaterialExpressiveTheme(
+            colorScheme = scheme,
+            motionScheme = MotionScheme.expressive(),
+            shapes = shapes,
+            typography = typography,
+            content = content
+        )
     }
 }
