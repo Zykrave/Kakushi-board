@@ -157,7 +157,19 @@ internal val EN_EXTRA: Map<String, String> = hashMapOf(
     "Языков: {0} — с частотными словарями, пиньинем, каной, хангылем, Telex и Avro" to "Languages: {0} — with frequency dictionaries, Pinyin, Kana, Hangul, Telex & Avro",
     "Не удалось загрузить плагин" to "Couldn't load plugin",
     "JSON-плагин или оформление" to "JSON plugin or theme",
-    "Установленные" to "Installed"
+    "Установленные" to "Installed",
+    "Material You и Cream Ink: цвета из обоев, свой цвет и анимированные фоны" to "Material You & Cream Ink: wallpaper colors, custom accent, and animated backgrounds",
+    "Меню инструментов, редактор верхней панели и изменение размера" to "Tools menu, top bar editor, and live keyboard resizing",
+    "Тема Cream Ink и шрифт Manrope" to "Cream Ink theme & Manrope font",
+    "Новый стиль по умолчанию (светлый, тёмный и AMOLED) с тёплой бумажной палитрой и шрифтом Manrope." to "New default style (Light, Dark, and AMOLED) with a warm paper palette and Manrope typography.",
+    "Анимированные фоны клавиатуры" to "Animated keyboard backgrounds",
+    "Четыре живых фона (Лепестки, Дождь, Луна и Чернила), которые автоматически ставятся на паузу в фоне и в режиме экономии заряда." to "Four live backgrounds (Petals, Rain, Moon, and Ink) that automatically pause in the background and in power-saving mode.",
+    "Меню инструментов, редактор панели и размер" to "Tools menu, toolbar editor & size",
+    "Закрепляйте до 5 инструментов в верхней панели, открывайте полный список по кнопке и меняйте размер прямо поверх клавиатуры." to "Pin tools to the top bar, open the full grid from the menu button, and resize the keyboard live.",
+    "Фонетическая раскладка বাংলা (ফোনেটিক)" to "Bangla Phonetic layout (বাংলা ফোনেটিক)",
+    "Ввод на бенгальском в стиле Avro, а также объединённая раскладка বাংলা (bn-bd)." to "Avro-style phonetic Bangla typing, plus the unified বাংলা (bn-bd) layout.",
+    "Подсказки на клавишах, сетка символов и стикеры" to "Key hints, symbol grid & stickers",
+    "Подсказки символов на кнопках, сетка 2×8 по удержанию точки, быстрые действия на запятой и поиск стикеров GIPHY." to "Symbol hints on keys, 2×8 symbol grid on long-pressing period, quick actions on comma, and GIF & sticker search."
 )
 
 internal val ES_EXTRA: Map<String, String> = hashMapOf(

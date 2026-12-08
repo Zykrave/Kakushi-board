@@ -139,7 +139,7 @@ object Updater {
             if (!name.endsWith(".apk", ignoreCase = true) || name.contains("debug", ignoreCase = true)) continue
             if (!a.optString("browser_download_url").startsWith("https://github.com/$REPO/releases/download/")) continue
             // APK с понятным именем — в приоритете; остальные — если другого нет
-            if (best == null || name.startsWith("Kakushi-board-")) best = a
+            if (best == null || name.startsWith("Kakushi", ignoreCase = true)) best = a
         }
         val apk = best ?: return null
         return UpdateInfo(

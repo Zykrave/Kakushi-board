@@ -789,6 +789,7 @@ class ComposeKeyboardService : InputMethodService(),
             val bg = if (blur) Triple(blurRadius, blurTint, blurCornerDp) else 0
             if (w !== appliedWindow) {
                 // один раз на окно: повторный вызов заново раздаёт отступы окна, и клавиатура на кадр сдвигалась
+                w.setFormat(android.graphics.PixelFormat.TRANSLUCENT)
                 WindowCompat.setDecorFitsSystemWindows(w, false)
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) w.isNavigationBarContrastEnforced = false
                 // в альбомной ориентации окно заходит и под вырез камеры — по бокам не видно приложения под клавиатурой

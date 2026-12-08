@@ -260,10 +260,12 @@ fun KeyboardRoot(
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = if (floating) RectangleShape else RoundedCornerShape(topStart = corner.dp, topEnd = corner.dp),
-                // при размытии окна фон рисует само окно (дымка поверх размытия)
-                // размытие просили, но система его не даёт — фон «матовый»: почти непрозрачный, а не прозрачный
+                // при размытии окна фон рисует само окно (дымка поверх размытия);
+                // если системное размытие недоступно, но тема/настройка хочет размытие — оставляем фон полупрозрачным
                 color = if (blurDp != null) Color.Transparent
-                else palette.background.copy(alpha = palette.background.alpha * if (wantBlur != null && wantBlur > 0f && !hasMedia) max(bgAlpha, 0.92f) else bgAlpha)
+                else palette.background.copy(
+                    alpha = palette.background.alpha * if (wantBlur != null && wantBlur > 0f && !hasMedia) min(bgAlpha, 0.62f) else bgAlpha
+                )
             ) {
                 Box(
                     Modifier.fillMaxWidth().onGloballyPositioned {
@@ -272,7 +274,8 @@ fun KeyboardRoot(
                     }
                 ) {
                     if (skin != null && skin.hasBackground && blurDp == null && bgAlpha > 0.01f) {
-                        Canvas(Modifier.matchParentSize().graphicsLayer { alpha = bgAlpha }) { drawSkinBackground(skin, size) }
+                        val skinBgAlpha = if (wantBlur != null && wantBlur > 0f) bgAlpha * 0.48f else bgAlpha
+                        Canvas(Modifier.matchParentSize().graphicsLayer { alpha = skinBgAlpha }) { drawSkinBackground(skin, size) }
                     }
                     if (hasMedia && bgAlpha > 0.01f) {
                         if (image != null) KeyboardPhoto(image, settings, Modifier.matchParentSize(), bgAlpha)
