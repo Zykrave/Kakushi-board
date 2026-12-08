@@ -45,6 +45,12 @@ Verified from `tools/emoji/build_emoji.py`:
 - **Unicode CLDR** annotations (`ann_*.json`, `der_*.json`) — Unicode License *(per upstream attribution; license file not bundled in `tools/emoji/`)*
 - **emoji-datasource** 15.1.2 — *(license not verified in repo headers)*
 
+## GIF & Sticker Search
+
+- **GifSnap Android** — MIT License  
+  Source: https://github.com/rowixgroup/gifsnap-android  
+  Anonymous public GIF and sticker search/trending API client integrated into `GifCatalog` (`KeyboardData.kt`).
+
 ## Dictionaries & Language Data
 
 Verified from `tools/ngrams/` and `tools/zh/build_pinyin.py`:

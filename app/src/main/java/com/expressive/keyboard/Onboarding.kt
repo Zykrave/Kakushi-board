@@ -351,7 +351,6 @@ private fun ThemeStep(settings: KeyboardSettings) {
 /** Функции на панели над клавиатурой, которые новичку не нужны с первого дня. */
 internal val ONB_EXTRAS = listOf(
     "ai_fix" to "Исправление текста ИИ",
-    "translate" to "Переводчик",
     "gif" to "GIF",
     "plugins" to "Плагины и моды"
 )

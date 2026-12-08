@@ -443,6 +443,30 @@ internal fun EmojiPanel(recents: List<String>, actions: KeyboardActions, setting
         starts.getOrNull(index)?.let { start -> scope.launch { grid.scrollToItem(start) } }
     }
     Column(Modifier.fillMaxSize().panelSurface(palette)) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 6.dp, bottom = 2.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                Modifier.size(width = 40.dp, height = 36.dp).clip(CircleShape)
+                    .background(palette.func.copy(alpha = 0.7f))
+                    .clickable { actions.togglePanel(ActivePanel.EMOJI_SEARCH) },
+                contentAlignment = Alignment.Center
+            ) { Icon(Icons.Rounded.Search, tr("Поиск эмодзи"), tint = palette.onLetter, modifier = Modifier.size(20.dp)) }
+            LazyRow(
+                modifier = Modifier.weight(1f),
+                state = tabsRow,
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                itemsIndexed(sections, key = { _, section -> section.id }) { i, section ->
+                    val slot = if (section.id == "recent") "emoji_recent" else
+                        "emoji_cat_${cats.indexOfFirst { it.id == section.id }}"
+                    EmojiTab(tab == i, palette, slot, section.icon, style, emojiFont) { openSection(i) }
+                }
+            }
+        }
         val itemWithVariants = variantsOf
         if (itemWithVariants != null) {
             Row(
@@ -524,34 +548,70 @@ internal fun EmojiPanel(recents: List<String>, actions: KeyboardActions, setting
                 }
             }
         }
+        MediaBottomBar(ActivePanel.EMOJI, actions, palette, font)
+    }
+}
+
+@Composable
+private fun MediaBottomBar(active: ActivePanel, actions: KeyboardActions, palette: KeyPalette, font: FontFamily) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, bottom = 6.dp, top = 2.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        PillButton("ABC", palette.func, palette.onFunc, font) { actions.togglePanel(ActivePanel.KEYBOARD) }
         Row(
-            modifier = Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, bottom = 6.dp, top = 2.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            PillButton("ABC", palette.func, palette.onFunc, font) { actions.togglePanel(ActivePanel.KEYBOARD) }
-            LazyRow(
-                modifier = Modifier.weight(1f),
-                state = tabsRow,
-                horizontalArrangement = Arrangement.spacedBy(2.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                item {
-                    Box(
-                        Modifier.size(width = 40.dp, height = 36.dp).clip(CircleShape)
-                            .clickable { actions.togglePanel(ActivePanel.EMOJI_SEARCH) },
-                        contentAlignment = Alignment.Center
-                    ) { Icon(Icons.Rounded.Search, tr("Поиск эмодзи"), tint = palette.onLetter, modifier = Modifier.size(22.dp)) }
-                }
-                itemsIndexed(sections, key = { _, section -> section.id }) { i, section ->
-                    val slot = if (section.id == "recent") "emoji_recent" else
-                        "emoji_cat_${cats.indexOfFirst { it.id == section.id }}"
-                    EmojiTab(tab == i, palette, slot, section.icon, style, emojiFont) { openSection(i) }
-                }
+            MediaModeTab(active == ActivePanel.EMOJI, palette, onClick = {
+                if (active != ActivePanel.EMOJI) actions.togglePanel(ActivePanel.EMOJI)
+            }) {
+                Icon(
+                    Icons.Rounded.EmojiEmotions, tr("Эмодзи"),
+                    tint = if (active == ActivePanel.EMOJI) palette.onAccentSoft else palette.onFunc,
+                    modifier = Modifier.size(20.dp)
+                )
             }
-            RepeatingBackspace(palette) { actions.deleteBackward() }
+            MediaModeTab(active == ActivePanel.GIF, palette, onClick = {
+                if (active != ActivePanel.GIF) actions.togglePanel(ActivePanel.GIF)
+            }) {
+                Text(
+                    "GIF",
+                    color = if (active == ActivePanel.GIF) palette.onAccentSoft else palette.onFunc,
+                    fontFamily = font, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp
+                )
+            }
+            MediaModeTab(active == ActivePanel.STICKERS, palette, onClick = {
+                if (active != ActivePanel.STICKERS) actions.togglePanel(ActivePanel.STICKERS)
+            }) {
+                Icon(
+                    Icons.Rounded.StickyNote2, tr("Стикеры"),
+                    tint = if (active == ActivePanel.STICKERS) palette.onAccentSoft else palette.onFunc,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
         }
+        RepeatingBackspace(palette) { actions.deleteBackward() }
     }
+}
+
+@Composable
+private fun MediaModeTab(
+    selected: Boolean,
+    palette: KeyPalette,
+    onClick: () -> Unit,
+    content: @Composable BoxScope.() -> Unit
+) {
+    Box(
+        modifier = Modifier.height(36.dp).widthIn(min = 54.dp).clip(CircleShape)
+            .background(if (selected) palette.accentSoft else palette.func)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp),
+        contentAlignment = Alignment.Center,
+        content = content
+    )
 }
 
 @Composable
@@ -652,7 +712,6 @@ internal fun GifPanel(state: KeyboardState, actions: KeyboardActions, settings: 
     // запрос из строки поиска важнее категории; пустой запрос — выбранная категория
     val search = (if (stickers) state.stickerQuery else state.gifQuery).trim()
     var cat by remember { mutableIntStateOf(0) }
-    val online = if (stickers) GifCatalog.hasStickerKey(settings.giphyKey) else GifCatalog.online(settings.klipyKey, settings.giphyKey)
     val gifs = remember { mutableStateListOf<TenorGifResult>() }
     var next by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(false) }
@@ -727,19 +786,6 @@ internal fun GifPanel(state: KeyboardState, actions: KeyboardActions, settings: 
                 }
             }
         }
-        if (!online) {
-            Text(
-                tr(
-                    if (stickers) "Для поиска стикеров добавьте бесплатный ключ GIPHY в настройках → «Буфер обмена и GIF»."
-                    else "Сейчас — встроенная подборка. Чтобы искать любые GIF, добавьте бесплатный ключ KLIPY в настройках → «Буфер обмена и GIF»."
-                ),
-                color = palette.muted, fontFamily = font, fontSize = 12.sp, lineHeight = 15.sp,
-                modifier = Modifier.padding(horizontal = 4.dp)
-            )
-            if (stickers) {
-                PillButton(tr("Настройки"), palette.func, palette.onFunc, font) { actions.openSettings() }
-            }
-        }
         Box(Modifier.weight(1f).fillMaxWidth()) {
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(minSize = 110.dp),
@@ -769,7 +815,7 @@ internal fun GifPanel(state: KeyboardState, actions: KeyboardActions, settings: 
                     }
                 }
             }
-            if (!loading && gifs.isEmpty() && (!stickers || online)) {
+            if (!loading && gifs.isEmpty()) {
                 Column(Modifier.align(Alignment.Center).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
                         if (error != null) tr("Не удалось загрузить GIF: {0}", error.orEmpty()) else tr("Ничего не найдено"),
@@ -782,6 +828,7 @@ internal fun GifPanel(state: KeyboardState, actions: KeyboardActions, settings: 
                 }
             }
         }
+        MediaBottomBar(if (stickers) ActivePanel.STICKERS else ActivePanel.GIF, actions, palette, font)
     }
 }
 

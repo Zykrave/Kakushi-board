@@ -721,10 +721,11 @@ object GifCatalog {
     private fun klipyKey(user: String) = user.trim().ifBlank { BuildConfig.KLIPY_API_KEY }
     private fun giphyKey(user: String) = user.trim().ifBlank { BuildConfig.GIPHY_API_KEY }
 
-    /** Есть ли вообще чем искать в сети. */
-    fun online(klipyUser: String, giphyUser: String) = klipyKey(klipyUser).isNotBlank() || giphyKey(giphyUser).isNotBlank()
+    /** Есть ли вообще чем искать в сети (GifSnap работает без ключа). */
+    fun online(klipyUser: String, giphyUser: String) = true
 
     private const val PAGE = 30
+    private const val GIFSNAP_BASE = "https://gifsnap.com/api/v1"
 
     fun hasStickerKey(giphyUser: String): Boolean = giphyKey(giphyUser).isNotBlank()
 
@@ -735,8 +736,11 @@ object GifCatalog {
         giphyUser: String
     ): GifPage = withContext(Dispatchers.IO) {
         val giphy = giphyKey(giphyUser)
-        if (giphy.isBlank()) return@withContext GifPage(emptyList(), null)
-        runCatching { giphy(giphy, category, query, next, endpoint = "stickers") }
+        if (giphy.isNotBlank()) {
+            val g = runCatching { giphy(giphy, category, query, next, endpoint = "stickers") }
+            if (g.isSuccess && g.getOrThrow().items.isNotEmpty()) return@withContext g.getOrThrow()
+        }
+        runCatching { gifsnap(category, query, next, endpoint = "stickers") }
             .getOrElse { GifPage(emptyList(), null, it.message ?: "нет ответа") }
     }
 
@@ -749,15 +753,58 @@ object GifCatalog {
     ): GifPage = withContext(Dispatchers.IO) {
         val klipy = klipyKey(klipyUser)
         val giphy = giphyKey(giphyUser)
-        if (klipy.isBlank() && giphy.isBlank()) {
-            return@withContext GifPage(if (next == null) fallback(category, query) else emptyList(), null)
-        }
         val r = if (klipy.isNotBlank()) runCatching { klipy(klipy, category, query, next) } else null
         if (r != null && r.isSuccess && r.getOrThrow().items.isNotEmpty()) return@withContext r.getOrThrow()
         val g = if (giphy.isNotBlank()) runCatching { giphy(giphy, category, query, next) } else null
-        if (g != null && g.isSuccess) return@withContext g.getOrThrow()
-        val err = (g?.exceptionOrNull() ?: r?.exceptionOrNull())?.message ?: "нет ответа"
+        if (g != null && g.isSuccess && g.getOrThrow().items.isNotEmpty()) return@withContext g.getOrThrow()
+        val gs = runCatching { gifsnap(category, query, next, endpoint = "gifs") }
+        if (gs.isSuccess) return@withContext gs.getOrThrow()
+        val err = (gs.exceptionOrNull() ?: g?.exceptionOrNull() ?: r?.exceptionOrNull())?.message ?: "нет ответа"
         GifPage(if (next == null) fallback(category, query) else emptyList(), null, err)
+    }
+
+    private fun isSafeMediaUrl(url: String): Boolean {
+        if (!url.startsWith("https://") && !url.startsWith("http://")) return false
+        if (url.any { it.isWhitespace() || it.code <= 32 || it.code == 127 || it == '\\' }) return false
+        val authority = url.substringAfter("://").substringBefore('/')
+        return authority.isNotEmpty() && '@' !in authority
+    }
+
+    /** Публичный анонимный клиент GifSnap (MIT, без API-ключей): /gifs и /stickers. */
+    private fun gifsnap(category: String, query: String, next: String?, endpoint: String): GifPage {
+        val page = (next?.toIntOrNull() ?: 1).coerceAtLeast(1)
+        val q = query.trim()
+        val url = if (q.isEmpty()) {
+            "$GIFSNAP_BASE/$endpoint/trending?page=$page&limit=$PAGE"
+        } else {
+            "$GIFSNAP_BASE/$endpoint/search?page=$page&limit=$PAGE&q=${URLEncoder.encode(q, "UTF-8")}"
+        }
+        val root = get(url)
+        val data = root.optJSONArray("data") ?: JSONArray()
+        val items = (0 until data.length()).mapNotNull { i ->
+            val item = data.optJSONObject(i) ?: return@mapNotNull null
+            val full = item.optString("url")
+            val preview0 = item.optString("preview_url")
+            if (!isSafeMediaUrl(full) || !isSafeMediaUrl(preview0)) return@mapNotNull null
+            val anim = item.optJSONObject("animated_preview")
+            val animUrl = if (anim != null && anim.optBoolean("animated", false) &&
+                anim.optString("mime_type").startsWith("image/")) {
+                anim.optString("url").takeIf(::isSafeMediaUrl)
+            } else null
+            TenorGifResult(
+                id = item.optString("id", "gs$i"),
+                title = item.optString("title", "GIF"),
+                previewUrl = animUrl ?: preview0,
+                fullUrl = full,
+                category = category
+            )
+        }
+        val p = root.optJSONObject("pagination")
+        val hasNext = p?.optBoolean("has_next", false) == true
+        val nextPage = if (hasNext && p != null && p.has("next_page") && !p.isNull("next_page")) {
+            p.optInt("next_page", page + 1).takeIf { it > page }?.toString()
+        } else null
+        return GifPage(items, nextPage)
     }
 
     private fun get(url: String): JSONObject {

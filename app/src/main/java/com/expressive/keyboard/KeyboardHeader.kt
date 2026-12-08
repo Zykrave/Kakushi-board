@@ -744,9 +744,9 @@ object Toolbar {
     }
 
     const val MAX_TOP_BAR = 5
-    val DEFAULT_TOP_BAR = listOf("emoji", "clipboard", "gif")
+    val DEFAULT_TOP_BAR = listOf("emoji", "translate", "clipboard", "settings")
 
-    /** Видимые кнопки верхней панели с безопасной миграцией: по умолчанию только emoji, clipboard, GIF. */
+    /** Видимые кнопки верхней панели: по умолчанию emoji, translate, clipboard, settings. */
     fun visibleTopBar(catalog: List<ToolDef>, settings: KeyboardSettings): List<String> {
         val available = catalog.map { it.id }
         val bySet = available.toSet()
@@ -780,9 +780,7 @@ internal fun ToolbarPill(state: KeyboardState, actions: KeyboardActions, setting
     val catalog = Toolbar.catalog()
     val byId = remember(catalog) { catalog.associateBy { it.id } }
     val ids = remember(catalog, settings.toolbarOrder, settings.toolbarHidden) {
-        val available = catalog.map { it.id }
-        val hidden = settings.toolbarHiddenSet
-        Toolbar.arrange(available, settings.toolbarOrderList, hidden)
+        Toolbar.visibleTopBar(catalog, settings)
     }
     var order by remember(ids) { mutableStateOf(ids) }
     var dragging by remember(ids) { mutableStateOf<String?>(null) }
@@ -842,7 +840,7 @@ internal fun ToolbarPill(state: KeyboardState, actions: KeyboardActions, setting
                     }
                 )
             },
-        horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterHorizontally),
+        horizontalArrangement = if (order.size <= 5) Arrangement.SpaceEvenly else Arrangement.spacedBy(2.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically
     ) {
         for (id in order) {
