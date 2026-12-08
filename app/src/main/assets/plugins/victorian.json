@@ -1,0 +1,158 @@
+{
+  "id": "builtin.victorian",
+  "name": "Victorian",
+  "version": "1.0",
+  "author": "Kakushi-board",
+  "description": "Ornate antique brass borders, Playfair Display serif, and deep parlor crimson.",
+  "icon": "🕯️",
+  "enabledByDefault": false,
+  "skin": {
+    "keyboard": {
+      "background": {
+        "pattern": "dots",
+        "colors": ["#F2E9DA", "#E0D1B8"],
+        "cell": 8
+      },
+      "font": "editorial",
+      "corner": 14,
+      "trail": "#6B1D2F"
+    },
+    "colors": {
+      "background": "#F2E9DA",
+      "key": "#FBF7EF",
+      "keyText": "#211815",
+      "func": "#E7DAC4",
+      "funcText": "#382921",
+      "accent": "#6B1D2F",
+      "accentText": "#FFFFFF"
+    },
+    "keys": {
+      "*": {
+        "material": "solid",
+        "background": "#FBF7EF",
+        "pressedBackground": "#EDE1CD",
+        "text": "#211815",
+        "border": "#8F6F39",
+        "borderWidth": 1.25,
+        "radius": 8,
+        "pressedRadius": 8,
+        "shadow": 3,
+        "shadowY": 1.5,
+        "shadowColor": "#24211815",
+        "press": "scale",
+        "pressScale": 0.97,
+        "fontWeight": 600,
+        "fontScale": 1.05,
+        "hideHint": false
+      },
+      "func": {
+        "background": "#E7DAC4",
+        "pressedBackground": "#D6C5A7",
+        "text": "#382921"
+      },
+      "space": {
+        "background": "#FBF7EF",
+        "pressedBackground": "#EDE1CD"
+      },
+      "enter": {
+        "background": "#6B1D2F",
+        "pressedBackground": "#521321",
+        "text": "#FFFFFF",
+        "border": "#C7A35D"
+      }
+    },
+    "popup": {
+      "radius": 12,
+      "background": "#FBF7EF",
+      "text": "#211815",
+      "border": "#8F6F39",
+      "borderWidth": 1.5,
+      "pressedBackground": "#6B1D2F",
+      "pressedText": "#FFFFFF",
+      "shadow": 6,
+      "shadowY": 2,
+      "shadowColor": "#2E211815"
+    },
+    "chips": {
+      "material": "solid",
+      "background": "#FBF7EF",
+      "border": "#8F6F39",
+      "borderWidth": 1,
+      "radius": 10,
+      "text": "#211815"
+    },
+    "buttons": {
+      "material": "none",
+      "text": "#5E4938"
+    },
+    "panel": {
+      "background": "#F7F0E4",
+      "border": "#8F6F39",
+      "borderWidth": 1.25,
+      "radius": 14
+    },
+    "dark": {
+      "keyboard": {
+        "background": {
+          "pattern": "dots",
+          "colors": ["#140F12", "#261B21"],
+          "cell": 8
+        },
+        "trail": "#D4AF6A"
+      },
+      "colors": {
+        "background": "#140F12",
+        "key": "#22181E",
+        "keyText": "#F5ECE0",
+        "func": "#2B1E26",
+        "funcText": "#DFCEB4",
+        "accent": "#9E2A43",
+        "accentText": "#FFFFFF"
+      },
+      "keys": {
+        "*": {
+          "background": "#22181E",
+          "pressedBackground": "#33242D",
+          "text": "#F5ECE0",
+          "border": "#9E7E43",
+          "shadowColor": "#77000000"
+        },
+        "func": {
+          "background": "#2B1E26",
+          "pressedBackground": "#3D2B36",
+          "text": "#DFCEB4"
+        },
+        "space": {
+          "background": "#22181E",
+          "pressedBackground": "#33242D"
+        },
+        "enter": {
+          "background": "#9E2A43",
+          "pressedBackground": "#7D1E32",
+          "text": "#FFFFFF",
+          "border": "#D4AF6A"
+        }
+      },
+      "popup": {
+        "background": "#22181E",
+        "text": "#F5ECE0",
+        "border": "#D4AF6A",
+        "pressedBackground": "#9E2A43",
+        "pressedText": "#FFFFFF",
+        "shadowColor": "#88000000"
+      },
+      "chips": {
+        "background": "#22181E",
+        "border": "#9E7E43",
+        "text": "#F5ECE0"
+      },
+      "buttons": {
+        "text": "#C2AE99"
+      },
+      "panel": {
+        "background": "#1B1318",
+        "border": "#9E7E43"
+      }
+    }
+  }
+}

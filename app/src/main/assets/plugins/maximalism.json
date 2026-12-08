@@ -1,0 +1,202 @@
+{
+  "id": "builtin.maximalism",
+  "name": "Maximalism",
+  "version": "1.0",
+  "author": "Kakushi-board",
+  "description": "Unapologetically vibrant striped backdrop, saturated color blocks, and bold borders.",
+  "icon": "🎨",
+  "enabledByDefault": false,
+  "skin": {
+    "keyboard": {
+      "background": {
+        "pattern": "stripes",
+        "colors": ["#FFF1DB", "#FCE0EC"],
+        "cell": 6,
+        "seed": 0
+      },
+      "font": "sans",
+      "corner": 24,
+      "trail": "#7C3AED"
+    },
+    "colors": {
+      "background": "#FFF0DC",
+      "key": "#FFFFFF",
+      "keyText": "#18122B",
+      "func": "#FFD6E8",
+      "funcText": "#4A0D29",
+      "accent": "#7C3AED",
+      "accentText": "#FFFFFF"
+    },
+    "keys": {
+      "*": {
+        "material": "solid",
+        "background": "#FFFFFF",
+        "pressedBackground": "#FDE68A",
+        "text": "#18122B",
+        "border": "#7C3AED",
+        "borderWidth": 1.5,
+        "radius": 12,
+        "pressedRadius": 14,
+        "shadow": 3,
+        "shadowY": 2,
+        "shadowColor": "#267C3AED",
+        "press": "scale",
+        "pressScale": 0.95,
+        "fontWeight": 700,
+        "fontScale": 1.02,
+        "hideHint": false
+      },
+      "digit": {
+        "background": "#DBEAFE",
+        "pressedBackground": "#BFDBFE",
+        "text": "#1E3A8A",
+        "border": "#2563EB"
+      },
+      "func": {
+        "background": "#FFD6E8",
+        "pressedBackground": "#FBCFE8",
+        "text": "#4A0D29",
+        "border": "#DB2777"
+      },
+      "mode": {
+        "background": "#D1FAE5",
+        "pressedBackground": "#A7F3D0",
+        "text": "#064E3B",
+        "border": "#059669"
+      },
+      "emoji": {
+        "background": "#D1FAE5",
+        "pressedBackground": "#A7F3D0",
+        "text": "#064E3B",
+        "border": "#059669"
+      },
+      "space": {
+        "background": "#FEF08A",
+        "pressedBackground": "#FDE047",
+        "text": "#422006",
+        "border": "#CA8A04"
+      },
+      "enter": {
+        "background": "#7C3AED",
+        "pressedBackground": "#6D28D9",
+        "text": "#FFFFFF",
+        "border": "#4C1D95"
+      }
+    },
+    "popup": {
+      "radius": 16,
+      "background": "#FFFFFF",
+      "text": "#18122B",
+      "border": "#DB2777",
+      "borderWidth": 2,
+      "pressedBackground": "#7C3AED",
+      "pressedText": "#FFFFFF",
+      "shadow": 6,
+      "shadowY": 3,
+      "shadowColor": "#3318122B"
+    },
+    "chips": {
+      "material": "solid",
+      "background": "#FEF08A",
+      "border": "#DB2777",
+      "borderWidth": 1.5,
+      "radius": 12,
+      "text": "#18122B"
+    },
+    "buttons": {
+      "material": "none",
+      "text": "#4A0D29"
+    },
+    "panel": {
+      "background": "#FFF7EB",
+      "border": "#7C3AED",
+      "borderWidth": 1.5,
+      "radius": 24
+    },
+    "dark": {
+      "keyboard": {
+        "background": {
+          "pattern": "stripes",
+          "colors": ["#180F29", "#241236"],
+          "cell": 6,
+          "seed": 0
+        },
+        "trail": "#F43F5E"
+      },
+      "colors": {
+        "background": "#180F29",
+        "key": "#271A40",
+        "keyText": "#FFF7ED",
+        "func": "#4A153B",
+        "funcText": "#FFD6EC",
+        "accent": "#A855F7",
+        "accentText": "#140526"
+      },
+      "keys": {
+        "*": {
+          "background": "#271A40",
+          "pressedBackground": "#3B275E",
+          "text": "#FFF7ED",
+          "border": "#A855F7",
+          "shadowColor": "#77000000"
+        },
+        "digit": {
+          "background": "#172554",
+          "pressedBackground": "#1E3A8A",
+          "text": "#DBEAFE",
+          "border": "#3B82F6"
+        },
+        "func": {
+          "background": "#4A153B",
+          "pressedBackground": "#6B1D54",
+          "text": "#FFD6EC",
+          "border": "#F43F5E"
+        },
+        "mode": {
+          "background": "#064E3B",
+          "pressedBackground": "#065F46",
+          "text": "#D1FAE5",
+          "border": "#10B981"
+        },
+        "emoji": {
+          "background": "#064E3B",
+          "pressedBackground": "#065F46",
+          "text": "#D1FAE5",
+          "border": "#10B981"
+        },
+        "space": {
+          "background": "#422006",
+          "pressedBackground": "#713F12",
+          "text": "#FEF08A",
+          "border": "#FACC15"
+        },
+        "enter": {
+          "background": "#A855F7",
+          "pressedBackground": "#9333EA",
+          "text": "#140526",
+          "border": "#E9D5FF"
+        }
+      },
+      "popup": {
+        "background": "#271A40",
+        "text": "#FFF7ED",
+        "border": "#F43F5E",
+        "pressedBackground": "#A855F7",
+        "pressedText": "#140526",
+        "shadowColor": "#88000000"
+      },
+      "chips": {
+        "background": "#4A153B",
+        "border": "#F43F5E",
+        "text": "#FFD6EC"
+      },
+      "buttons": {
+        "text": "#E9D5FF"
+      },
+      "panel": {
+        "background": "#201436",
+        "border": "#A855F7"
+      }
+    }
+  }
+}

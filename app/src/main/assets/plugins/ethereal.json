@@ -1,0 +1,174 @@
+{
+  "id": "builtin.ethereal",
+  "name": "Ethereal",
+  "version": "1.0",
+  "author": "Kakushi-board",
+  "description": "Iridescent lavender-mist gradient, soft glowing orbs, and weightless pearl keys.",
+  "icon": "✨",
+  "enabledByDefault": false,
+  "skin": {
+    "keyboard": {
+      "background": {
+        "colors": ["#ECEFF9", "#F3EBF9", "#E5F3F3"],
+        "angle": 135
+      },
+      "orbs": [
+        { "color": "#55B8D8FF", "x": 0.25, "y": 0.25, "r": 0.5 },
+        { "color": "#55E2B8FF", "x": 0.78, "y": 0.75, "r": 0.5 }
+      ],
+      "font": "sans",
+      "corner": 28,
+      "trail": "#5E6CE0"
+    },
+    "colors": {
+      "background": "#EDF0FA",
+      "key": "#E6FFFFFF",
+      "keyText": "#1F2238",
+      "func": "#CCE8EAF8",
+      "funcText": "#2B3052",
+      "accent": "#5E6CE0",
+      "accentText": "#FFFFFF"
+    },
+    "keys": {
+      "*": {
+        "material": "solid",
+        "background": "#DEFFFFFF",
+        "pressedBackground": "#FFFFFFFF",
+        "text": "#1F2238",
+        "border": "#B8FFFFFF",
+        "borderWidth": 1,
+        "radius": 16,
+        "pressedRadius": 18,
+        "shadow": 5,
+        "shadowY": 2,
+        "shadowColor": "#1A5E6CE0",
+        "glow": "#33A5B4FC",
+        "press": "scale",
+        "pressScale": 0.96,
+        "fontWeight": 400,
+        "fontScale": 1.0,
+        "hideHint": false
+      },
+      "func": {
+        "background": "#B8E6EAF8",
+        "pressedBackground": "#E0E6EAF8",
+        "text": "#2B3052"
+      },
+      "space": {
+        "shape": "pill",
+        "background": "#DEFFFFFF",
+        "pressedBackground": "#FFFFFFFF"
+      },
+      "enter": {
+        "shape": "pill",
+        "background": {
+          "colors": ["#6C7AE8", "#8B6CE8"],
+          "angle": 135
+        },
+        "pressedBackground": "#5462CC",
+        "text": "#FFFFFF",
+        "border": "#A5B4FC"
+      }
+    },
+    "popup": {
+      "radius": 22,
+      "background": "#FAF8FF",
+      "text": "#1F2238",
+      "border": "#D4D8F7",
+      "borderWidth": 1,
+      "pressedBackground": "#5E6CE0",
+      "pressedText": "#FFFFFF",
+      "shadow": 8,
+      "shadowY": 3,
+      "shadowColor": "#245E6CE0"
+    },
+    "chips": {
+      "material": "solid",
+      "background": "#DEFFFFFF",
+      "border": "#D4D8F7",
+      "borderWidth": 1,
+      "radius": 16,
+      "text": "#1F2238"
+    },
+    "buttons": {
+      "material": "none",
+      "text": "#4D547A"
+    },
+    "panel": {
+      "background": "#F6F5FC",
+      "border": "#D4D8F7",
+      "borderWidth": 1,
+      "radius": 28
+    },
+    "dark": {
+      "keyboard": {
+        "background": {
+          "colors": ["#111324", "#1B162E", "#121E28"],
+          "angle": 135
+        },
+        "orbs": [
+          { "color": "#446366F1", "x": 0.25, "y": 0.25, "r": 0.5 },
+          { "color": "#44A855F7", "x": 0.78, "y": 0.75, "r": 0.5 }
+        ],
+        "trail": "#A5B4FC"
+      },
+      "colors": {
+        "background": "#121426",
+        "key": "#CC1F233D",
+        "keyText": "#EEF1FF",
+        "func": "#CC262242",
+        "funcText": "#D5D0F7",
+        "accent": "#9BA8FF",
+        "accentText": "#11163B"
+      },
+      "keys": {
+        "*": {
+          "background": "#CC1F233D",
+          "pressedBackground": "#FF2C3257",
+          "text": "#EEF1FF",
+          "border": "#40A5B4FC",
+          "glow": "#44818CF8",
+          "shadowColor": "#66000000"
+        },
+        "func": {
+          "background": "#CC262242",
+          "pressedBackground": "#FF352F5C",
+          "text": "#D5D0F7"
+        },
+        "space": {
+          "background": "#CC1F233D",
+          "pressedBackground": "#FF2C3257"
+        },
+        "enter": {
+          "background": {
+            "colors": ["#9BA8FF", "#B89BFF"],
+            "angle": 135
+          },
+          "pressedBackground": "#7E8DF0",
+          "text": "#11163B",
+          "border": "#C7D2FE"
+        }
+      },
+      "popup": {
+        "background": "#232744",
+        "text": "#EEF1FF",
+        "border": "#4D568A",
+        "pressedBackground": "#9BA8FF",
+        "pressedText": "#11163B",
+        "shadowColor": "#77000000"
+      },
+      "chips": {
+        "background": "#CC1F233D",
+        "border": "#40A5B4FC",
+        "text": "#EEF1FF"
+      },
+      "buttons": {
+        "text": "#A9B0D6"
+      },
+      "panel": {
+        "background": "#181B30",
+        "border": "#40A5B4FC"
+      }
+    }
+  }
+}

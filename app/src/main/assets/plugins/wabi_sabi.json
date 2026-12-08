@@ -1,0 +1,150 @@
+{
+  "id": "builtin.wabi_sabi",
+  "name": "Wabi-Sabi",
+  "version": "1.0",
+  "author": "Kakushi-board",
+  "description": "Imperfect organic ceramic grain, muted earth tones, and calm moss-sage.",
+  "icon": "🍵",
+  "enabledByDefault": false,
+  "skin": {
+    "keyboard": {
+      "background": {
+        "pattern": "grain",
+        "colors": ["#EAE2D3", "#DDD3BF", "#F2ECE0"],
+        "cell": 4,
+        "seed": 31
+      },
+      "font": "sans",
+      "corner": 22,
+      "trail": "#5B6B54"
+    },
+    "colors": {
+      "background": "#EAE2D3",
+      "key": "#F5F0E6",
+      "keyText": "#2E2A24",
+      "func": "#DFD6C5",
+      "funcText": "#3D372E",
+      "accent": "#5B6B54",
+      "accentText": "#FFFFFF"
+    },
+    "keys": {
+      "*": {
+        "material": "solid",
+        "background": "#F5F0E6",
+        "pressedBackground": "#E5DDD0",
+        "text": "#2E2A24",
+        "border": "#CFC4B0",
+        "borderWidth": 0.75,
+        "shape": "squircle",
+        "radius": 14,
+        "pressedRadius": 12,
+        "press": "scale",
+        "pressScale": 0.97,
+        "fontWeight": 400,
+        "fontScale": 1.0,
+        "hideHint": false
+      },
+      "func": {
+        "background": "#DFD6C5",
+        "pressedBackground": "#CFC4B0",
+        "text": "#3D372E"
+      },
+      "space": {
+        "background": "#F5F0E6",
+        "pressedBackground": "#E5DDD0"
+      },
+      "enter": {
+        "background": "#5B6B54",
+        "pressedBackground": "#485742",
+        "text": "#FFFFFF",
+        "borderWidth": 0
+      }
+    },
+    "popup": {
+      "radius": 18,
+      "background": "#F5F0E6",
+      "text": "#2E2A24",
+      "border": "#CFC4B0",
+      "borderWidth": 1,
+      "pressedBackground": "#5B6B54",
+      "pressedText": "#FFFFFF",
+      "shadow": 4,
+      "shadowY": 2,
+      "shadowColor": "#1F2E2A24"
+    },
+    "chips": {
+      "material": "none",
+      "text": "#2E2A24"
+    },
+    "buttons": {
+      "material": "none",
+      "text": "#635B4E"
+    },
+    "panel": {
+      "background": "#F0E9DC",
+      "border": "#CFC4B0",
+      "borderWidth": 1,
+      "radius": 22
+    },
+    "dark": {
+      "keyboard": {
+        "background": {
+          "pattern": "grain",
+          "colors": ["#191815", "#22201C", "#131210"],
+          "cell": 4,
+          "seed": 31
+        },
+        "trail": "#8EA885"
+      },
+      "colors": {
+        "background": "#191815",
+        "key": "#25231E",
+        "keyText": "#EDE6D8",
+        "func": "#2E2B25",
+        "funcText": "#C9C0B0",
+        "accent": "#8EA885",
+        "accentText": "#121A10"
+      },
+      "keys": {
+        "*": {
+          "background": "#25231E",
+          "pressedBackground": "#333029",
+          "text": "#EDE6D8",
+          "border": "#3A362E"
+        },
+        "func": {
+          "background": "#2E2B25",
+          "pressedBackground": "#3B3730",
+          "text": "#C9C0B0"
+        },
+        "space": {
+          "background": "#25231E",
+          "pressedBackground": "#333029"
+        },
+        "enter": {
+          "background": "#8EA885",
+          "pressedBackground": "#76916D",
+          "text": "#121A10"
+        }
+      },
+      "popup": {
+        "background": "#25231E",
+        "text": "#EDE6D8",
+        "border": "#3A362E",
+        "pressedBackground": "#8EA885",
+        "pressedText": "#121A10",
+        "shadowColor": "#66000000"
+      },
+      "chips": {
+        "text": "#EDE6D8"
+      },
+      "buttons": {
+        "text": "#A69E8E"
+      },
+      "panel": {
+        "background": "#201E1A",
+        "border": "#3A362E"
+      }
+    }
+  }
+}

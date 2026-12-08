@@ -1,0 +1,167 @@
+{
+  "id": "builtin.surrealism",
+  "name": "Surrealism",
+  "version": "1.0",
+  "author": "Kakushi-board",
+  "description": "Dreamlike desert-sky gradient, unexpected wavy and cut forms, and cobalt-amber contrast.",
+  "icon": "🎭",
+  "enabledByDefault": false,
+  "skin": {
+    "keyboard": {
+      "background": {
+        "colors": ["#D9EAF7", "#F7E1C4"],
+        "angle": 120
+      },
+      "orbs": [
+        { "color": "#55F59E0B", "x": 0.82, "y": 0.2, "r": 0.36 },
+        { "color": "#442563EB", "x": 0.18, "y": 0.82, "r": 0.42 }
+      ],
+      "font": "editorial",
+      "corner": 24,
+      "trail": "#1D4ED8"
+    },
+    "colors": {
+      "background": "#E6E6DF",
+      "key": "#FFFDF8",
+      "keyText": "#141824",
+      "func": "#E2EAF5",
+      "funcText": "#1E2D4D",
+      "accent": "#1D4ED8",
+      "accentText": "#FFFFFF"
+    },
+    "keys": {
+      "*": {
+        "material": "solid",
+        "background": "#FFFDF8",
+        "pressedBackground": "#F5EAD8",
+        "text": "#141824",
+        "border": "#1E2D4D",
+        "borderWidth": 1,
+        "shape": "wavy",
+        "radius": 12,
+        "pressedRadius": 16,
+        "press": "scale",
+        "pressScale": 0.95,
+        "fontWeight": 600,
+        "fontScale": 1.04,
+        "hideHint": false
+      },
+      "func": {
+        "shape": "cut",
+        "background": "#E2EAF5",
+        "pressedBackground": "#C9D9F0",
+        "text": "#1E2D4D"
+      },
+      "space": {
+        "shape": "pill",
+        "background": "#FCE7C8",
+        "pressedBackground": "#F5D29F",
+        "text": "#2B1D08"
+      },
+      "enter": {
+        "shape": "cut",
+        "background": "#1D4ED8",
+        "pressedBackground": "#163CA8",
+        "text": "#FFFFFF",
+        "border": "#F59E0B"
+      }
+    },
+    "popup": {
+      "radius": 18,
+      "background": "#FFFDF8",
+      "text": "#141824",
+      "border": "#1D4ED8",
+      "borderWidth": 1.5,
+      "pressedBackground": "#1D4ED8",
+      "pressedText": "#FFFFFF",
+      "shadow": 6,
+      "shadowY": 3,
+      "shadowColor": "#26141824"
+    },
+    "chips": {
+      "material": "solid",
+      "background": "#FFFDF8",
+      "border": "#1E2D4D",
+      "borderWidth": 1,
+      "radius": 14,
+      "text": "#141824"
+    },
+    "buttons": {
+      "material": "none",
+      "text": "#2B3E66"
+    },
+    "panel": {
+      "background": "#F7F3EA",
+      "border": "#1E2D4D",
+      "borderWidth": 1,
+      "radius": 24
+    },
+    "dark": {
+      "keyboard": {
+        "background": {
+          "colors": ["#0E1528", "#2B1B24"],
+          "angle": 120
+        },
+        "orbs": [
+          { "color": "#44F59E0B", "x": 0.82, "y": 0.2, "r": 0.36 },
+          { "color": "#443B82F6", "x": 0.18, "y": 0.82, "r": 0.42 }
+        ],
+        "trail": "#F59E0B"
+      },
+      "colors": {
+        "background": "#121626",
+        "key": "#1D2236",
+        "keyText": "#F5F2EB",
+        "func": "#272336",
+        "funcText": "#FDE68A",
+        "accent": "#F59E0B",
+        "accentText": "#1F1202"
+      },
+      "keys": {
+        "*": {
+          "background": "#1D2236",
+          "pressedBackground": "#2B324D",
+          "text": "#F5F2EB",
+          "border": "#4A567D"
+        },
+        "func": {
+          "background": "#272336",
+          "pressedBackground": "#38324D",
+          "text": "#FDE68A",
+          "border": "#6B5A3A"
+        },
+        "space": {
+          "background": "#29221A",
+          "pressedBackground": "#3B3124",
+          "text": "#FDE68A"
+        },
+        "enter": {
+          "background": "#F59E0B",
+          "pressedBackground": "#D98606",
+          "text": "#1F1202",
+          "border": "#60A5FA"
+        }
+      },
+      "popup": {
+        "background": "#1D2236",
+        "text": "#F5F2EB",
+        "border": "#F59E0B",
+        "pressedBackground": "#F59E0B",
+        "pressedText": "#1F1202",
+        "shadowColor": "#77000000"
+      },
+      "chips": {
+        "background": "#1D2236",
+        "border": "#4A567D",
+        "text": "#F5F2EB"
+      },
+      "buttons": {
+        "text": "#B8C0D9"
+      },
+      "panel": {
+        "background": "#161A2B",
+        "border": "#4A567D"
+      }
+    }
+  }
+}
