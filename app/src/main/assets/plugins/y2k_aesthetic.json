@@ -28,23 +28,23 @@
     "keys": {
       "*": {
         "material": "bevel",
-        "bevel": 1.5,
+        "bevel": 2.5,
         "background": {
-          "colors": ["#FFFFFF", "#DFE7F2", "#F4F7FC"],
+          "colors": ["#FFFFFF", "#BAC8DF", "#F2F6FC"],
           "angle": 135
         },
         "pressedBackground": {
-          "colors": ["#CBD8EB", "#E8EFF8"],
+          "colors": ["#A8BBE0", "#E8EFF8"],
           "angle": 135
         },
         "text": "#0F172A",
-        "border": "#94A8C7",
-        "borderWidth": 1,
-        "radius": 14,
-        "pressedRadius": 14,
-        "shadow": 3,
-        "shadowY": 2,
-        "shadowColor": "#290F172A",
+        "border": "#7A93BA",
+        "borderWidth": 1.25,
+        "radius": 16,
+        "pressedRadius": 16,
+        "shadow": 5,
+        "shadowY": 3,
+        "shadowColor": "#330F172A",
         "press": "scale",
         "pressScale": 0.96,
         "fontWeight": 700,

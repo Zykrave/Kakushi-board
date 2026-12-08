@@ -287,8 +287,8 @@ data class KeyboardSettings(
     val editBar: Boolean = false,
     /** Удержание кнопки панели функций: PIN — закрепить панель над подсказками | EDIT_BAR — панель редактирования. */
     val toolsLongPress: String = "PIN",
-    /** Размытие приложения под клавиатурой: THEME — как в оформлении | ON | OFF. По умолчанию выключено: оно греет телефон. */
-    val windowBlur: String = "OFF",
+    /** Размытие приложения под клавиатурой: THEME — как в оформлении | ON | OFF. */
+    val windowBlur: String = "THEME",
     /** Сила размытия, dp. */
     val windowBlurDp: Float = 32f,
     val swipeDownHide: Boolean = true,            // свайп вниз по строке подсказок закрывает клавиатуру
@@ -675,7 +675,7 @@ object KeyboardPrefs {
             globeLongPress = p.getString("globe_long_press", "LANGUAGES") ?: "LANGUAGES",
             editBar = p.getBoolean("edit_bar", false),
             toolsLongPress = p.getString("tools_long_press", "PIN") ?: "PIN",
-            windowBlur = p.getString("window_blur", "OFF") ?: "OFF",
+            windowBlur = p.getString("window_blur", "THEME") ?: "THEME",
             windowBlurDp = p.getFloat("window_blur_dp", 32f).coerceIn(4f, 100f),
             backspaceSwipe = p.getBoolean("backspace_swipe", true),
             fastBackspaceRepeat = p.getBoolean("fast_backspace_repeat", true),

@@ -30,7 +30,7 @@
     "keys": {
       "*": {
         "material": "bevel",
-        "bevel": 2.5,
+        "bevel": 3.0,
         "background": "#F7F5EB",
         "pressedBackground": "#E0DDD0",
         "text": "#1E1B24",

@@ -14,8 +14,8 @@
         ],
         "angle": 90
       },
-      "windowBlur": 36,
-      "blurTint": "#99EEF1F6",
+      "windowBlur": 42,
+      "blurTint": "#3DEEF1F6",
       "edge": "#668A93A8",
       "trail": "#992F6BFF",
       "corner": 28,
@@ -47,14 +47,15 @@
       "*": {
         "material": "glass",
         "glass": {
-          "blur": 16,
-          "refraction": 0.5,
-          "dispersion": 0.08,
-          "highlight": 0.75,
-          "rim": 0.8,
-          "tint": "#8CFFFFFF",
-          "grain": 0.06,
-          "frost": 0.2
+          "blur": 18,
+          "refraction": 0.78,
+          "dispersion": 0.22,
+          "highlight": 0.92,
+          "rim": 0.92,
+          "tint": "#48FFFFFF",
+          "grain": 0.02,
+          "frost": 0.08,
+          "liquid": 1.0
         },
         "pressedBackground": "#FFFFFF",
         "shadow": 5,
@@ -66,14 +67,15 @@
       },
       "func": {
         "glass": {
-          "blur": 16,
-          "refraction": 0.5,
-          "dispersion": 0.08,
-          "highlight": 0.6,
-          "rim": 0.7,
-          "frost": 0.2,
-          "tint": "#59FFFFFF",
-          "grain": 0.06
+          "blur": 18,
+          "refraction": 0.78,
+          "dispersion": 0.22,
+          "highlight": 0.78,
+          "rim": 0.82,
+          "frost": 0.08,
+          "tint": "#2EFFFFFF",
+          "grain": 0.02,
+          "liquid": 1.0
         }
       },
       "enter": {
@@ -133,7 +135,7 @@
           ],
           "angle": 90
         },
-        "blurTint": "#8C10131C",
+        "blurTint": "#4D10131C",
         "edge": "#66FFFFFF",
         "trail": "#CCFFFFFF",
         "orbs": [
@@ -163,28 +165,30 @@
       "keys": {
         "*": {
           "glass": {
-            "blur": 16,
-            "refraction": 0.55,
-            "dispersion": 0.1,
-            "highlight": 0.55,
-            "rim": 0.65,
+            "blur": 18,
+            "refraction": 0.82,
+            "dispersion": 0.24,
+            "highlight": 0.85,
+            "rim": 0.88,
             "tint": "#24FFFFFF",
-            "grain": 0.22,
-            "frost": 0.3
+            "grain": 0.04,
+            "frost": 0.12,
+            "liquid": 1.0
           },
           "pressedBackground": "#73FFFFFF",
           "shadowColor": "#59000000"
         },
         "func": {
           "glass": {
-            "blur": 16,
-            "refraction": 0.55,
-            "dispersion": 0.1,
-            "highlight": 0.45,
-            "rim": 0.55,
-            "frost": 0.3,
+            "blur": 18,
+            "refraction": 0.82,
+            "dispersion": 0.24,
+            "highlight": 0.72,
+            "rim": 0.78,
+            "frost": 0.12,
             "tint": "#14FFFFFF",
-            "grain": 0.22
+            "grain": 0.04,
+            "liquid": 1.0
           }
         }
       },

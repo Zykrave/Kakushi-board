@@ -28,14 +28,17 @@
         "background": "#FFFFFF",
         "pressedBackground": "#EFE8D9",
         "text": "#141210",
-        "border": "#D1C0A1",
-        "borderWidth": 0.75,
+        "border": "#C4A874",
+        "borderWidth": 1.25,
         "radius": 8,
         "pressedRadius": 8,
+        "shadow": 4,
+        "shadowY": 2,
+        "shadowColor": "#1F141210",
         "press": "scale",
         "pressScale": 0.97,
         "fontWeight": 600,
-        "fontScale": 1.06,
+        "fontScale": 1.14,
         "hideHint": false
       },
       "func": {
@@ -99,7 +102,7 @@
           "background": "#161412",
           "pressedBackground": "#24201C",
           "text": "#F7F2E8",
-          "border": "#59482B"
+          "border": "#8F723B"
         },
         "func": {
           "background": "#1E1B18",

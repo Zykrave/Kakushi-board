@@ -93,8 +93,8 @@
       "keyboard": {
         "background": {
           "pattern": "scanlines",
-          "colors": ["#080C0E", "#10191E"],
-          "cell": 4
+          "colors": ["#060A0C", "#132229"],
+          "cell": 3
         },
         "trail": "#00FF9D"
       },
@@ -112,13 +112,16 @@
           "background": "#10181D",
           "pressedBackground": "#1A2932",
           "text": "#DDFEF0",
-          "border": "#225444"
+          "border": "#00CC7E",
+          "borderWidth": 1.25,
+          "glow": "#4000FF9D"
         },
         "func": {
           "background": "#152228",
           "pressedBackground": "#1E333B",
           "text": "#7FFFD4",
-          "border": "#2A6B56"
+          "border": "#00E5FF",
+          "glow": "#3300E5FF"
         },
         "space": {
           "background": "#10181D",

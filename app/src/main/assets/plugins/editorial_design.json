@@ -10,8 +10,8 @@
     "keyboard": {
       "background": {
         "pattern": "stripes",
-        "colors": ["#F7F3EC", "#EAE2D3"],
-        "cell": 7,
+        "colors": ["#F7F3EC", "#DFD3BE"],
+        "cell": 6,
         "seed": 1
       },
       "font": "editorial",
@@ -33,14 +33,14 @@
         "background": "#FCF9F3",
         "pressedBackground": "#EDE5D7",
         "text": "#1D1916",
-        "border": "#D8CEBD",
-        "borderWidth": 0.75,
-        "radius": 4,
-        "pressedRadius": 4,
+        "border": "#CFC2AC",
+        "borderWidth": 1,
+        "radius": 2,
+        "pressedRadius": 2,
         "press": "scale",
         "pressScale": 0.97,
-        "fontWeight": 500,
-        "fontScale": 1.04,
+        "fontWeight": 600,
+        "fontScale": 1.12,
         "hideHint": false
       },
       "func": {

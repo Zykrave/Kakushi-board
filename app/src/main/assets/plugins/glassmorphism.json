@@ -12,8 +12,12 @@
         "colors": ["#D7E3F4", "#E5DDF2"],
         "angle": 135
       },
-      "windowBlur": 24,
-      "blurTint": "#B8E4ECF7",
+      "orbs": [
+        { "color": "#5560A5FA", "x": 0.2, "y": 0.25, "r": 0.5 },
+        { "color": "#55C084FC", "x": 0.8, "y": 0.75, "r": 0.5 }
+      ],
+      "windowBlur": 28,
+      "blurTint": "#52DCE5F3",
       "font": "sans",
       "corner": 24,
       "trail": "#2B59C3"
@@ -30,22 +34,23 @@
     "keys": {
       "*": {
         "material": "glass",
-        "background": "#B8FFFFFF",
-        "pressedBackground": "#E0FFFFFF",
+        "background": "#80FFFFFF",
+        "pressedBackground": "#CCFFFFFF",
         "text": "#131C2E",
-        "border": "#CCFFFFFF",
-        "borderWidth": 1,
+        "border": "#E6FFFFFF",
+        "borderWidth": 1.25,
         "radius": 14,
         "pressedRadius": 14,
         "glass": {
-          "blur": 16,
-          "frost": 0.78,
-          "grain": 0.22,
+          "blur": 18,
+          "frost": 0.82,
+          "grain": 0.25,
           "refraction": 0.0,
           "dispersion": 0.0,
           "highlight": 0.22,
-          "rim": 0.35,
-          "opacity": 0.88
+          "rim": 0.42,
+          "opacity": 0.78,
+          "tint": "#66FFFFFF"
         },
         "press": "scale",
         "pressScale": 0.97,
@@ -106,7 +111,11 @@
           "colors": ["#121826", "#1D182B"],
           "angle": 135
         },
-        "blurTint": "#B8141A26",
+        "orbs": [
+          { "color": "#443B82F6", "x": 0.2, "y": 0.25, "r": 0.5 },
+          { "color": "#44A855F7", "x": 0.8, "y": 0.75, "r": 0.5 }
+        ],
+        "blurTint": "#5E141A26",
         "trail": "#7CA6FF"
       },
       "colors": {

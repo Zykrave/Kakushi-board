@@ -25,20 +25,23 @@
     "keys": {
       "*": {
         "material": "solid",
-        "background": "#FAF8FE",
-        "pressedBackground": "#E9E4F5",
+        "background": {
+          "colors": ["#FFFFFF", "#E7E1F5"],
+          "angle": 135
+        },
+        "pressedBackground": "#DFD8F0",
         "text": "#231F33",
         "border": "#FFFFFF",
-        "borderWidth": 1,
-        "radius": 18,
+        "borderWidth": 1.5,
+        "radius": 20,
         "pressedRadius": 16,
-        "shadow": 8,
-        "shadowY": 4,
-        "shadowColor": "#24231F33",
-        "innerShadow": 6,
-        "innerShadowX": 2,
-        "innerShadowY": 3,
-        "innerShadowColor": "#26231F33",
+        "shadow": 12,
+        "shadowY": 6,
+        "shadowColor": "#33231F33",
+        "innerShadow": 10,
+        "innerShadowX": 3,
+        "innerShadowY": 4,
+        "innerShadowColor": "#36231F33",
         "press": "scale",
         "pressScale": 0.94,
         "fontWeight": 600,
@@ -109,12 +112,15 @@
       },
       "keys": {
         "*": {
-          "background": "#2C273B",
+          "background": {
+            "colors": ["#36304A", "#242033"],
+            "angle": 135
+          },
           "pressedBackground": "#3A344E",
           "text": "#F3F0FA",
-          "border": "#423B58",
-          "shadowColor": "#66000000",
-          "innerShadowColor": "#4D000000"
+          "border": "#52496E",
+          "shadowColor": "#80000000",
+          "innerShadowColor": "#66000000"
         },
         "func": {
           "background": "#363048",

@@ -13,8 +13,8 @@
         "angle": 135
       },
       "orbs": [
-        { "color": "#55B8D8FF", "x": 0.25, "y": 0.25, "r": 0.5 },
-        { "color": "#55E2B8FF", "x": 0.78, "y": 0.75, "r": 0.5 }
+        { "color": "#7793C5FD", "x": 0.22, "y": 0.25, "r": 0.55 },
+        { "color": "#77D8B4FE", "x": 0.8, "y": 0.75, "r": 0.55 }
       ],
       "font": "sans",
       "corner": 28,
@@ -32,17 +32,17 @@
     "keys": {
       "*": {
         "material": "solid",
-        "background": "#DEFFFFFF",
+        "background": "#C4FFFFFF",
         "pressedBackground": "#FFFFFFFF",
         "text": "#1F2238",
-        "border": "#B8FFFFFF",
-        "borderWidth": 1,
-        "radius": 16,
-        "pressedRadius": 18,
-        "shadow": 5,
-        "shadowY": 2,
-        "shadowColor": "#1A5E6CE0",
-        "glow": "#33A5B4FC",
+        "border": "#E6FFFFFF",
+        "borderWidth": 1.25,
+        "radius": 18,
+        "pressedRadius": 20,
+        "shadow": 8,
+        "shadowY": 3,
+        "shadowColor": "#245E6CE0",
+        "glow": "#55A5B4FC",
         "press": "scale",
         "pressScale": 0.96,
         "fontWeight": 400,

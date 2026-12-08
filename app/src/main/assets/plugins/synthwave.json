@@ -93,12 +93,13 @@
     "dark": {
       "keyboard": {
         "background": {
-          "colors": ["#140726", "#2B093D", "#5E114F"],
-          "angle": 90
+          "pattern": "grid",
+          "colors": ["#140726", "#421059"],
+          "cell": 7
         },
         "orbs": [
-          { "color": "#4D00E5FF", "x": 0.2, "y": 0.25, "r": 0.45 },
-          { "color": "#55FF2A85", "x": 0.8, "y": 0.8, "r": 0.5 }
+          { "color": "#6600E5FF", "x": 0.2, "y": 0.25, "r": 0.48 },
+          { "color": "#66FF2A85", "x": 0.8, "y": 0.8, "r": 0.52 }
         ],
         "trail": "#00E5FF"
       },
@@ -113,19 +114,19 @@
       },
       "keys": {
         "*": {
-          "background": "#CC210E3A",
+          "background": "#D91C0B33",
           "pressedBackground": "#FF3B1966",
           "text": "#FDF2FA",
-          "border": "#88FF2A85",
-          "borderWidth": 1,
-          "glow": "#44FF2A85"
+          "border": "#CCFF2A85",
+          "borderWidth": 1.35,
+          "glow": "#66FF2A85"
         },
         "func": {
-          "background": "#CC2C124D",
+          "background": "#D9260F45",
           "pressedBackground": "#FF451F75",
           "text": "#70F3FF",
-          "border": "#8800E5FF",
-          "glow": "#4400E5FF"
+          "border": "#CC00E5FF",
+          "glow": "#6600E5FF"
         },
         "space": {
           "background": "#CC210E3A",

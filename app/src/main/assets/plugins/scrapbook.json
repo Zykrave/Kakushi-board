@@ -33,17 +33,17 @@
         "background": "#FFFDF7",
         "pressedBackground": "#F0E6D4",
         "text": "#2A211B",
-        "border": "#D9CCB4",
-        "borderWidth": 1,
+        "border": "#C9B99B",
+        "borderWidth": 1.25,
         "radius": 6,
         "pressedRadius": 6,
-        "shadow": 2,
-        "shadowY": 1.5,
-        "shadowColor": "#1F2A211B",
+        "shadow": 4,
+        "shadowY": 2.5,
+        "shadowColor": "#292A211B",
         "press": "scale",
         "pressScale": 0.96,
         "fontWeight": 600,
-        "fontScale": 1.14,
+        "fontScale": 1.2,
         "hideHint": false
       },
       "digit": {
@@ -56,7 +56,8 @@
         "background": "#F6DDD0",
         "pressedBackground": "#EBC6B4",
         "text": "#3B241A",
-        "border": "#E0BEAD"
+        "border": "#C98D73",
+        "borderStyle": "dashed"
       },
       "mode": {
         "background": "#E3E6F7",
