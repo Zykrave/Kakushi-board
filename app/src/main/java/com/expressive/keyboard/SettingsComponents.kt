@@ -143,6 +143,36 @@ import kotlin.math.sqrt
 // ============================================================================
 
 @Composable
+internal fun CreamInkBrushStroke(modifier: Modifier = Modifier, width: Dp = 44.dp) {
+    val accent = LocalCreamInk.current.accent
+    Canvas(modifier.width(width).height(6.dp)) {
+        val w = size.width
+        val h = size.height
+        val path = Path().apply {
+            moveTo(0f, h * 0.62f)
+            cubicTo(w * 0.25f, h * 0.28f, w * 0.65f, h * 0.18f, w, h * 0.48f)
+            cubicTo(w * 0.68f, h * 0.56f, w * 0.28f, h * 0.78f, 0f, h * 0.92f)
+            close()
+        }
+        drawPath(path, accent.copy(alpha = 0.85f))
+    }
+}
+
+@Composable
+internal fun CreamInkSectionHeader(title: String, modifier: Modifier = Modifier) {
+    val ink = LocalCreamInk.current
+    Column(modifier.padding(start = 4.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Text(
+            tr(title),
+            style = MaterialTheme.typography.titleSmall.copy(letterSpacing = 0.2.sp),
+            fontWeight = FontWeight.ExtraBold,
+            color = ink.text
+        )
+        CreamInkBrushStroke()
+    }
+}
+
+@Composable
 internal fun HeroCard(
     spec: WavySpec,
     imeEnabled: Boolean,
@@ -152,6 +182,7 @@ internal fun HeroCard(
     onSelect: () -> Unit,
     onMic: () -> Unit
 ) {
+    val ink = LocalCreamInk.current
     val cs = MaterialTheme.colorScheme
     val ready = imeEnabled && imeSelected
     // вращаем «печеньку», только пока клавиатура не настроена — привлекает внимание и не тратит кадры потом
@@ -160,32 +191,35 @@ internal fun HeroCard(
         if (!ready) while (true) rotation.animateTo(rotation.value + 360f, tween(16000, easing = LinearEasing))
         else rotation.animateTo(rotation.value + 45f, spring(dampingRatio = 0.5f, stiffness = 120f))
     }
-    val container by animateColorAsState(if (ready) cs.primaryContainer else cs.tertiaryContainer, label = "heroBg")
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(container).padding(20.dp),
+        Modifier.fillMaxWidth()
+            .clip(RoundedCornerShape(28.dp))
+            .background(ink.card)
+            .border(1.dp, ink.hairline, RoundedCornerShape(28.dp))
+            .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Box(
-                Modifier.size(84.dp).wavyBackground(spec, if (ready) cs.primary else cs.tertiary) { rotation.value % 360f },
+                Modifier.size(80.dp).wavyBackground(spec, if (ready) cs.primary else cs.primaryContainer) { rotation.value % 360f },
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     if (ready) Icons.Rounded.Check else Icons.Rounded.Keyboard, null,
-                    tint = if (ready) cs.onPrimary else cs.onTertiary, modifier = Modifier.size(38.dp)
+                    tint = if (ready) cs.onPrimary else cs.onPrimaryContainer, modifier = Modifier.size(36.dp)
                 )
             }
-            Column(Modifier.weight(1f)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
                     tr(if (ready) "Всё готово" else "Почти готово"),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.ExtraBold,
-                    color = if (ready) cs.onPrimaryContainer else cs.onTertiaryContainer
+                    color = ink.text
                 )
                 Text(
                     tr(if (ready) "Клавиатура включена и выбрана" else "Включите клавиатуру и выберите её по умолчанию"),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = (if (ready) cs.onPrimaryContainer else cs.onTertiaryContainer).copy(alpha = 0.8f)
+                    color = ink.muted
                 )
             }
         }
@@ -194,7 +228,7 @@ internal fun HeroCard(
             enter = expandVertically(spring(dampingRatio = 0.8f, stiffness = 400f)) + fadeIn(),
             exit = shrinkVertically(spring(dampingRatio = 0.9f, stiffness = 400f)) + fadeOut()
         ) {
-            Column(Modifier.clip(RoundedCornerShape(24.dp)), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Column(Modifier.clip(RoundedCornerShape(16.dp)), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 // следующий шаг — тот, что ещё не сделан первым: только он залит цветом
                 val next = when { !imeEnabled -> 1; !imeSelected -> 2; !micGranted -> 3; else -> 0 }
                 StepRow(1, "Включить в системе", imeEnabled, "Включить", next == 1, ready, onEnable)
@@ -208,26 +242,26 @@ internal fun HeroCard(
 @Composable
 internal fun StepRow(n: Int, title: String, done: Boolean, action: String, isNext: Boolean, ready: Boolean, onClick: () -> Unit) {
     val cs = MaterialTheme.colorScheme
-    // строки — светлее карточки того же оттенка, а не серые плашки поверх цветного фона
-    val accent = if (ready) cs.primary else cs.tertiary
-    val onAccent = if (ready) cs.onPrimary else cs.onTertiary
-    val text = if (ready) cs.onPrimaryContainer else cs.onTertiaryContainer
+    val ink = LocalCreamInk.current
+    val accent = cs.primary
+    val onAccent = cs.onPrimary
+    val text = ink.text
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp)).background(text.copy(alpha = 0.07f))
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).background(ink.surface)
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Box(
-            Modifier.size(32.dp).clip(CircleShape).background(if (done) accent else accent.copy(alpha = 0.16f)),
+            Modifier.size(32.dp).clip(CircleShape).background(if (done) accent else cs.primaryContainer),
             contentAlignment = Alignment.Center
         ) {
             if (done) Icon(Icons.Rounded.Check, null, tint = onAccent, modifier = Modifier.size(18.dp))
-            else Text("$n", color = text, fontWeight = FontWeight.ExtraBold)
+            else Text("$n", color = cs.onPrimaryContainer, fontWeight = FontWeight.ExtraBold)
         }
         Text(
             tr(title), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold,
-            color = if (done) text.copy(alpha = 0.6f) else text
+            color = if (done) ink.muted else text
         )
         if (!done) {
             // главный шаг — залитая кнопка, остальные — тональные: сразу видно, что нажать
@@ -237,7 +271,7 @@ internal fun StepRow(n: Int, title: String, done: Boolean, action: String, isNex
             ) { Text(tr(action), fontWeight = FontWeight.Bold) }
             else FilledTonalButton(
                 onClick = onClick, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                colors = ButtonDefaults.filledTonalButtonColors(containerColor = accent.copy(alpha = 0.16f), contentColor = text)
+                colors = ButtonDefaults.filledTonalButtonColors(containerColor = cs.primaryContainer, contentColor = cs.onPrimaryContainer)
             ) { Text(tr(action), fontWeight = FontWeight.Bold) }
         }
     }
@@ -256,23 +290,24 @@ internal fun PillField(
     /** Тональное поле (поиск) заметнее нейтрального (проба клавиатуры). */
     tonal: Boolean = false
 ) {
+    val ink = LocalCreamInk.current
     val cs = MaterialTheme.colorScheme
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val rest = if (tonal) cs.secondaryContainer else cs.surfaceContainerHighest
-    val bg by animateColorAsState(if (focused) cs.primaryContainer else rest, label = "pillBg")
-    val tint by animateColorAsState(
-        if (focused) cs.onPrimaryContainer else if (tonal) cs.onSecondaryContainer else cs.onSurfaceVariant, label = "pillTint"
-    )
+    val bg by animateColorAsState(if (focused) ink.card else if (tonal) ink.surface else ink.card, label = "pillBg")
+    val border by animateColorAsState(if (focused) ink.accent else ink.hairline, label = "pillBorder")
+    val tint by animateColorAsState(if (focused) ink.accent else ink.muted, label = "pillTint")
     TextField(
         value = value,
         onValueChange = onValueChange,
         // многострочная проба клавиатуры не растёт бесконечно: после пары строк текст прокручивается внутри,
         // а поле остаётся той же «таблеткой», а не вытягивается в овал
-        modifier = modifier.fillMaxWidth().then(
-            if (singleLine) Modifier.heightIn(min = 56.dp)
-            else Modifier.heightIn(min = 56.dp, max = 112.dp)
-        ),
+        modifier = modifier.fillMaxWidth()
+            .border(1.dp, border, RoundedCornerShape(28.dp))
+            .then(
+                if (singleLine) Modifier.heightIn(min = 48.dp)
+                else Modifier.heightIn(min = 48.dp, max = 112.dp)
+            ),
         shape = RoundedCornerShape(28.dp),
         singleLine = singleLine,
         interactionSource = interaction,
@@ -292,22 +327,20 @@ internal fun PillField(
     )
 }
 
-/** Группа в стиле Android 16: общие крупные скругления снаружи, мелкие между пунктами. */
+/** Группа в стиле Cream Ink: карточка с тонкой границей и фирменным штрихом под заголовком. */
 @Composable
 internal fun SettingsSection(title: String?, content: @Composable ColumnScope.() -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    val ink = LocalCreamInk.current
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (title != null) {
-            Text(
-                tr(title),
-                modifier = Modifier.padding(start = 16.dp),
-                style = MaterialTheme.typography.titleSmall.copy(letterSpacing = 0.15.sp),
-                fontWeight = FontWeight.ExtraBold,
-                color = MaterialTheme.colorScheme.primary
-            )
+            CreamInkSectionHeader(title)
         }
         Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            Modifier.fillMaxWidth()
+                .clip(RoundedCornerShape(16.dp))
+                .background(ink.hairline)
+                .border(1.dp, ink.hairline, RoundedCornerShape(16.dp)),
+            verticalArrangement = Arrangement.spacedBy(1.dp),
             content = content
         )
     }
@@ -322,13 +355,16 @@ internal fun Modifier.roundedLayer(radius: () -> androidx.compose.ui.unit.Dp): M
 /** Пункт группы: при нажатии углы «набухают» — морфинг формы M3 Expressive. */
 @Composable
 internal fun GroupItem(onClick: (() -> Unit)? = null, content: @Composable () -> Unit) {
+    val ink = LocalCreamInk.current
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    // внутренние углы 4 dp — спецификация списков M3; при нажатии углы «набухают»
-    val corner = animateDpAsState(if (pressed) 22.dp else 4.dp, spring(dampingRatio = 0.6f, stiffness = 700f), label = "itemCorner")
+    val corner = animateDpAsState(if (pressed) 12.dp else 2.dp, spring(dampingRatio = 0.6f, stiffness = 700f), label = "itemCorner")
     // угол читается только в слое: пока он «набухает», пункт не перекомпоновывается заново на каждом кадре
     Box(
-        Modifier.fillMaxWidth().roundedLayer { corner.value }.background(MaterialTheme.colorScheme.surfaceBright)
+        Modifier.fillMaxWidth()
+            .then(if (onClick != null) Modifier.heightIn(min = 48.dp) else Modifier)
+            .roundedLayer { corner.value }
+            .background(ink.card)
             .then(
                 if (onClick != null) Modifier.clickable(interactionSource = interaction, indication = LocalIndication.current, onClick = onClick)
                 else Modifier
@@ -579,22 +615,19 @@ internal fun StylePreview(settings: KeyboardSettings, spec: WavySpec) {
 @Composable
 internal fun CategoryTile(page: SettingsPage, index: Int, selected: Boolean, expressive: Boolean, subtitle: String = page.subtitle, onClick: () -> Unit) {
     val cs = MaterialTheme.colorScheme
-    val (bg, fg) = when (index % 3) {
-        0 -> cs.primaryContainer to cs.onPrimaryContainer
-        1 -> cs.secondaryContainer to cs.onSecondaryContainer
-        else -> cs.tertiaryContainer to cs.onTertiaryContainer
-    }
+    val ink = LocalCreamInk.current
+    val bg = cs.primaryContainer
+    val fg = cs.onPrimaryContainer
     val spec = remember(page, expressive) { if (expressive) WavySpec.of(page.shape) else WavySpec.Circle }
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val rot by animateFloatAsState(if (pressed) 40f else 0f, spring(dampingRatio = 0.5f, stiffness = 300f), label = "tileRot")
-    // выбранный пункт (две панели на планшете) — primaryContainer и 16 dp на всех углах, как в спецификации списков M3
-    val corner = animateDpAsState(if (pressed) 22.dp else if (selected) 16.dp else 4.dp, spring(dampingRatio = 0.6f, stiffness = 700f), label = "tileCorner")
-    val tileBg = androidx.compose.animation.animateColorAsState(if (selected) cs.primaryContainer else cs.surfaceBright, label = "tileBg")
+    val corner = animateDpAsState(if (pressed) 12.dp else if (selected) 16.dp else 2.dp, spring(dampingRatio = 0.6f, stiffness = 700f), label = "tileCorner")
+    val tileBg = androidx.compose.animation.animateColorAsState(if (selected) cs.primaryContainer else ink.card, label = "tileBg")
     Row(
-        Modifier.fillMaxWidth().roundedLayer { corner.value }.drawBehind { drawRect(tileBg.value) }
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).roundedLayer { corner.value }.drawBehind { drawRect(tileBg.value) }
             .clickable(interactionSource = interaction, indication = LocalIndication.current, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 15.dp),
+            .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
@@ -808,18 +841,22 @@ internal fun TextInputDialog(title: String, initial: String, hint: String, onDis
 @Composable
 internal fun InfoCard(icon: ImageVector, text: String) {
     val cs = MaterialTheme.colorScheme
+    val ink = LocalCreamInk.current
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(cs.secondaryContainer.copy(alpha = 0.75f))
+        Modifier.fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(ink.card)
+            .border(1.dp, ink.hairline, RoundedCornerShape(16.dp))
             .padding(horizontal = 16.dp, vertical = 14.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
-            Modifier.size(36.dp).clip(CircleShape).background(cs.secondary.copy(alpha = 0.16f)),
+            Modifier.size(36.dp).clip(CircleShape).background(cs.primaryContainer),
             contentAlignment = Alignment.Center
         ) {
-            Icon(icon, null, tint = cs.onSecondaryContainer, modifier = Modifier.size(20.dp))
+            Icon(icon, null, tint = cs.onPrimaryContainer, modifier = Modifier.size(20.dp))
         }
-        Text(tr(text), style = MaterialTheme.typography.bodyMedium, color = cs.onSecondaryContainer)
+        Text(tr(text), style = MaterialTheme.typography.bodyMedium, color = ink.text)
     }
 }

@@ -177,9 +177,10 @@ fun OnboardingScreen(settings: KeyboardSettings, onFinish: () -> Unit) {
         val sp = KeyboardPrefs.prefs(context)
         if (!sp.contains("toolbar_hidden")) KeyboardPrefs.edit(context) { putString("toolbar_hidden", ONB_EXTRAS.joinToString(",") { it.first }) }
     }
-    Scaffold(containerColor = cs.surfaceContainer) { padding ->
+    val ink = LocalCreamInk.current
+    Scaffold(containerColor = ink.background) { padding ->
         Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
-            Column(Modifier.fillMaxSize().widthIn(max = 720.dp).padding(horizontal = 20.dp)) {
+            Column(Modifier.fillMaxSize().widthIn(max = 720.dp).padding(horizontal = 24.dp)) {
                 Spacer(Modifier.height(12.dp))
                 if (step != OnbStep.WELCOME) {
                     val progress by animateFloatAsState(
@@ -201,7 +202,7 @@ fun OnboardingScreen(settings: KeyboardSettings, onFinish: () -> Unit) {
                 ) { s ->
                     Column(
                         Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(20.dp)
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         Spacer(Modifier.height(8.dp))
                         when (s) {
@@ -257,9 +258,11 @@ private fun StepBadge(icon: ImageVector, preset: ExpressiveShapePreset, settings
 
 @Composable
 private fun StepTitle(title: String, subtitle: String) {
+    val ink = LocalCreamInk.current
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(tr(title), style = MaterialTheme.typography.headlineLargeEmphasized, color = MaterialTheme.colorScheme.onSurface)
-        Text(tr(subtitle), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(tr(title), style = MaterialTheme.typography.headlineLargeEmphasized, color = ink.text)
+        CreamInkBrushStroke()
+        Text(tr(subtitle), style = MaterialTheme.typography.bodyLarge, color = ink.muted)
     }
 }
 
@@ -334,7 +337,13 @@ private fun OnbCheckItem(n: Int, title: String, subtitle: String, done: Boolean,
 private fun ThemeStep(settings: KeyboardSettings) {
     StepTitle("Какая тема?", "Нажмите на карточку — клавиатура сразу перекрасится.")
     SettingsSection(null) { ThemeModeItem(settings) }
-    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surfaceBright)) {
+    val ink = LocalCreamInk.current
+    Box(
+        Modifier.fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(ink.card)
+            .border(1.dp, ink.hairline, RoundedCornerShape(16.dp))
+    ) {
         DesignPicker(settings)
     }
 }

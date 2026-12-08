@@ -286,7 +286,7 @@ internal fun importBackground(context: Context, uri: Uri, fileName: String = Key
 
 @Composable
 fun SettingsScreen(settings: KeyboardSettings) {
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainer)) {
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         SettingsNavigation(settings)
     }
 }
@@ -372,12 +372,13 @@ private fun SettingsPageScaffold(
     val showBottomBar = home && !settings.classicSettingsUi
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val cs = MaterialTheme.colorScheme
+    val ink = LocalCreamInk.current
     var testText by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
     val showTest = page in setOf(SettingsPage.SIZE, SettingsPage.KEYS, SettingsPage.FONT, SettingsPage.LAYOUT, SettingsPage.LANGUAGES,
         SettingsPage.GESTURES, SettingsPage.TYPING, SettingsPage.FEEDBACK, SettingsPage.ANIMATIONS)
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = cs.surfaceContainer,
+        containerColor = ink.background,
         bottomBar = { if (showBottomBar) SettingsTabBar(section, settings, onSection) },
         topBar = {
             TopAppBar(
@@ -423,12 +424,12 @@ private fun SettingsPageScaffold(
         Box(Modifier.fillMaxSize()) {
             Column(
                 modifier = Modifier.fillMaxSize()
-                    .settingsEdgeBlur(top = topBlur, bottom = bottomBlur, tint = cs.surfaceContainer)
+                    .settingsEdgeBlur(top = topBlur, bottom = bottomBlur, tint = ink.background)
                     .verticalScroll(androidx.compose.runtime.key(if (home) (if (settings.classicSettingsUi) "classic" else section) else page) { rememberScrollState() })
                     .padding(top = if (showTest) topBarPad + 72.dp else topBarPad)
                     .then(if (showBottomBar) Modifier.padding(bottom = padding.calculateBottomPadding()) else Modifier.navigationBarsPadding())
-                    .padding(horizontal = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(20.dp)
+                    .padding(horizontal = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 Spacer(Modifier.height(4.dp))
                 when (page) {
@@ -472,12 +473,12 @@ private fun SettingsPageScaffold(
                 Surface(
                     modifier = Modifier.align(Alignment.TopCenter)
                         .fillMaxWidth()
-                        .padding(top = topBarPad + 4.dp, start = 16.dp, end = 16.dp),
+                        .padding(top = topBarPad + 4.dp, start = 24.dp, end = 24.dp),
                     shape = RoundedCornerShape(28.dp),
-                    color = cs.surfaceContainerHighest,
-                    shadowElevation = 6.dp,
-                    tonalElevation = 2.dp,
-                    border = BorderStroke(1.dp, cs.outlineVariant.copy(alpha = 0.24f))
+                    color = ink.card,
+                    shadowElevation = 2.dp,
+                    tonalElevation = 0.dp,
+                    border = BorderStroke(1.dp, ink.hairline)
                 ) {
                     PillField(
                         testText, { testText = it }, "Проверьте клавиатуру здесь…", Icons.Rounded.Keyboard,
@@ -604,10 +605,12 @@ private fun HomePage(settings: KeyboardSettings, onNavigate: (SettingsPage) -> U
 @Composable
 internal fun PreviewSection(settings: KeyboardSettings) {
     val skin = PluginRepository.skinPlugin(settings)?.skin
+    val ink = LocalCreamInk.current
     Surface(
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        tonalElevation = 1.dp,
+        shape = RoundedCornerShape(16.dp),
+        color = ink.card,
+        border = BorderStroke(1.dp, ink.hairline),
+        tonalElevation = 0.dp,
         modifier = Modifier.fillMaxWidth()
     ) {
         SkinMiniPreview(
@@ -619,7 +622,7 @@ internal fun PreviewSection(settings: KeyboardSettings) {
                 .padding(8.dp),
             interactive = true,
             showHeader = settings.showHeader,
-            clipShape = RoundedCornerShape(18.dp)
+            clipShape = RoundedCornerShape(12.dp)
         )
     }
 }
@@ -700,10 +703,11 @@ private fun SettingsTabBar(section: SettingsTab, settings: KeyboardSettings, onS
             onSection(it)
         }
     }
-    val pillBg = lerp(colors.surfaceContainerHigh, colors.secondaryContainer, 0.28f)
-    val pillBorder = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.24f))
+    val ink = LocalCreamInk.current
+    val pillBg = ink.card
+    val pillBorder = BorderStroke(1.dp, ink.hairline)
     Box(
-        Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp),
+        Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 24.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center
     ) {
         Row(
@@ -714,8 +718,8 @@ private fun SettingsTabBar(section: SettingsTab, settings: KeyboardSettings, onS
             Surface(
                 shape = CircleShape,
                 color = pillBg,
-                shadowElevation = 8.dp,
-                tonalElevation = 2.dp,
+                shadowElevation = 2.dp,
+                tonalElevation = 0.dp,
                 border = pillBorder
             ) {
                 Row(
@@ -888,11 +892,12 @@ internal fun AboutContent(
         runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
     }
     // Аккуратная карточка приложения и автора в стиле M3 Expressive (без «нейрослопных» заглушек)
+    val ink = LocalCreamInk.current
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        color = cs.surfaceBright,
-        border = BorderStroke(1.dp, cs.outlineVariant.copy(alpha = 0.24f))
+        shape = RoundedCornerShape(16.dp),
+        color = ink.card,
+        border = BorderStroke(1.dp, ink.hairline)
     ) {
         Column(
             Modifier.fillMaxWidth().padding(18.dp),

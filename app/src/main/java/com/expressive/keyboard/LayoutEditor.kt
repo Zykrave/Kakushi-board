@@ -658,7 +658,7 @@ private fun EditorKey(
     val bg by animateColorAsState(
         when {
             selected || dragged -> cs.primary
-            isTarget -> cs.tertiaryContainer
+            isTarget -> cs.primaryContainer
             service -> cs.secondaryContainer
             else -> cs.surfaceContainerHighest
         },
@@ -666,7 +666,7 @@ private fun EditorKey(
     )
     val fg = when {
         selected || dragged -> cs.onPrimary
-        isTarget -> cs.onTertiaryContainer
+        isTarget -> cs.onPrimaryContainer
         service -> cs.onSecondaryContainer
         else -> cs.onSurface
     }
@@ -705,7 +705,7 @@ private fun EditorKey(
             .then(if (dragged) Modifier.shadow(10.dp, RoundedCornerShape(10.dp)) else Modifier)
             .clip(RoundedCornerShape(10.dp))
             .background(bg)
-            .then(if (isTarget) Modifier.border(2.dp, cs.tertiary, RoundedCornerShape(10.dp)) else Modifier)
+            .then(if (isTarget) Modifier.border(2.dp, cs.primary, RoundedCornerShape(10.dp)) else Modifier)
             .pointerInput(slot.id) {
                 // клавиша летит дальше оттуда, где её отпустили: на новое место или обратно на своё
                 fun endDrag() {

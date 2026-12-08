@@ -676,10 +676,12 @@ private fun ThemeOptionsSections(plugin: KeyboardPlugin, settings: KeyboardSetti
         runCatching { ThemeOptions.build(plugin, plugin.skin!!, live, settings, dark) }.getOrNull()
     }
     if (settings.showKeyboardPreview) {
+        val ink = LocalCreamInk.current
         Surface(
-            shape = RoundedCornerShape(24.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
-            tonalElevation = 1.dp,
+            shape = RoundedCornerShape(16.dp),
+            color = ink.card,
+            border = BorderStroke(1.dp, ink.hairline),
+            tonalElevation = 0.dp,
             modifier = Modifier.fillMaxWidth()
         ) {
             SkinMiniPreview(
@@ -954,11 +956,12 @@ internal fun ThemeEditorPage(settings: KeyboardSettings, onNavigate: (SettingsPa
     var keyInput by remember { mutableStateOf(false) }
     var section by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("base") }
 
+    val ink = LocalCreamInk.current
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        color = cs.surfaceBright,
-        border = BorderStroke(1.dp, cs.outlineVariant.copy(alpha = 0.28f))
+        shape = RoundedCornerShape(16.dp),
+        color = ink.card,
+        border = BorderStroke(1.dp, ink.hairline)
     ) {
         Column {
             SkinMiniPreview(
