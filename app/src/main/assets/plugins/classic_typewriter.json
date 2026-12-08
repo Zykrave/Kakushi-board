@@ -1,0 +1,168 @@
+{
+  "id": "builtin.classic_typewriter",
+  "name": "Classic Typewriter",
+  "version": "1.0",
+  "author": "Kakushi-board",
+  "description": "Round vintage keycaps with metallic rims, Courier Prime type, and textured bond paper.",
+  "icon": "⌨️",
+  "enabledByDefault": false,
+  "skin": {
+    "keyboard": {
+      "background": {
+        "pattern": "grain",
+        "colors": ["#EFE8D8", "#E0D6C0", "#F7F2E6"],
+        "cell": 3,
+        "seed": 5
+      },
+      "font": "typewriter",
+      "corner": 16,
+      "trail": "#B83B2A"
+    },
+    "colors": {
+      "background": "#EFE8D8",
+      "key": "#FAF6EC",
+      "keyText": "#1C1815",
+      "func": "#E3DAC8",
+      "funcText": "#2E2822",
+      "accent": "#B83B2A",
+      "accentText": "#FFFFFF"
+    },
+    "keys": {
+      "*": {
+        "material": "solid",
+        "background": "#FAF6EC",
+        "pressedBackground": "#E6DEC9",
+        "text": "#1C1815",
+        "border": "#9C9386",
+        "borderWidth": 2,
+        "shape": "pill",
+        "radius": 32,
+        "pressedRadius": 32,
+        "shadow": 3,
+        "shadowY": 2,
+        "shadowColor": "#331C1815",
+        "press": "scale",
+        "pressScale": 0.93,
+        "fontWeight": 700,
+        "fontScale": 1.0,
+        "hideHint": false
+      },
+      "func": {
+        "background": "#E3DAC8",
+        "pressedBackground": "#D1C6B0",
+        "text": "#2E2822",
+        "border": "#8F8577"
+      },
+      "space": {
+        "shape": "pill",
+        "background": "#2A2520",
+        "pressedBackground": "#1C1815",
+        "text": "#FAF6EC",
+        "border": "#9C9386"
+      },
+      "enter": {
+        "background": "#B83B2A",
+        "pressedBackground": "#942B1D",
+        "text": "#FFFFFF",
+        "border": "#822518"
+      }
+    },
+    "popup": {
+      "radius": 20,
+      "background": "#FAF6EC",
+      "text": "#1C1815",
+      "border": "#9C9386",
+      "borderWidth": 2,
+      "pressedBackground": "#B83B2A",
+      "pressedText": "#FFFFFF",
+      "shadow": 6,
+      "shadowY": 2,
+      "shadowColor": "#331C1815"
+    },
+    "chips": {
+      "material": "solid",
+      "background": "#FAF6EC",
+      "border": "#9C9386",
+      "borderWidth": 1.5,
+      "radius": 20,
+      "text": "#1C1815"
+    },
+    "buttons": {
+      "material": "none",
+      "text": "#594F43"
+    },
+    "panel": {
+      "background": "#F5EFE1",
+      "border": "#9C9386",
+      "borderWidth": 1.5,
+      "radius": 16
+    },
+    "dark": {
+      "keyboard": {
+        "background": {
+          "pattern": "grain",
+          "colors": ["#181411", "#221D18", "#120F0D"],
+          "cell": 3,
+          "seed": 5
+        },
+        "trail": "#E05A47"
+      },
+      "colors": {
+        "background": "#181411",
+        "key": "#26211C",
+        "keyText": "#F5EFE2",
+        "func": "#302923",
+        "funcText": "#DFD4C0",
+        "accent": "#E05A47",
+        "accentText": "#1C0805"
+      },
+      "keys": {
+        "*": {
+          "background": "#26211C",
+          "pressedBackground": "#383028",
+          "text": "#F5EFE2",
+          "border": "#A8977A",
+          "shadowColor": "#77000000"
+        },
+        "func": {
+          "background": "#302923",
+          "pressedBackground": "#423830",
+          "text": "#DFD4C0",
+          "border": "#94846A"
+        },
+        "space": {
+          "background": "#1E1A16",
+          "pressedBackground": "#2C2620",
+          "text": "#F5EFE2",
+          "border": "#A8977A"
+        },
+        "enter": {
+          "background": "#E05A47",
+          "pressedBackground": "#C24736",
+          "text": "#1C0805",
+          "border": "#F28B7D"
+        }
+      },
+      "popup": {
+        "background": "#26211C",
+        "text": "#F5EFE2",
+        "border": "#A8977A",
+        "pressedBackground": "#E05A47",
+        "pressedText": "#1C0805",
+        "shadowColor": "#88000000"
+      },
+      "chips": {
+        "background": "#26211C",
+        "border": "#A8977A",
+        "text": "#F5EFE2"
+      },
+      "buttons": {
+        "text": "#B3A692"
+      },
+      "panel": {
+        "background": "#201B17",
+        "border": "#A8977A"
+      }
+    }
+  }
+}

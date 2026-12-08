@@ -1,0 +1,188 @@
+{
+  "id": "builtin.scrapbook",
+  "name": "Scrapbook",
+  "version": "1.0",
+  "author": "Kakushi-board",
+  "description": "Warm kraft paper backdrop with pastel washi-tape key accents and handwritten notes.",
+  "icon": "✂️",
+  "enabledByDefault": false,
+  "skin": {
+    "keyboard": {
+      "background": {
+        "pattern": "grain",
+        "colors": ["#F2E7D3", "#E4D5BA", "#F8F0E0"],
+        "cell": 4,
+        "seed": 23
+      },
+      "font": "sketch",
+      "corner": 18,
+      "trail": "#C9533C"
+    },
+    "colors": {
+      "background": "#F2E7D3",
+      "key": "#FFFDF7",
+      "keyText": "#2A211B",
+      "func": "#F6DDD0",
+      "funcText": "#3B241A",
+      "accent": "#C9533C",
+      "accentText": "#FFFFFF"
+    },
+    "keys": {
+      "*": {
+        "material": "solid",
+        "background": "#FFFDF7",
+        "pressedBackground": "#F0E6D4",
+        "text": "#2A211B",
+        "border": "#D9CCB4",
+        "borderWidth": 1,
+        "radius": 6,
+        "pressedRadius": 6,
+        "shadow": 2,
+        "shadowY": 1.5,
+        "shadowColor": "#1F2A211B",
+        "press": "scale",
+        "pressScale": 0.96,
+        "fontWeight": 600,
+        "fontScale": 1.14,
+        "hideHint": false
+      },
+      "digit": {
+        "background": "#DCEEE3",
+        "pressedBackground": "#C5E2D0",
+        "text": "#1C3326",
+        "border": "#B8D6C3"
+      },
+      "func": {
+        "background": "#F6DDD0",
+        "pressedBackground": "#EBC6B4",
+        "text": "#3B241A",
+        "border": "#E0BEAD"
+      },
+      "mode": {
+        "background": "#E3E6F7",
+        "pressedBackground": "#CDD3F0",
+        "text": "#212642",
+        "border": "#C5CBE8"
+      },
+      "space": {
+        "background": "#EDE0C8",
+        "pressedBackground": "#DFCEB0",
+        "text": "#2A211B"
+      },
+      "enter": {
+        "background": "#C9533C",
+        "pressedBackground": "#A8412D",
+        "text": "#FFFFFF",
+        "border": "#A8412D"
+      }
+    },
+    "popup": {
+      "radius": 10,
+      "background": "#FFFDF7",
+      "text": "#2A211B",
+      "border": "#C9533C",
+      "borderWidth": 1.25,
+      "pressedBackground": "#C9533C",
+      "pressedText": "#FFFFFF",
+      "shadow": 5,
+      "shadowY": 2,
+      "shadowColor": "#262A211B"
+    },
+    "chips": {
+      "material": "solid",
+      "background": "#FFFDF7",
+      "border": "#D9CCB4",
+      "borderWidth": 1,
+      "radius": 8,
+      "text": "#2A211B"
+    },
+    "buttons": {
+      "material": "none",
+      "text": "#635143"
+    },
+    "panel": {
+      "background": "#FAF4E8",
+      "border": "#D9CCB4",
+      "borderWidth": 1,
+      "radius": 18
+    },
+    "dark": {
+      "keyboard": {
+        "background": {
+          "pattern": "grain",
+          "colors": ["#211B16", "#2B231C", "#1A1511"],
+          "cell": 4,
+          "seed": 23
+        },
+        "trail": "#EA7E66"
+      },
+      "colors": {
+        "background": "#211B16",
+        "key": "#302720",
+        "keyText": "#F7EFE2",
+        "func": "#3E2C24",
+        "funcText": "#F7DCD0",
+        "accent": "#EA7E66",
+        "accentText": "#260B06"
+      },
+      "keys": {
+        "*": {
+          "background": "#302720",
+          "pressedBackground": "#40342B",
+          "text": "#F7EFE2",
+          "border": "#4A3C31",
+          "shadowColor": "#66000000"
+        },
+        "digit": {
+          "background": "#23362B",
+          "pressedBackground": "#2E4739",
+          "text": "#D8F0E1",
+          "border": "#365443"
+        },
+        "func": {
+          "background": "#3E2C24",
+          "pressedBackground": "#4F382E",
+          "text": "#F7DCD0",
+          "border": "#573E33"
+        },
+        "mode": {
+          "background": "#292D42",
+          "pressedBackground": "#363B57",
+          "text": "#DCE1F9",
+          "border": "#424869"
+        },
+        "space": {
+          "background": "#382E24",
+          "pressedBackground": "#473B2E",
+          "text": "#F7EFE2"
+        },
+        "enter": {
+          "background": "#EA7E66",
+          "pressedBackground": "#CF664F",
+          "text": "#260B06",
+          "border": "#F5A593"
+        }
+      },
+      "popup": {
+        "background": "#302720",
+        "text": "#F7EFE2",
+        "border": "#EA7E66",
+        "pressedBackground": "#EA7E66",
+        "pressedText": "#260B06",
+        "shadowColor": "#77000000"
+      },
+      "chips": {
+        "background": "#302720",
+        "border": "#4A3C31",
+        "text": "#F7EFE2"
+      },
+      "buttons": {
+        "text": "#C2B29F"
+      },
+      "panel": {
+        "background": "#28211B",
+        "border": "#4A3C31"
+      }
+    }
+  }
+}

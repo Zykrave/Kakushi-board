@@ -1,0 +1,157 @@
+{
+  "id": "builtin.pixel_art",
+  "name": "Pixel Art",
+  "version": "1.0",
+  "author": "Kakushi-board",
+  "description": "16-bit retro handheld palette with crisp beveled pixel keycaps and pixel typography.",
+  "icon": "👾",
+  "enabledByDefault": false,
+  "skin": {
+    "keyboard": {
+      "background": {
+        "pattern": "pixels",
+        "colors": ["#DFE6D5", "#D3DCC7", "#E6ECD9"],
+        "cell": 4,
+        "seed": 19
+      },
+      "font": "pixel",
+      "corner": 0,
+      "trail": "#9B2D6D"
+    },
+    "colors": {
+      "background": "#DFE6D5",
+      "key": "#F7F5EB",
+      "keyText": "#1E1B24",
+      "func": "#C7C4D8",
+      "funcText": "#1E1B24",
+      "accent": "#9B2D6D",
+      "accentText": "#FFFFFF"
+    },
+    "keys": {
+      "*": {
+        "material": "bevel",
+        "bevel": 2.5,
+        "background": "#F7F5EB",
+        "pressedBackground": "#E0DDD0",
+        "text": "#1E1B24",
+        "textShadow": "#40FFFFFF",
+        "border": "#4A4754",
+        "borderWidth": 1,
+        "radius": 0,
+        "pressedRadius": 0,
+        "press": "scale",
+        "pressScale": 0.96,
+        "fontWeight": 500,
+        "fontScale": 1.0,
+        "hideHint": false
+      },
+      "func": {
+        "background": "#C7C4D8",
+        "pressedBackground": "#B0ACC4",
+        "text": "#1E1B24"
+      },
+      "space": {
+        "background": "#F7F5EB",
+        "pressedBackground": "#E0DDD0"
+      },
+      "enter": {
+        "background": "#9B2D6D",
+        "pressedBackground": "#7D2157",
+        "text": "#FFFFFF",
+        "textShadow": "#55000000",
+        "border": "#5C153F"
+      }
+    },
+    "popup": {
+      "radius": 0,
+      "background": "#F7F5EB",
+      "text": "#1E1B24",
+      "border": "#4A4754",
+      "borderWidth": 2,
+      "pressedBackground": "#9B2D6D",
+      "pressedText": "#FFFFFF"
+    },
+    "chips": {
+      "material": "solid",
+      "background": "#F7F5EB",
+      "border": "#4A4754",
+      "borderWidth": 1.5,
+      "radius": 0,
+      "text": "#1E1B24"
+    },
+    "buttons": {
+      "material": "none",
+      "text": "#3A3645"
+    },
+    "panel": {
+      "background": "#EAECE2",
+      "border": "#4A4754",
+      "borderWidth": 2,
+      "radius": 0
+    },
+    "dark": {
+      "keyboard": {
+        "background": {
+          "pattern": "pixels",
+          "colors": ["#151324", "#1C1930", "#110F1E"],
+          "cell": 4,
+          "seed": 19
+        },
+        "trail": "#FF4F79"
+      },
+      "colors": {
+        "background": "#151324",
+        "key": "#272442",
+        "keyText": "#F7F4FF",
+        "func": "#373259",
+        "funcText": "#D9D4F2",
+        "accent": "#FF4F79",
+        "accentText": "#1C050D"
+      },
+      "keys": {
+        "*": {
+          "background": "#272442",
+          "pressedBackground": "#353159",
+          "text": "#F7F4FF",
+          "textShadow": "#88000000",
+          "border": "#575085"
+        },
+        "func": {
+          "background": "#373259",
+          "pressedBackground": "#474173",
+          "text": "#D9D4F2"
+        },
+        "space": {
+          "background": "#272442",
+          "pressedBackground": "#353159"
+        },
+        "enter": {
+          "background": "#FF4F79",
+          "pressedBackground": "#D93B61",
+          "text": "#1C050D",
+          "textShadow": "#00000000",
+          "border": "#FF8AA6"
+        }
+      },
+      "popup": {
+        "background": "#272442",
+        "text": "#F7F4FF",
+        "border": "#FF4F79",
+        "pressedBackground": "#FF4F79",
+        "pressedText": "#1C050D"
+      },
+      "chips": {
+        "background": "#272442",
+        "border": "#575085",
+        "text": "#F7F4FF"
+      },
+      "buttons": {
+        "text": "#B8B2D6"
+      },
+      "panel": {
+        "background": "#1B182E",
+        "border": "#575085"
+      }
+    }
+  }
+}
