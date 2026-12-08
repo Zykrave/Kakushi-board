@@ -1,0 +1,188 @@
+{
+  "id": "builtin.bento_grid",
+  "name": "Bento Grid",
+  "version": "1.0",
+  "author": "Kakushi-board",
+  "description": "Modular bento tile blocks with distinct pastel tones per key group.",
+  "icon": "🍱",
+  "enabledByDefault": false,
+  "skin": {
+    "keyboard": {
+      "background": "#EFF1F5",
+      "font": "sans",
+      "corner": 24,
+      "trail": "#2D46B9"
+    },
+    "colors": {
+      "background": "#EFF1F5",
+      "key": "#FFFFFF",
+      "keyText": "#1A1D24",
+      "func": "#E4E8F0",
+      "funcText": "#1A1D24",
+      "accent": "#2D46B9",
+      "accentText": "#FFFFFF"
+    },
+    "keys": {
+      "*": {
+        "material": "solid",
+        "background": "#FFFFFF",
+        "pressedBackground": "#E5E8EF",
+        "text": "#1A1D24",
+        "border": "#DCE1EB",
+        "borderWidth": 0.75,
+        "radius": 14,
+        "pressedRadius": 12,
+        "shape": "squircle",
+        "press": "scale",
+        "pressScale": 0.96,
+        "fontWeight": 500,
+        "fontScale": 1.0,
+        "hideHint": false
+      },
+      "digit": {
+        "background": "#E2EAF8",
+        "pressedBackground": "#CEDBF2",
+        "text": "#1A2540"
+      },
+      "func": {
+        "background": "#F4E9D8",
+        "pressedBackground": "#E8D7BE",
+        "text": "#33281A"
+      },
+      "mode": {
+        "background": "#DFF0E6",
+        "pressedBackground": "#C8E3D3",
+        "text": "#183324"
+      },
+      "emoji": {
+        "background": "#DFF0E6",
+        "pressedBackground": "#C8E3D3",
+        "text": "#183324"
+      },
+      "globe": {
+        "background": "#DFF0E6",
+        "pressedBackground": "#C8E3D3",
+        "text": "#183324"
+      },
+      "space": {
+        "background": "#E8ECF4",
+        "pressedBackground": "#D8DFEC",
+        "text": "#1A1D24"
+      },
+      "enter": {
+        "background": "#2D46B9",
+        "pressedBackground": "#223796",
+        "text": "#FFFFFF",
+        "borderWidth": 0
+      }
+    },
+    "popup": {
+      "radius": 18,
+      "background": "#FFFFFF",
+      "text": "#1A1D24",
+      "border": "#DCE1EB",
+      "borderWidth": 1,
+      "pressedBackground": "#2D46B9",
+      "pressedText": "#FFFFFF",
+      "shadow": 6,
+      "shadowY": 2,
+      "shadowColor": "#1F1A1D24"
+    },
+    "chips": {
+      "material": "solid",
+      "background": "#FFFFFF",
+      "border": "#DCE1EB",
+      "borderWidth": 0.75,
+      "radius": 14,
+      "text": "#1A1D24"
+    },
+    "buttons": {
+      "material": "none",
+      "text": "#4B5263"
+    },
+    "panel": {
+      "background": "#FFFFFF",
+      "border": "#DCE1EB",
+      "borderWidth": 1,
+      "radius": 24
+    },
+    "dark": {
+      "keyboard": {
+        "background": "#121419",
+        "trail": "#7B91FF"
+      },
+      "colors": {
+        "background": "#121419",
+        "key": "#1D212A",
+        "keyText": "#F1F3F9",
+        "func": "#2B251E",
+        "funcText": "#F5EAD8",
+        "accent": "#7B91FF",
+        "accentText": "#111633"
+      },
+      "keys": {
+        "*": {
+          "background": "#1D212A",
+          "pressedBackground": "#2A303D",
+          "text": "#F1F3F9",
+          "border": "#2C3240"
+        },
+        "digit": {
+          "background": "#1E2738",
+          "pressedBackground": "#28354D",
+          "text": "#DCE7FF"
+        },
+        "func": {
+          "background": "#2D261F",
+          "pressedBackground": "#3B3128",
+          "text": "#F5E9D6"
+        },
+        "mode": {
+          "background": "#1D2E26",
+          "pressedBackground": "#263D32",
+          "text": "#D6F2E3"
+        },
+        "emoji": {
+          "background": "#1D2E26",
+          "pressedBackground": "#263D32",
+          "text": "#D6F2E3"
+        },
+        "globe": {
+          "background": "#1D2E26",
+          "pressedBackground": "#263D32",
+          "text": "#D6F2E3"
+        },
+        "space": {
+          "background": "#232834",
+          "pressedBackground": "#2F3647",
+          "text": "#F1F3F9"
+        },
+        "enter": {
+          "background": "#7B91FF",
+          "pressedBackground": "#6279F0",
+          "text": "#111633"
+        }
+      },
+      "popup": {
+        "background": "#1D212A",
+        "text": "#F1F3F9",
+        "border": "#2C3240",
+        "pressedBackground": "#7B91FF",
+        "pressedText": "#111633",
+        "shadowColor": "#66000000"
+      },
+      "chips": {
+        "background": "#1D212A",
+        "border": "#2C3240",
+        "text": "#F1F3F9"
+      },
+      "buttons": {
+        "text": "#9BA3B5"
+      },
+      "panel": {
+        "background": "#181B22",
+        "border": "#2C3240"
+      }
+    }
+  }
+}

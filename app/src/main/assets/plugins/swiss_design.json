@@ -1,0 +1,148 @@
+{
+  "id": "builtin.swiss_design",
+  "name": "Swiss Design",
+  "version": "1.0",
+  "author": "Kakushi-board",
+  "description": "Strict neutral grid, crisp grotesque typography, and a single signal-red accent.",
+  "icon": "➕",
+  "enabledByDefault": false,
+  "skin": {
+    "keyboard": {
+      "background": {
+        "pattern": "grid",
+        "colors": ["#ECECE8", "#D6D6D0"],
+        "cell": 6
+      },
+      "font": "sans",
+      "corner": 8,
+      "trail": "#D92B2B"
+    },
+    "colors": {
+      "background": "#ECECE8",
+      "key": "#FFFFFF",
+      "keyText": "#111111",
+      "func": "#E0E0DA",
+      "funcText": "#111111",
+      "accent": "#D92B2B",
+      "accentText": "#FFFFFF"
+    },
+    "keys": {
+      "*": {
+        "material": "solid",
+        "background": "#FFFFFF",
+        "pressedBackground": "#E5E5E0",
+        "text": "#111111",
+        "border": "#C8C8C0",
+        "borderWidth": 1,
+        "radius": 2,
+        "pressedRadius": 2,
+        "press": "scale",
+        "pressScale": 0.96,
+        "fontWeight": 600,
+        "fontScale": 1.0,
+        "hideHint": false
+      },
+      "func": {
+        "background": "#E0E0DA",
+        "pressedBackground": "#CFCFC7",
+        "text": "#111111"
+      },
+      "space": {
+        "background": "#FFFFFF",
+        "pressedBackground": "#E5E5E0"
+      },
+      "enter": {
+        "background": "#D92B2B",
+        "pressedBackground": "#B52020",
+        "text": "#FFFFFF",
+        "border": "#B52020"
+      }
+    },
+    "popup": {
+      "radius": 4,
+      "background": "#FFFFFF",
+      "text": "#111111",
+      "border": "#111111",
+      "borderWidth": 1.25,
+      "pressedBackground": "#D92B2B",
+      "pressedText": "#FFFFFF",
+      "shadow": 4,
+      "shadowY": 2,
+      "shadowColor": "#26000000"
+    },
+    "chips": {
+      "material": "none",
+      "text": "#111111"
+    },
+    "buttons": {
+      "material": "none",
+      "text": "#444440"
+    },
+    "panel": {
+      "background": "#F5F5F2",
+      "border": "#C8C8C0",
+      "borderWidth": 1,
+      "radius": 8
+    },
+    "dark": {
+      "keyboard": {
+        "background": {
+          "pattern": "grid",
+          "colors": ["#141413", "#252522"],
+          "cell": 6
+        },
+        "trail": "#EF4444"
+      },
+      "colors": {
+        "background": "#141413",
+        "key": "#1E1E1C",
+        "keyText": "#F5F5F2",
+        "func": "#272724",
+        "funcText": "#F5F5F2",
+        "accent": "#EF4444",
+        "accentText": "#FFFFFF"
+      },
+      "keys": {
+        "*": {
+          "background": "#1E1E1C",
+          "pressedBackground": "#2C2C29",
+          "text": "#F5F5F2",
+          "border": "#33332F"
+        },
+        "func": {
+          "background": "#272724",
+          "pressedBackground": "#33332F",
+          "text": "#F5F5F2"
+        },
+        "space": {
+          "background": "#1E1E1C",
+          "pressedBackground": "#2C2C29"
+        },
+        "enter": {
+          "background": "#EF4444",
+          "pressedBackground": "#DC2626",
+          "text": "#FFFFFF",
+          "border": "#DC2626"
+        }
+      },
+      "popup": {
+        "background": "#1E1E1C",
+        "text": "#F5F5F2",
+        "border": "#F5F5F2",
+        "pressedBackground": "#EF4444",
+        "pressedText": "#FFFFFF",
+        "shadowColor": "#66000000"
+      },
+      "chips": {
+        "text": "#F5F5F2"
+      },
+      "buttons": {
+        "text": "#B0B0A8"
+      },
+      "panel": {
+        "background": "#1A1A18",
+        "border": "#33332F"
+      }
+    }
+  }
+}

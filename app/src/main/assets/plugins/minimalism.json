@@ -1,0 +1,134 @@
+{
+  "id": "builtin.minimalism",
+  "name": "Minimalism",
+  "version": "1.0",
+  "author": "Kakushi-board",
+  "description": "Pure quiet workspace with borderless flat keys, generous whitespace, and a single muted charcoal accent.",
+  "icon": "◻️",
+  "enabledByDefault": false,
+  "skin": {
+    "keyboard": {
+      "background": "#F7F7F5",
+      "font": "sans",
+      "corner": 20,
+      "trail": "#262626"
+    },
+    "colors": {
+      "background": "#F7F7F5",
+      "key": "#FFFFFF",
+      "keyText": "#18181B",
+      "func": "#EFEFED",
+      "funcText": "#3F3F46",
+      "accent": "#18181B",
+      "accentText": "#FFFFFF"
+    },
+    "keys": {
+      "*": {
+        "material": "solid",
+        "background": "#FFFFFF",
+        "pressedBackground": "#E8E8E4",
+        "text": "#18181B",
+        "radius": 8,
+        "pressedRadius": 8,
+        "press": "fade",
+        "fontWeight": 400,
+        "fontScale": 1.0,
+        "hideHint": false
+      },
+      "func": {
+        "background": "#EFEFED",
+        "pressedBackground": "#E2E2DE",
+        "text": "#3F3F46"
+      },
+      "space": {
+        "background": "#FFFFFF",
+        "pressedBackground": "#E8E8E4"
+      },
+      "enter": {
+        "background": "#18181B",
+        "pressedBackground": "#3F3F46",
+        "text": "#FFFFFF"
+      }
+    },
+    "popup": {
+      "radius": 12,
+      "background": "#FFFFFF",
+      "text": "#18181B",
+      "border": "#E4E4E0",
+      "borderWidth": 1,
+      "pressedBackground": "#18181B",
+      "pressedText": "#FFFFFF",
+      "shadow": 4,
+      "shadowY": 2,
+      "shadowColor": "#1A000000"
+    },
+    "chips": {
+      "material": "none",
+      "text": "#18181B"
+    },
+    "buttons": {
+      "material": "none",
+      "text": "#52525B"
+    },
+    "panel": {
+      "background": "#FFFFFF",
+      "border": "#E4E4E0",
+      "borderWidth": 1,
+      "radius": 20
+    },
+    "dark": {
+      "keyboard": {
+        "background": "#111111",
+        "trail": "#E4E4E7"
+      },
+      "colors": {
+        "background": "#111111",
+        "key": "#1B1B1D",
+        "keyText": "#F4F4F5",
+        "func": "#161618",
+        "funcText": "#A1A1AA",
+        "accent": "#F4F4F5",
+        "accentText": "#111111"
+      },
+      "keys": {
+        "*": {
+          "background": "#1B1B1D",
+          "pressedBackground": "#27272A",
+          "text": "#F4F4F5"
+        },
+        "func": {
+          "background": "#161618",
+          "pressedBackground": "#222225",
+          "text": "#D4D4D8"
+        },
+        "space": {
+          "background": "#1B1B1D",
+          "pressedBackground": "#27272A"
+        },
+        "enter": {
+          "background": "#F4F4F5",
+          "pressedBackground": "#D4D4D8",
+          "text": "#111111"
+        }
+      },
+      "popup": {
+        "background": "#222225",
+        "text": "#F4F4F5",
+        "border": "#303036",
+        "pressedBackground": "#F4F4F5",
+        "pressedText": "#111111",
+        "shadowColor": "#55000000"
+      },
+      "chips": {
+        "text": "#F4F4F5"
+      },
+      "buttons": {
+        "text": "#A1A1AA"
+      },
+      "panel": {
+        "background": "#18181B",
+        "border": "#27272A"
+      }
+    }
+  }
+}
