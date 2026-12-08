@@ -153,7 +153,11 @@ internal val EN_EXTRA: Map<String, String> = hashMapOf(
     "Поделиться приложением" to "Share app APK",
     "Отправить установочный APK-файл друзьям" to "Send the installer APK file to others",
     "Подготовка файла…" to "Preparing APK…",
-    "Не удалось поделиться APK" to "Couldn't share APK"
+    "Не удалось поделиться APK" to "Couldn't share APK",
+    "Языков: {0} — с частотными словарями, пиньинем, каной, хангылем, Telex и Avro" to "Languages: {0} — with frequency dictionaries, Pinyin, Kana, Hangul, Telex & Avro",
+    "Не удалось загрузить плагин" to "Couldn't load plugin",
+    "JSON-плагин или оформление" to "JSON plugin or theme",
+    "Установленные" to "Installed"
 )
 
 internal val ES_EXTRA: Map<String, String> = hashMapOf(

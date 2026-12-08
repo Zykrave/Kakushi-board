@@ -1,9 +1,9 @@
 {
   "id": "builtin.neon",
-  "name": "Неон",
+  "name": "Neon",
   "version": "4.0",
   "author": "Kakushi-board",
-  "description": "Бархатный ночной фон с мягким неоновым свечением, кристально-бирюзовые и фиолетовые контуры, объёмный градиентный Enter.",
+  "description": "Velvet night background with soft neon glow, crystal-cyan and purple outlines, and gradient Enter.",
   "icon": "🌃",
   "skin": {
     "keyboard": {

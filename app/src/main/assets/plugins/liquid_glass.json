@@ -1,9 +1,9 @@
 {
   "id": "builtin.liquid-glass",
-  "name": "Жидкое стекло",
+  "name": "Liquid Glass",
   "version": "4.1",
   "author": "Kakushi-board",
-  "description": "Клавиатура из жидкого стекла: на Android 12+ размывает приложение под собой, клавиши — матовое стекло с зерном, бликом и ободком; блик перетекает под палец, нажатие пружинит как желе, а подсказка вытекает из клавиши каплей. В настройках темы — размытие клавиш, зерно, преломление, блик.",
+  "description": "Liquid glass keyboard: blurs the app behind on Android 12+, frosted glass keys with grain, sheen, and rim; highlights flow under your finger with jelly press physics.",
   "icon": "🫧",
   "skin": {
     "keyboard": {
@@ -225,7 +225,7 @@
     "options": [
       {
         "id": "orbs",
-        "title": "Цветные пятна под стеклом",
+        "title": "Color blobs under glass",
         "type": "toggle",
         "default": true,
         "off": {
@@ -241,17 +241,17 @@
       },
       {
         "id": "tint",
-        "title": "Оттенок стекла",
+        "title": "Glass tint",
         "type": "choice",
         "default": "clear",
         "choices": [
           {
             "id": "clear",
-            "title": "Прозрачное"
+            "title": "Clear"
           },
           {
             "id": "milk",
-            "title": "Молочное",
+            "title": "Milky",
             "patch": {
               "keys": {
                 "*": {
@@ -275,7 +275,7 @@
           },
           {
             "id": "smoke",
-            "title": "Дымчатое",
+            "title": "Smoky",
             "patch": {
               "keys": {
                 "*": {
@@ -307,7 +307,7 @@
           },
           {
             "id": "accent",
-            "title": "Цвета акцента",
+            "title": "Accent tint",
             "patch": {
               "keys": {
                 "*": {

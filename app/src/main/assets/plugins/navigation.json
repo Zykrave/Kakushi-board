@@ -1,20 +1,70 @@
 {
   "id": "builtin.navigation",
-  "name": "Правка",
+  "name": "Editing",
   "version": "1.0",
   "author": "Kakushi-board",
-  "description": "Выделение, копирование, вставка, отмена и перемещение курсора",
+  "description": "Select, copy, paste, undo, and move cursor",
   "icon": "✂️",
   "actions": [
-    { "title": "Выделить всё", "icon": "▣", "type": "key", "key": "select_all" },
-    { "title": "Копировать", "icon": "📋", "type": "key", "key": "copy" },
-    { "title": "Вырезать", "icon": "✂️", "type": "key", "key": "cut" },
-    { "title": "Вставить", "icon": "📥", "type": "key", "key": "paste" },
-    { "title": "Отменить", "icon": "↶", "type": "key", "key": "undo" },
-    { "title": "Повторить", "icon": "↷", "type": "key", "key": "redo" },
-    { "title": "В начало", "icon": "⇤", "type": "key", "key": "home" },
-    { "title": "В конец", "icon": "⇥", "type": "key", "key": "end" },
-    { "title": "Удалить слово", "icon": "⌫", "type": "key", "key": "delete_word" },
-    { "title": "Tab", "icon": "↹", "type": "key", "key": "tab" }
+    {
+      "title": "Select All",
+      "icon": "▣",
+      "type": "key",
+      "key": "select_all"
+    },
+    {
+      "title": "Copy",
+      "icon": "📋",
+      "type": "key",
+      "key": "copy"
+    },
+    {
+      "title": "Cut",
+      "icon": "✂️",
+      "type": "key",
+      "key": "cut"
+    },
+    {
+      "title": "Paste",
+      "icon": "📥",
+      "type": "key",
+      "key": "paste"
+    },
+    {
+      "title": "Undo",
+      "icon": "↶",
+      "type": "key",
+      "key": "undo"
+    },
+    {
+      "title": "Redo",
+      "icon": "↷",
+      "type": "key",
+      "key": "redo"
+    },
+    {
+      "title": "To Start",
+      "icon": "⇤",
+      "type": "key",
+      "key": "home"
+    },
+    {
+      "title": "To End",
+      "icon": "⇥",
+      "type": "key",
+      "key": "end"
+    },
+    {
+      "title": "Delete Word",
+      "icon": "⌫",
+      "type": "key",
+      "key": "delete_word"
+    },
+    {
+      "title": "Tab",
+      "icon": "↹",
+      "type": "key",
+      "key": "tab"
+    }
   ]
 }

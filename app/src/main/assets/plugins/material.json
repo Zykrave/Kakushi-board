@@ -3,7 +3,7 @@
   "name": "Material 3 · Google",
   "version": "2.1",
   "author": "Kakushi-board",
-  "description": "Клавиатура по гайдлайнам Material 3 от Google, как в Gboard: цвета Material You, клавиши-прямоугольники со скруглением, тональные служебные клавиши, подсказки текстом.",
+  "description": "Google Material 3 guidelines keyboard, like Gboard: Material You colors, rounded rectangle keys, tonal function keys, and text hints.",
   "icon": "🟣",
   "enabledByDefault": true,
   "skin": {
