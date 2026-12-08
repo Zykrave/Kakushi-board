@@ -979,7 +979,7 @@ object ThemeEditor {
                 type = "application/json"
                 putExtra(Intent.EXTRA_STREAM, uri)
                 putExtra(Intent.EXTRA_SUBJECT, title)
-                putExtra(Intent.EXTRA_TEXT, tr("Файл темы «{0}» для Kakushi-board. Импортируйте его в «Темы» → «Импорт темы».", title))
+                putExtra(Intent.EXTRA_TEXT, tr("Файл темы «{0}» для Kakushi board. Импортируйте его в «Темы» → «Импорт темы».", title))
                 clipData = ClipData.newRawUri(title, uri)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }

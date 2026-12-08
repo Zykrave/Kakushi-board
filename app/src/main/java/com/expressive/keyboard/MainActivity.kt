@@ -175,7 +175,7 @@ class MainActivity : ComponentActivity() {
 }
 
 enum class SettingsPage(val title: String, val subtitle: String, val icon: ImageVector, val shape: ExpressiveShapePreset) {
-    HOME("Kakushi-board", "", Icons.Rounded.Keyboard, ExpressiveShapePreset.COOKIE_12),
+    HOME("Kakushi board", "", Icons.Rounded.Keyboard, ExpressiveShapePreset.COOKIE_12),
     WHATS_NEW("Новое", "Всё, что появилось в этом обновлении, можно настроить прямо здесь", Icons.Rounded.NewReleases, ExpressiveShapePreset.SUNNY_8),
     THEMES("Темы", "Светлая или тёмная; Minecraft, Samsung, Nothing, стекло; настройки темы и свои темы", Icons.Rounded.Style, ExpressiveShapePreset.FLOWER_6),
     THEME_EDITOR("Редактор темы", "Всё оформление: фон, клавиши, форма, тени, шрифт", Icons.Rounded.Brush, ExpressiveShapePreset.SUNNY_8),
@@ -915,7 +915,7 @@ internal fun AboutContent(
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        "Kakushi-board",
+                        "Kakushi board",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.ExtraBold,
                         color = cs.onSurface,
