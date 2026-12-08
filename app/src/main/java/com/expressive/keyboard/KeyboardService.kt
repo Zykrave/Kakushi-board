@@ -1960,7 +1960,48 @@ class ComposeKeyboardService : InputMethodService(),
         connection.performEditorAction(EditorInfo.IME_ACTION_SEND)
     }
 
+    private fun cycleSelectionCase(ic: InputConnection): Boolean {
+        val sel = runCatching { ic.getSelectedText(0)?.toString() }.getOrNull()?.takeIf { it.isNotEmpty() } ?: return false
+        if (sel.none { it.isLowerCase() || it.isUpperCase() }) return false
+        val loc = Locale.forLanguageTag(kb.language.locale)
+        val lower = sel.lowercase(loc)
+        val upper = sel.uppercase(loc)
+        val title = buildString(sel.length) {
+            var wordStart = true
+            for (ch in lower) {
+                if (ch.isLetter()) {
+                    append(if (wordStart) ch.titlecase(loc) else ch)
+                    wordStart = false
+                } else {
+                    append(ch)
+                    wordStart = !ch.isDigit() && ch != '\'' && ch != '’'
+                }
+            }
+        }
+        val next = when {
+            sel == lower -> if (title != sel) title else upper
+            sel == upper -> lower
+            else -> upper
+        }
+        if (next == sel) return false
+        val et = runCatching { ic.getExtractedText(android.view.inputmethod.ExtractedTextRequest(), 0) }.getOrNull()
+        val selStart = if (et != null && et.selectionStart >= 0 && et.selectionEnd >= 0) {
+            min(et.selectionStart, et.selectionEnd)
+        } else -1
+        ic.beginBatchEdit()
+        ic.commitText(next, 1)
+        if (selStart >= 0) ic.setSelection(selStart, selStart + next.length)
+        ic.endBatchEdit()
+        expectUnknown()
+        return true
+    }
+
     private fun toggleShift() {
+        val ic = currentInputConnection
+        if (ic != null && kb.panel == ActivePanel.KEYBOARD && cycleSelectionCase(ic)) {
+            autoShift = false
+            return
+        }
         autoShift = false
         val now = SystemClock.uptimeMillis()
         kb.shift = when {
