@@ -2736,6 +2736,21 @@ class ComposeKeyboardService : InputMethodService(),
         ClipStore.save(this, kb.clipboard, immediate = true)
     }
 
+    override fun restoreClip(text: String, pinned: Boolean) {
+        HapticsEngine.tick(this, inputView, settings)
+        removedClipsInSession -= text
+        if (!kb.clipboard.contains(text)) kb.clipboard.add(0, text)
+        if (pinned && !kb.pinnedClips.contains(text)) {
+            kb.pinnedClips.add(0, text)
+            savePinned()
+        }
+        if (dismissedClipText == text) {
+            dismissedClipText = ""
+            dataPrefs().edit().remove("dismissed_clip_text").apply()
+        }
+        if (!settings.incognito) ClipStore.save(this, kb.clipboard, immediate = true)
+    }
+
     private fun markCurrentSystemClipDismissed() {
         runCatching {
             val clip = clipboardManager?.primaryClip ?: return

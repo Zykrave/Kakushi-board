@@ -54,6 +54,8 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -844,6 +846,23 @@ internal fun ClipboardPanel(state: KeyboardState, actions: KeyboardActions, sett
         settings.clipboardPinnedTop -> pinned + unpinned
         else -> unpinned + pinned
     }
+    var lastDeleted by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
+    var undoSeq by remember { mutableIntStateOf(0) }
+    LaunchedEffect(undoSeq) {
+        if (lastDeleted != null) {
+            delay(4000L)
+            lastDeleted = null
+        }
+    }
+    fun deleteClip(t: String, wasPinned: Boolean) {
+        if (!ClipImages.isImage(t)) {
+            lastDeleted = t to wasPinned
+            undoSeq++
+        }
+        actions.removeClip(t)
+    }
+    val scope = rememberCoroutineScope()
+    val swipeThresholdPx = with(LocalDensity.current) { 72.dp.toPx() }
     Column(
         modifier = Modifier.fillMaxSize().panelSurface(palette).padding(10.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -855,6 +874,15 @@ internal fun ClipboardPanel(state: KeyboardState, actions: KeyboardActions, sett
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Text(tr("Буфер обмена"), Modifier.weight(1f), color = palette.onLetter, fontFamily = font, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
+            AnimatedVisibility(visible = lastDeleted != null, enter = fadeIn() + scaleIn(), exit = fadeOut() + scaleOut()) {
+                val deleted = lastDeleted
+                if (deleted != null) {
+                    PillButton(tr("Отменить"), palette.accent, palette.onAccent, font) {
+                        actions.restoreClip(deleted.first, deleted.second)
+                        lastDeleted = null
+                    }
+                }
+            }
             if (pinned.isNotEmpty()) {
                 Box(
                     Modifier.size(36.dp).clip(CircleShape)
@@ -888,8 +916,27 @@ internal fun ClipboardPanel(state: KeyboardState, actions: KeyboardActions, sett
                 gridItems(items, key = { it }) { t ->
                     val isPinned = t in pinned
                     val image = ClipImages.isImage(t)
+                    val dragX = remember(t) { Animatable(0f) }
                     Box(
-                        Modifier.fillMaxWidth().animateItem().clip(RoundedCornerShape(16.dp))
+                        Modifier.fillMaxWidth().animateItem()
+                            .graphicsLayer {
+                                translationX = dragX.value
+                                alpha = (1f - kotlin.math.abs(dragX.value) / (swipeThresholdPx * 2f)).coerceIn(0.2f, 1f)
+                            }
+                            .draggable(
+                                orientation = androidx.compose.foundation.gestures.Orientation.Horizontal,
+                                state = androidx.compose.foundation.gestures.rememberDraggableState { delta ->
+                                    scope.launch { dragX.snapTo(dragX.value + delta) }
+                                },
+                                onDragStopped = {
+                                    if (kotlin.math.abs(dragX.value) >= swipeThresholdPx) {
+                                        deleteClip(t, isPinned)
+                                    } else {
+                                        scope.launch { dragX.animateTo(0f, spring(dampingRatio = 0.7f, stiffness = 500f)) }
+                                    }
+                                }
+                            )
+                            .clip(RoundedCornerShape(16.dp))
                             .background(if (isPinned) palette.accentSoft else palette.onLetter.copy(alpha = 0.07f).compositeOver(palette.letter))
                             .then(if (isPinned) Modifier.border(1.5.dp, palette.accent.copy(alpha = 0.6f), RoundedCornerShape(16.dp)) else Modifier)
                             .combinedClickable(onLongClick = { actions.togglePinClip(t) }) { actions.commitClip(t) }
@@ -909,7 +956,7 @@ internal fun ClipboardPanel(state: KeyboardState, actions: KeyboardActions, sett
                         val badgeFg = if (image) Color.White else palette.muted
                         Column(Modifier.align(Alignment.TopEnd).padding(4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Box(
-                                Modifier.size(28.dp).clip(CircleShape).background(badgeBg).clickable { actions.removeClip(t) },
+                                Modifier.size(28.dp).clip(CircleShape).background(badgeBg).clickable { deleteClip(t, isPinned) },
                                 contentAlignment = Alignment.Center
                             ) { Icon(Icons.Rounded.Close, tr("Удалить"), tint = badgeFg, modifier = Modifier.size(16.dp)) }
                             Box(

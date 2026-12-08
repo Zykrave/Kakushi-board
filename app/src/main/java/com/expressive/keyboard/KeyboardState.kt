@@ -249,6 +249,7 @@ interface KeyboardActions {
     fun commitGlide(path: List<Offset>, keys: Map<Char, Offset>, keyWidth: Float, tapLetter: String? = null)
     fun switchKeyboard()
     fun removeClip(text: String)
+    fun restoreClip(text: String, pinned: Boolean = false) {}
     fun togglePinClip(text: String)
     /** Долгое нажатие на подсказку: забыть выученное слово. */
     fun forgetSuggestion(word: String)
@@ -331,6 +332,7 @@ internal class SafeActions(private val a: KeyboardActions, private val onError: 
         guard { a.commitGlide(path, keys, keyWidth, tapLetter) }
     override fun switchKeyboard() = guard { a.switchKeyboard() }
     override fun removeClip(text: String) = guard { a.removeClip(text) }
+    override fun restoreClip(text: String, pinned: Boolean) = guard { a.restoreClip(text, pinned) }
     override fun togglePinClip(text: String) = guard { a.togglePinClip(text) }
     override fun forgetSuggestion(word: String) = guard { a.forgetSuggestion(word) }
     override fun pickCandidate(index: Int) = guard { a.pickCandidate(index) }
