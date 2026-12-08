@@ -1,0 +1,167 @@
+{
+  "id": "builtin.synthwave",
+  "name": "Synthwave",
+  "version": "1.0",
+  "author": "Kakushi-board",
+  "description": "Retro-futuristic sunset gradient, horizon grid glow, and neon magenta and cyan.",
+  "icon": "🌆",
+  "enabledByDefault": false,
+  "skin": {
+    "keyboard": {
+      "background": {
+        "colors": ["#FBEAF5", "#F0D6EE"],
+        "angle": 90
+      },
+      "font": "sans",
+      "corner": 20,
+      "trail": "#B8006E"
+    },
+    "colors": {
+      "background": "#F6E4F2",
+      "key": "#FFF8FD",
+      "keyText": "#2E0C36",
+      "func": "#EED2EA",
+      "funcText": "#4A1259",
+      "accent": "#B8006E",
+      "accentText": "#FFFFFF"
+    },
+    "keys": {
+      "*": {
+        "material": "solid",
+        "background": "#FFF8FD",
+        "pressedBackground": "#F4D9EE",
+        "text": "#2E0C36",
+        "border": "#D99CD0",
+        "borderWidth": 1,
+        "radius": 10,
+        "pressedRadius": 10,
+        "press": "scale",
+        "pressScale": 0.96,
+        "fontWeight": 600,
+        "fontScale": 1.0,
+        "hideHint": false
+      },
+      "func": {
+        "background": "#EED2EA",
+        "pressedBackground": "#E0B6DA",
+        "text": "#4A1259"
+      },
+      "space": {
+        "background": "#FFF8FD",
+        "pressedBackground": "#F4D9EE"
+      },
+      "enter": {
+        "background": {
+          "colors": ["#D94600", "#B8006E"],
+          "angle": 135
+        },
+        "pressedBackground": "#940058",
+        "text": "#FFFFFF",
+        "borderWidth": 0
+      }
+    },
+    "popup": {
+      "radius": 14,
+      "background": "#FFF8FD",
+      "text": "#2E0C36",
+      "border": "#B8006E",
+      "borderWidth": 1.25,
+      "pressedBackground": "#B8006E",
+      "pressedText": "#FFFFFF",
+      "shadow": 6,
+      "shadowY": 2,
+      "shadowColor": "#2E2E0C36"
+    },
+    "chips": {
+      "material": "solid",
+      "background": "#FFF8FD",
+      "border": "#D99CD0",
+      "borderWidth": 1,
+      "radius": 12,
+      "text": "#2E0C36"
+    },
+    "buttons": {
+      "material": "none",
+      "text": "#6B257A"
+    },
+    "panel": {
+      "background": "#FBF0F8",
+      "border": "#D99CD0",
+      "borderWidth": 1,
+      "radius": 20
+    },
+    "dark": {
+      "keyboard": {
+        "background": {
+          "colors": ["#140726", "#2B093D", "#5E114F"],
+          "angle": 90
+        },
+        "orbs": [
+          { "color": "#4D00E5FF", "x": 0.2, "y": 0.25, "r": 0.45 },
+          { "color": "#55FF2A85", "x": 0.8, "y": 0.8, "r": 0.5 }
+        ],
+        "trail": "#00E5FF"
+      },
+      "colors": {
+        "background": "#18082E",
+        "key": "#210E3A",
+        "keyText": "#FDF2FA",
+        "func": "#2C124D",
+        "funcText": "#70F3FF",
+        "accent": "#FF2A85",
+        "accentText": "#FFFFFF"
+      },
+      "keys": {
+        "*": {
+          "background": "#CC210E3A",
+          "pressedBackground": "#FF3B1966",
+          "text": "#FDF2FA",
+          "border": "#88FF2A85",
+          "borderWidth": 1,
+          "glow": "#44FF2A85"
+        },
+        "func": {
+          "background": "#CC2C124D",
+          "pressedBackground": "#FF451F75",
+          "text": "#70F3FF",
+          "border": "#8800E5FF",
+          "glow": "#4400E5FF"
+        },
+        "space": {
+          "background": "#CC210E3A",
+          "pressedBackground": "#FF3B1966",
+          "border": "#8800E5FF"
+        },
+        "enter": {
+          "background": {
+            "colors": ["#FF7A00", "#FF2A85"],
+            "angle": 135
+          },
+          "pressedBackground": "#D91B6E",
+          "text": "#FFFFFF",
+          "border": "#FF7A00"
+        }
+      },
+      "popup": {
+        "background": "#261042",
+        "text": "#FDF2FA",
+        "border": "#00E5FF",
+        "pressedBackground": "#FF2A85",
+        "pressedText": "#FFFFFF",
+        "shadowColor": "#88000000"
+      },
+      "chips": {
+        "background": "#261042",
+        "border": "#FF2A85",
+        "text": "#FDF2FA"
+      },
+      "buttons": {
+        "text": "#D7A6E8"
+      },
+      "panel": {
+        "background": "#1E0B36",
+        "border": "#FF2A85"
+      }
+    }
+  }
+}

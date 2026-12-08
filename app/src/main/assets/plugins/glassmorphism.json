@@ -1,0 +1,167 @@
+{
+  "id": "builtin.glassmorphism",
+  "name": "Glassmorphism",
+  "version": "1.0",
+  "author": "Kakushi-board",
+  "description": "Flat frosted translucent panels with fine ice borders over a soft atmospheric backdrop.",
+  "icon": "🧊",
+  "enabledByDefault": false,
+  "skin": {
+    "keyboard": {
+      "background": {
+        "colors": ["#D7E3F4", "#E5DDF2"],
+        "angle": 135
+      },
+      "windowBlur": 24,
+      "blurTint": "#B8E4ECF7",
+      "font": "sans",
+      "corner": 24,
+      "trail": "#2B59C3"
+    },
+    "colors": {
+      "background": "#DCE5F3",
+      "key": "#CCF7FAFF",
+      "keyText": "#131C2E",
+      "func": "#B0E3EAF5",
+      "funcText": "#1D2A42",
+      "accent": "#2B59C3",
+      "accentText": "#FFFFFF"
+    },
+    "keys": {
+      "*": {
+        "material": "glass",
+        "background": "#B8FFFFFF",
+        "pressedBackground": "#E0FFFFFF",
+        "text": "#131C2E",
+        "border": "#CCFFFFFF",
+        "borderWidth": 1,
+        "radius": 14,
+        "pressedRadius": 14,
+        "glass": {
+          "blur": 16,
+          "frost": 0.78,
+          "grain": 0.22,
+          "refraction": 0.0,
+          "dispersion": 0.0,
+          "highlight": 0.22,
+          "rim": 0.35,
+          "opacity": 0.88
+        },
+        "press": "scale",
+        "pressScale": 0.97,
+        "fontWeight": 500,
+        "fontScale": 1.0,
+        "hideHint": false
+      },
+      "func": {
+        "background": "#94DCE4F2",
+        "pressedBackground": "#C2DCE4F2",
+        "text": "#1D2A42"
+      },
+      "space": {
+        "background": "#B8FFFFFF",
+        "pressedBackground": "#E0FFFFFF"
+      },
+      "enter": {
+        "material": "solid",
+        "background": "#2B59C3",
+        "pressedBackground": "#1F449C",
+        "text": "#FFFFFF",
+        "border": "#5A83E0"
+      }
+    },
+    "popup": {
+      "radius": 18,
+      "background": "#F2F6FC",
+      "text": "#131C2E",
+      "border": "#FFFFFF",
+      "borderWidth": 1,
+      "pressedBackground": "#2B59C3",
+      "pressedText": "#FFFFFF",
+      "shadow": 8,
+      "shadowY": 3,
+      "shadowColor": "#22131C2E"
+    },
+    "chips": {
+      "material": "solid",
+      "background": "#B8FFFFFF",
+      "border": "#CCFFFFFF",
+      "borderWidth": 1,
+      "radius": 14,
+      "text": "#131C2E"
+    },
+    "buttons": {
+      "material": "none",
+      "text": "#354563"
+    },
+    "panel": {
+      "background": "#ECF1F9",
+      "border": "#FFFFFF",
+      "borderWidth": 1,
+      "radius": 24
+    },
+    "dark": {
+      "keyboard": {
+        "background": {
+          "colors": ["#121826", "#1D182B"],
+          "angle": 135
+        },
+        "blurTint": "#B8141A26",
+        "trail": "#7CA6FF"
+      },
+      "colors": {
+        "background": "#141A26",
+        "key": "#99262F42",
+        "keyText": "#EEF3FC",
+        "func": "#991E2536",
+        "funcText": "#CED9ED",
+        "accent": "#7CA6FF",
+        "accentText": "#0B1633"
+      },
+      "keys": {
+        "*": {
+          "background": "#80283247",
+          "pressedBackground": "#B837445E",
+          "text": "#EEF3FC",
+          "border": "#38FFFFFF"
+        },
+        "func": {
+          "background": "#801D2436",
+          "pressedBackground": "#B82A334D",
+          "text": "#CED9ED"
+        },
+        "space": {
+          "background": "#80283247",
+          "pressedBackground": "#B837445E"
+        },
+        "enter": {
+          "material": "solid",
+          "background": "#7CA6FF",
+          "pressedBackground": "#5E8DF2",
+          "text": "#0B1633",
+          "border": "#A8C4FF"
+        }
+      },
+      "popup": {
+        "background": "#232B3D",
+        "text": "#EEF3FC",
+        "border": "#44FFFFFF",
+        "pressedBackground": "#7CA6FF",
+        "pressedText": "#0B1633",
+        "shadowColor": "#66000000"
+      },
+      "chips": {
+        "background": "#80283247",
+        "border": "#38FFFFFF",
+        "text": "#EEF3FC"
+      },
+      "buttons": {
+        "text": "#AAB8D4"
+      },
+      "panel": {
+        "background": "#1B2230",
+        "border": "#38FFFFFF"
+      }
+    }
+  }
+}

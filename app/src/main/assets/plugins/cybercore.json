@@ -1,0 +1,156 @@
+{
+  "id": "builtin.cybercore",
+  "name": "Cybercore",
+  "version": "1.0",
+  "author": "Kakushi-board",
+  "description": "Tactical dark terminal with chamfered cut corners, CRT scanlines, and phosphor green.",
+  "icon": "📟",
+  "enabledByDefault": false,
+  "skin": {
+    "keyboard": {
+      "background": {
+        "pattern": "scanlines",
+        "colors": ["#E5ECEA", "#D6E2DE"],
+        "cell": 4
+      },
+      "font": "mono",
+      "corner": 10,
+      "trail": "#007A4D"
+    },
+    "colors": {
+      "background": "#E5ECEA",
+      "key": "#F4F8F7",
+      "keyText": "#0B1713",
+      "func": "#D3E0DC",
+      "funcText": "#0B1713",
+      "accent": "#007A4D",
+      "accentText": "#FFFFFF"
+    },
+    "keys": {
+      "*": {
+        "material": "solid",
+        "background": "#F4F8F7",
+        "pressedBackground": "#D8E6E1",
+        "text": "#0B1713",
+        "border": "#6F8F84",
+        "borderWidth": 1,
+        "shape": "cut",
+        "radius": 6,
+        "pressedRadius": 6,
+        "press": "scale",
+        "pressScale": 0.96,
+        "fontWeight": 600,
+        "fontScale": 0.96,
+        "hideHint": false
+      },
+      "func": {
+        "background": "#D3E0DC",
+        "pressedBackground": "#BFD1CB",
+        "text": "#0B1713"
+      },
+      "space": {
+        "background": "#F4F8F7",
+        "pressedBackground": "#D8E6E1"
+      },
+      "enter": {
+        "background": "#007A4D",
+        "pressedBackground": "#005E3B",
+        "text": "#FFFFFF",
+        "border": "#005E3B"
+      }
+    },
+    "popup": {
+      "radius": 6,
+      "background": "#F4F8F7",
+      "text": "#0B1713",
+      "border": "#007A4D",
+      "borderWidth": 1.25,
+      "pressedBackground": "#007A4D",
+      "pressedText": "#FFFFFF",
+      "shadow": 4,
+      "shadowY": 2,
+      "shadowColor": "#260B1713"
+    },
+    "chips": {
+      "material": "solid",
+      "background": "#F4F8F7",
+      "border": "#6F8F84",
+      "borderWidth": 1,
+      "radius": 6,
+      "text": "#0B1713"
+    },
+    "buttons": {
+      "material": "none",
+      "text": "#2E473E"
+    },
+    "panel": {
+      "background": "#ECF2F0",
+      "border": "#6F8F84",
+      "borderWidth": 1,
+      "radius": 10
+    },
+    "dark": {
+      "keyboard": {
+        "background": {
+          "pattern": "scanlines",
+          "colors": ["#080C0E", "#10191E"],
+          "cell": 4
+        },
+        "trail": "#00FF9D"
+      },
+      "colors": {
+        "background": "#080C0E",
+        "key": "#10181D",
+        "keyText": "#DDFEF0",
+        "func": "#152228",
+        "funcText": "#7FFFD4",
+        "accent": "#00FF9D",
+        "accentText": "#04140D"
+      },
+      "keys": {
+        "*": {
+          "background": "#10181D",
+          "pressedBackground": "#1A2932",
+          "text": "#DDFEF0",
+          "border": "#225444"
+        },
+        "func": {
+          "background": "#152228",
+          "pressedBackground": "#1E333B",
+          "text": "#7FFFD4",
+          "border": "#2A6B56"
+        },
+        "space": {
+          "background": "#10181D",
+          "pressedBackground": "#1A2932"
+        },
+        "enter": {
+          "background": "#00FF9D",
+          "pressedBackground": "#00CC7E",
+          "text": "#04140D",
+          "border": "#66FFC4"
+        }
+      },
+      "popup": {
+        "background": "#10181D",
+        "text": "#DDFEF0",
+        "border": "#00FF9D",
+        "pressedBackground": "#00FF9D",
+        "pressedText": "#04140D",
+        "shadowColor": "#88000000"
+      },
+      "chips": {
+        "background": "#10181D",
+        "border": "#2A6B56",
+        "text": "#DDFEF0"
+      },
+      "buttons": {
+        "text": "#76A896"
+      },
+      "panel": {
+        "background": "#0D1418",
+        "border": "#2A6B56"
+      }
+    }
+  }
+}
