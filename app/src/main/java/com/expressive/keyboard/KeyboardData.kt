@@ -795,7 +795,7 @@ object GifCatalog {
                 id = item.optString("id", "gs$i"),
                 title = item.optString("title", "GIF"),
                 previewUrl = animUrl ?: preview0,
-                fullUrl = full,
+                fullGifUrl = full,
                 category = category
             )
         }
