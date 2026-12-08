@@ -847,15 +847,18 @@ internal fun ClipboardPanel(state: KeyboardState, actions: KeyboardActions, sett
         else -> unpinned + pinned
     }
     var lastDeleted by remember { mutableStateOf<Pair<String, Boolean>?>(null) }
+    var lastCleared by remember { mutableStateOf<List<String>?>(null) }
     var undoSeq by remember { mutableIntStateOf(0) }
     LaunchedEffect(undoSeq) {
-        if (lastDeleted != null) {
+        if (lastDeleted != null || lastCleared != null) {
             delay(4000L)
             lastDeleted = null
+            lastCleared = null
         }
     }
     fun deleteClip(t: String, wasPinned: Boolean) {
         if (!ClipImages.isImage(t)) {
+            lastCleared = null
             lastDeleted = t to wasPinned
             undoSeq++
         }
@@ -874,12 +877,18 @@ internal fun ClipboardPanel(state: KeyboardState, actions: KeyboardActions, sett
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Text(tr("Буфер обмена"), Modifier.weight(1f), color = palette.onLetter, fontFamily = font, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
-            AnimatedVisibility(visible = lastDeleted != null, enter = fadeIn() + scaleIn(), exit = fadeOut() + scaleOut()) {
+            AnimatedVisibility(visible = lastDeleted != null || !lastCleared.isNullOrEmpty(), enter = fadeIn() + scaleIn(), exit = fadeOut() + scaleOut()) {
                 val deleted = lastDeleted
+                val cleared = lastCleared
                 if (deleted != null) {
                     PillButton(tr("Отменить"), palette.accent, palette.onAccent, font) {
                         actions.restoreClip(deleted.first, deleted.second)
                         lastDeleted = null
+                    }
+                } else if (!cleared.isNullOrEmpty()) {
+                    PillButton(tr("Отменить"), palette.accent, palette.onAccent, font) {
+                        cleared.asReversed().forEach { actions.restoreClip(it, false) }
+                        lastCleared = null
                     }
                 }
             }
@@ -899,7 +908,15 @@ internal fun ClipboardPanel(state: KeyboardState, actions: KeyboardActions, sett
                 }
             }
             if (!activeOnlyPinned && items.size > pinned.size) {
-                PillButton(tr("Очистить"), palette.func, palette.onFunc, font) { actions.clearClipboard() }
+                PillButton(tr("Очистить"), palette.func, palette.onFunc, font) {
+                    val textToRestore = unpinned.filterNot(ClipImages::isImage)
+                    if (textToRestore.isNotEmpty()) {
+                        lastDeleted = null
+                        lastCleared = textToRestore
+                        undoSeq++
+                    }
+                    actions.clearClipboard()
+                }
             }
         }
         if (items.isEmpty()) {
