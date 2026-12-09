@@ -144,13 +144,17 @@ object EmojiCatalog {
                 // Optional field: number of original sprite slots for tones, or -1
                 // if the base was also added after the sprite sheets were built.
                 val spriteVariants = p.getOrNull(5)?.toIntOrNull() ?: variants.size
-                val item = EmojiItem(emoji, if (spriteVariants >= 0) n else -1, variants, p[2], p[3], hay, ok)
-                groupItems += item
-                flat += item
-                byEmoji[emoji] = item
+                if (emoji != "\uD83C\uDDEE\uD83C\uDDF1") {
+                    val item = EmojiItem(emoji, if (spriteVariants >= 0) n else -1, variants, p[2], p[3], hay, ok)
+                    groupItems += item
+                    flat += item
+                    byEmoji[emoji] = item
+                }
                 if (spriteVariants >= 0) {
-                    idx[emoji] = n
-                    idx.putIfAbsent(emoji.replace("️", ""), n)
+                    if (emoji != "\uD83C\uDDEE\uD83C\uDDF1") {
+                        idx[emoji] = n
+                        idx.putIfAbsent(emoji.replace("️", ""), n)
+                    }
                     n++
                 }
                 for ((i, v) in variants.withIndex()) {
