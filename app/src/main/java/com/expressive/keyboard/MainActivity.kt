@@ -284,6 +284,74 @@ internal fun importBackground(context: Context, uri: Uri, fileName: String = Key
     true
 }.getOrDefault(false)
 
+private fun copyStreamCapped(input: java.io.InputStream, targetFile: File, maxBytes: Long): Boolean {
+    val atomic = android.util.AtomicFile(targetFile)
+    val stream = atomic.startWrite()
+    return try {
+        val buf = ByteArray(32 * 1024)
+        var total = 0L
+        while (true) {
+            val n = input.read(buf)
+            if (n < 0) break
+            total += n
+            require(total <= maxBytes)
+            stream.write(buf, 0, n)
+        }
+        atomic.finishWrite(stream)
+        true
+    } catch (e: Exception) {
+        atomic.failWrite(stream)
+        false
+    }
+}
+
+internal fun importBackgroundMedia(context: Context, uri: Uri): String? = runCatching {
+    val mime = context.contentResolver.getType(uri)?.lowercase().orEmpty()
+    val path = uri.toString().lowercase()
+    val isVideo = mime.startsWith("video/") || path.endsWith(".mp4") || path.endsWith(".webm")
+    val isAnimImage = mime == "image/gif" || mime == "image/webp" || path.endsWith(".gif") || path.endsWith(".webp")
+    fun deleteOthers(keep: String) {
+        if (keep != KeyboardPrefs.BG_IMAGE_FILENAME) File(context.filesDir, KeyboardPrefs.BG_IMAGE_FILENAME).delete()
+        if (keep != KeyboardPrefs.BG_GIF_FILENAME) File(context.filesDir, KeyboardPrefs.BG_GIF_FILENAME).delete()
+        if (keep != KeyboardPrefs.BG_VIDEO_FILENAME) File(context.filesDir, KeyboardPrefs.BG_VIDEO_FILENAME).delete()
+    }
+    when {
+        isVideo -> {
+            val ok = context.contentResolver.openInputStream(uri)?.use {
+                copyStreamCapped(it, File(context.filesDir, KeyboardPrefs.BG_VIDEO_FILENAME), 25L * 1024 * 1024)
+            } == true
+            if (ok) { deleteOthers(KeyboardPrefs.BG_VIDEO_FILENAME); "VIDEO" } else null
+        }
+        isAnimImage -> {
+            val ok = context.contentResolver.openInputStream(uri)?.use {
+                copyStreamCapped(it, File(context.filesDir, KeyboardPrefs.BG_GIF_FILENAME), 20L * 1024 * 1024)
+            } == true
+            if (ok) { deleteOthers(KeyboardPrefs.BG_GIF_FILENAME); "GIF" } else null
+        }
+        else -> {
+            if (importBackground(context, uri, KeyboardPrefs.BG_IMAGE_FILENAME)) {
+                deleteOthers(KeyboardPrefs.BG_IMAGE_FILENAME)
+                "IMAGE"
+            } else null
+        }
+    }
+}.getOrNull()
+
+internal fun importPresetBackground(context: Context, assetName: String): String? = runCatching {
+    val isGif = assetName.endsWith(".gif", ignoreCase = true)
+    val targetName = if (isGif) KeyboardPrefs.BG_GIF_FILENAME else KeyboardPrefs.BG_IMAGE_FILENAME
+    val kind = if (isGif) "GIF" else "IMAGE"
+    val ok = context.assets.open("backgrounds/$assetName").use {
+        copyStreamCapped(it, File(context.filesDir, targetName), 20L * 1024 * 1024)
+    }
+    if (ok) {
+        if (targetName != KeyboardPrefs.BG_IMAGE_FILENAME) File(context.filesDir, KeyboardPrefs.BG_IMAGE_FILENAME).delete()
+        if (targetName != KeyboardPrefs.BG_GIF_FILENAME) File(context.filesDir, KeyboardPrefs.BG_GIF_FILENAME).delete()
+        if (targetName != KeyboardPrefs.BG_VIDEO_FILENAME) File(context.filesDir, KeyboardPrefs.BG_VIDEO_FILENAME).delete()
+        kind
+    } else null
+}.getOrNull()
+
 @Composable
 fun SettingsScreen(settings: KeyboardSettings) {
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {

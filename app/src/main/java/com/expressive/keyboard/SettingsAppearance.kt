@@ -340,12 +340,13 @@ internal fun BackgroundPage(settings: KeyboardSettings) {
             importing = true
             try {
                 val ok = withContext(Dispatchers.IO + kotlinx.coroutines.NonCancellable) {
-                    if (importBackground(context, uri)) {
-                        KeyboardPrefs.setBackgroundImage(context)
+                    val kind = importBackgroundMedia(context, uri)
+                    if (kind != null) {
+                        KeyboardPrefs.setBackgroundMedia(context, kind)
                         true
                     } else false
                 }
-                if (!ok) Toast.makeText(context, tr("Не удалось открыть фото"), Toast.LENGTH_LONG).show()
+                if (!ok) Toast.makeText(context, tr("Не удалось открыть файл фона"), Toast.LENGTH_LONG).show()
             } finally {
                 importing = false
             }
@@ -378,11 +379,11 @@ internal fun BackgroundPage(settings: KeyboardSettings) {
         ChoiceItem(
             Icons.Rounded.Layers, "Тип фона",
             when (settings.bgType) {
-                "PHOTO" -> "Фото из галереи"
+                "PHOTO" -> "Фото, GIF, WebP или MP4"
                 "ANIMATED" -> "Спокойная анимация"
                 else -> "Нет"
             },
-            listOf("NONE" to "Нет", "PHOTO" to "Фото", "ANIMATED" to "Анимация"),
+            listOf("NONE" to "Нет", "PHOTO" to "Медиа", "ANIMATED" to "Анимация"),
             settings.bgType
         ) { v -> KeyboardPrefs.edit(context) { putString("bg_type", v) } }
         if (settings.bgType == "ANIMATED") {
@@ -408,11 +409,73 @@ internal fun BackgroundPage(settings: KeyboardSettings) {
             )
         }
         if (settings.bgType == "PHOTO") {
+        val presets = remember {
+            listOf(
+                "bg_subway.gif" to "Поезд (GIF)",
+                "bg_cyber_room.jpg" to "Киберкомната",
+                "bg_comet_sky.jpg" to "Комета",
+                "bg_neon_city.jpg" to "Неоновый город"
+            )
+        }
+        val gifLoader = remember { GifImageLoader.get(context) }
+        GroupItem {
+            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    tr("Встроенные фоны"),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = cs.onSurface
+                )
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    itemsIndexed(presets) { _, (asset, label) ->
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                            modifier = Modifier
+                                .width(104.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                                .clickable(enabled = !importing) {
+                                    scope.launch {
+                                        importing = true
+                                        try {
+                                            withContext(Dispatchers.IO + kotlinx.coroutines.NonCancellable) {
+                                                val kind = importPresetBackground(context, asset)
+                                                if (kind != null) KeyboardPrefs.setBackgroundMedia(context, kind)
+                                            }
+                                        } finally {
+                                            importing = false
+                                        }
+                                    }
+                                }
+                                .padding(4.dp)
+                        ) {
+                            AsyncImage(
+                                model = "file:///android_asset/backgrounds/$asset",
+                                imageLoader = gifLoader,
+                                contentDescription = tr(label),
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(64.dp)
+                                    .clip(RoundedCornerShape(12.dp))
+                            )
+                            Text(
+                                tr(label),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = cs.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                }
+            }
+        }
         ActionItem(
             icon = Icons.Rounded.Wallpaper,
             title = if (settings.hasBackgroundImage) "Сменить фон" else "Выбрать фон",
-            subtitle = if (importing) "Загрузка…" else "Фото из галереи",
-            onClick = { if (!importing) bgLauncher.launch(arrayOf("image/*")) },
+            subtitle = if (importing) "Загрузка…" else "Фото, GIF, WebP или MP4",
+            onClick = { if (!importing) bgLauncher.launch(arrayOf("image/*", "video/mp4", "video/*")) },
             trailing = if (settings.hasBackgroundImage) {
                 {
                     IconButton(enabled = !importing, onClick = { KeyboardPrefs.clearBackgroundImage(context) }) {
@@ -424,12 +487,12 @@ internal fun BackgroundPage(settings: KeyboardSettings) {
         AnimatedVisibility(settings.hasBackgroundImage) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 val frame = settings.photoFrame
-                val image = rememberBackgroundBitmap(settings.bgImageVersion)
-                if (image != null) {
+                val image = if (settings.bgMediaKind !in setOf("GIF", "VIDEO")) rememberBackgroundBitmap(settings.bgImageVersion) else null
+                if (image != null || settings.bgMediaKind in setOf("GIF", "VIDEO")) {
                     val palette = rememberKeyPalette(settings)
                     Box(Modifier.fillMaxWidth().height(128.dp).clip(RoundedCornerShape(20.dp)).background(palette.background)) {
                         val alpha = 1f - settings.bgTransparency
-                        KeyboardPhoto(image, settings, Modifier.matchParentSize(), alpha)
+                        KeyboardMediaBackground(settings, image, Modifier.matchParentSize(), alpha)
                         Box(Modifier.matchParentSize().background(palette.background.copy(alpha = settings.bgDim)))
                     }
                 }

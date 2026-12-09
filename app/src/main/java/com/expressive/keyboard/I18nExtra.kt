@@ -169,7 +169,15 @@ internal val EN_EXTRA: Map<String, String> = hashMapOf(
     "Фонетическая раскладка বাংলা (ফোনেটিক)" to "Bangla Phonetic layout (বাংলা ফোনেটিক)",
     "Ввод на бенгальском в стиле Avro, а также объединённая раскладка বাংলা (bn-bd)." to "Avro-style phonetic Bangla typing, plus the unified বাংলা (bn-bd) layout.",
     "Подсказки на клавишах, сетка символов и стикеры" to "Key hints, symbol grid & stickers",
-    "Подсказки символов на кнопках, сетка 2×8 по удержанию точки, быстрые действия на запятой и поиск стикеров GIPHY." to "Symbol hints on keys, 2×8 symbol grid on long-pressing period, quick actions on comma, and GIF & sticker search."
+    "Подсказки символов на кнопках, сетка 2×8 по удержанию точки, быстрые действия на запятой и поиск стикеров GIPHY." to "Symbol hints on keys, 2×8 symbol grid on long-pressing period, quick actions on comma, and GIF & sticker search.",
+    "Не удалось открыть файл фона" to "Couldn't open background file",
+    "Фото, GIF, WebP или MP4" to "Photo, GIF, WebP, or MP4",
+    "Медиа" to "Media",
+    "Встроенные фоны" to "Built-in backgrounds",
+    "Поезд (GIF)" to "Subway (GIF)",
+    "Киберкомната" to "Cyber Room",
+    "Комета" to "Comet Sky",
+    "Неоновый город" to "Neon City"
 )
 
 internal val ES_EXTRA: Map<String, String> = hashMapOf(

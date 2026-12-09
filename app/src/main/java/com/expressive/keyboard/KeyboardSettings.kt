@@ -205,6 +205,7 @@ data class KeyboardSettings(
     val bgTransparency: Float = 0f,
     // --- фон ---
     val bgImageVersion: Long = 0L,
+    val bgMediaKind: String = "IMAGE",          // IMAGE | GIF | VIDEO
     val bgType: String = "NONE",                 // NONE | PHOTO | ANIMATED
     val bgAnimStyle: String = AnimatedBgStyles.PETALS,
     val bgAnimIntensity: Float = 0.5f,
@@ -614,6 +615,7 @@ object KeyboardPrefs {
             keyBackground = p.getBoolean("key_background", true),
             bgTransparency = p.getFloat("bg_transparency", 0f).coerceIn(0f, 1f),
             bgImageVersion = if (p.getBoolean("bg_is_video", false)) 0L else p.getLong("bg_image_version", 0L),
+            bgMediaKind = p.getString("bg_media_kind", "IMAGE") ?: "IMAGE",
             bgType = p.getString("bg_type", null) ?: if (p.getLong("bg_image_version", 0L) != 0L && !p.getBoolean("bg_is_video", false)) "PHOTO" else "NONE",
             bgAnimStyle = p.getString("bg_anim_style", AnimatedBgStyles.PETALS) ?: AnimatedBgStyles.PETALS,
             bgAnimIntensity = p.getFloat("bg_anim_intensity", 0.5f).coerceIn(0.15f, 1f),
@@ -829,10 +831,21 @@ object KeyboardPrefs {
     }
 
     const val BG_IMAGE_FILENAME = "keyboard_background.jpg"
+    const val BG_GIF_FILENAME = "keyboard_background.gif"
+    const val BG_VIDEO_FILENAME = "keyboard_background.mp4"
 
-    fun setBackgroundImage(context: Context) {
+    fun backgroundMediaFile(context: Context, kind: String): File = when (kind) {
+        "VIDEO" -> File(context.filesDir, BG_VIDEO_FILENAME)
+        "GIF" -> File(context.filesDir, BG_GIF_FILENAME)
+        else -> File(context.filesDir, BG_IMAGE_FILENAME)
+    }
+
+    fun setBackgroundImage(context: Context) = setBackgroundMedia(context, "IMAGE")
+
+    fun setBackgroundMedia(context: Context, kind: String) {
         edit(context) {
             putLong("bg_image_version", System.currentTimeMillis())
+            putString("bg_media_kind", kind)
             putString("bg_type", "PHOTO")
             remove("bg_is_video")
         }
@@ -840,8 +853,11 @@ object KeyboardPrefs {
 
     fun clearBackgroundImage(context: Context) {
         File(context.filesDir, BG_IMAGE_FILENAME).delete()
+        File(context.filesDir, BG_GIF_FILENAME).delete()
+        File(context.filesDir, BG_VIDEO_FILENAME).delete()
         edit(context) {
             putLong("bg_image_version", 0L)
+            remove("bg_media_kind")
             putString("bg_type", "NONE")
             remove("bg_is_video")
         }

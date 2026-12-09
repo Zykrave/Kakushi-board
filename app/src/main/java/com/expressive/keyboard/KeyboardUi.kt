@@ -190,10 +190,10 @@ fun KeyboardRoot(
         val baseFont = LocalKeyFont.current
         val font = remember(baseFont, skin) { skin?.fontFamily(baseFont) ?: baseFont }
         val showPhoto = settings.bgType == "PHOTO" || (settings.bgType != "ANIMATED" && settings.hasBackgroundImage)
-        val image = if (showPhoto && settings.hasBackgroundImage) {
+        val image = if (showPhoto && settings.hasBackgroundImage && settings.bgMediaKind !in setOf("GIF", "VIDEO")) {
             rememberBackgroundBitmap(settings.bgImageVersion)
         } else null
-        val hasMedia = showPhoto && image != null
+        val hasMedia = showPhoto && (image != null || (settings.hasBackgroundImage && settings.bgMediaKind in setOf("GIF", "VIDEO")))
         val density = LocalDensity.current
         SideEffect { PatternTiles.density = density.density }
         val backdrop = remember { Backdrop() }
@@ -278,7 +278,7 @@ fun KeyboardRoot(
                         Canvas(Modifier.matchParentSize().graphicsLayer { alpha = skinBgAlpha }) { drawSkinBackground(skin, size) }
                     }
                     if (hasMedia && bgAlpha > 0.01f) {
-                        if (image != null) KeyboardPhoto(image, settings, Modifier.matchParentSize(), bgAlpha)
+                        KeyboardMediaBackground(settings, image, Modifier.matchParentSize(), bgAlpha)
                         if (settings.bgDim > 0f) Box(Modifier.matchParentSize().background(palette.background.copy(alpha = settings.bgDim * bgAlpha)))
                     } else if (settings.bgType == "ANIMATED" && bgAlpha > 0.01f) {
                         AnimatedKeyboardBackground(
