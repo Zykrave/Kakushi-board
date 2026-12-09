@@ -660,7 +660,7 @@ internal fun KeyView(
                                                         }
                                                     }
                                                 }
-                                                popup.hide(holder)
+                                                popup.clear(holder)
                                                 break
                                             } else {
                                                 picker = true
