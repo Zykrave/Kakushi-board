@@ -528,7 +528,7 @@ internal fun KeyboardScreen(
             // верхнюю панель можно убрать совсем; в панелях она остаётся ради кнопки «назад»,
             // а панель инструментов показывается, если её открыли вручную
             val headerH = (if (settings.landscape) settings.headerHeightDp - 8f else settings.headerHeightDp).dp
-            if ((settings.showHeader || panel != ActivePanel.KEYBOARD || state.toolbarOpen) && panel != ActivePanel.TOOLS_MENU) {
+            if ((settings.showHeader || panel != ActivePanel.KEYBOARD || state.toolbarOpen || voice.listening || voice.busy) && panel != ActivePanel.TOOLS_MENU) {
                 HeaderBar(state, actions, settings, palette, font, spec, voice)
             }
             if (panel == ActivePanel.TRANSLATE) TranslatorBar(state, actions, settings, palette, font)

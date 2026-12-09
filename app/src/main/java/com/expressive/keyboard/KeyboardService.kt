@@ -2633,7 +2633,11 @@ class ComposeKeyboardService : InputMethodService(),
 
     override fun toggleVoice() {
         HapticsEngine.keyPress(this, inputView, settings, true)
-        if (voice.listening) {
+        if (!voice.hasPermission()) {
+            requestMicPermission()
+            return
+        }
+        if (voice.listening || voice.busy) {
             voice.stop()
         } else {
             kb.rambler = false
@@ -2645,7 +2649,11 @@ class ComposeKeyboardService : InputMethodService(),
 
     override fun rambler() {
         HapticsEngine.tick(this, inputView, settings)
-        if (voice.listening) voice.stop()
+        if (!voice.hasPermission()) {
+            requestMicPermission()
+            return
+        }
+        if (voice.listening || voice.busy) voice.stop()
         kb.rambler = true
         kb.panel = ActivePanel.KEYBOARD
         kb.toolbarOpen = false

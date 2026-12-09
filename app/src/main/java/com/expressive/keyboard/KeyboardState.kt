@@ -359,6 +359,8 @@ class VoiceInput(
 ) {
     var listening by mutableStateOf(false)
         private set
+    var busy by mutableStateOf(false)
+        private set
     var status by mutableStateOf(tr("Нажмите на микрофон и говорите"))
         private set
     var partial by mutableStateOf("")
@@ -415,7 +417,7 @@ class VoiceInput(
         override fun onError(error: Int) {
             listening = false
             rms = 0f
-            if (!active) return
+            if (!active) { busy = false; return }
             // сервис не смог даже начать — пробуем следующий установленный
             val broken = error == SpeechRecognizer.ERROR_CLIENT || error == SpeechRecognizer.ERROR_SERVER ||
                 error == 11 /* ERROR_SERVER_DISCONNECTED */ || error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY ||
@@ -427,6 +429,7 @@ class VoiceInput(
                 return
             }
             active = false
+            busy = false
             status = when (error) {
                 SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> tr("Не расслышал. Нажмите на микрофон ещё раз")
                 SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> tr("Нет интернета для распознавания речи")
@@ -438,10 +441,12 @@ class VoiceInput(
                     tr("Распознавание не сработало. Попробуйте голосовой ввод другой клавиатуры")
                 }
             }
+            android.widget.Toast.makeText(context, status, android.widget.Toast.LENGTH_SHORT).show()
             if (broken) destroyRecognizer()
         }
         override fun onResults(results: Bundle?) {
             active = false
+            busy = false
             listening = false
             rms = 0f
             val all = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION).orEmpty()
@@ -547,6 +552,7 @@ class VoiceInput(
         }
         partial = ""
         listening = true
+        busy = true
         status = if (continuous) tr("Rambler: говорите свободно, ИИ уберёт лишнее") else tr("Слушаю ({0})…", language.label)
         runCatching { r.startListening(intent) }.onFailure {
             listening = false
@@ -570,6 +576,7 @@ class VoiceInput(
 
     fun stop() {
         active = false
+        busy = false
         continuous = false
         runCatching { recognizer?.cancel() }
         listening = false
@@ -579,6 +586,7 @@ class VoiceInput(
     fun release() {
         destroyRecognizer()
         listening = false
+        busy = false
     }
 }
 

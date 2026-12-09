@@ -266,7 +266,7 @@ internal fun HeaderBar(
                     HeaderMode.SUGGESTIONS -> SuggestionStrip(state.suggestions, actions, palette, font)
                 }
             }
-            val listeningVoice = voice?.listening == true
+            val listeningVoice = voice?.listening == true || voice?.busy == true
             if (listeningVoice) {
                 Row(
                     modifier = Modifier
@@ -281,7 +281,7 @@ internal fun HeaderBar(
                 ) {
                     Icon(Icons.Outlined.Mic, null, tint = palette.accent, modifier = Modifier.size(18.dp))
                     Text(
-                        voice?.partial?.ifEmpty { if (state.rambler) "Rambler · ${tr("Говорю…")}" else tr("Говорю…") } ?: tr("Говорю…"),
+                        voice?.partial?.ifEmpty { voice.status.ifEmpty { tr("Говорю…") } } ?: tr("Говорю…"),
                         modifier = Modifier.weight(1f),
                         color = palette.onAccentSoft,
                         fontFamily = font,
