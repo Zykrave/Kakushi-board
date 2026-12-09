@@ -218,7 +218,7 @@ internal fun TypingPage(settings: KeyboardSettings, part: SettingsPage) {
             onCommit = { v -> KeyboardPrefs.edit(context) { putFloat("space_vertical_speed", v) } }
         )
         val spaceActions = listOf(
-            "PICKER" to "Выбор клавиатуры", "LANGUAGE" to "Смена языка", "AI_FIX" to "Улучшить текст", "VOICE" to "Голосовой ввод", "EMOJI" to "Эмодзи",
+            "LANGUAGES" to "Список языков", "PICKER" to "Выбор клавиатуры", "LANGUAGE" to "Смена языка", "AI_FIX" to "Улучшить текст", "VOICE" to "Голосовой ввод", "EMOJI" to "Эмодзи",
             "CLIPBOARD" to "Буфер обмена", "TOOLBAR" to "Панель функций", "SETTINGS" to "Настройки", "OFF" to "Ничего"
         )
         ChoiceItem(

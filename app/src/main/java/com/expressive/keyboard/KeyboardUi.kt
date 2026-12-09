@@ -529,7 +529,7 @@ internal fun KeyboardScreen(
             // а панель инструментов показывается, если её открыли вручную
             val headerH = (if (settings.landscape) settings.headerHeightDp - 8f else settings.headerHeightDp).dp
             if ((settings.showHeader || panel != ActivePanel.KEYBOARD || state.toolbarOpen) && panel != ActivePanel.TOOLS_MENU) {
-                HeaderBar(state, actions, settings, palette, font, spec)
+                HeaderBar(state, actions, settings, palette, font, spec, voice)
             }
             if (panel == ActivePanel.TRANSLATE) TranslatorBar(state, actions, settings, palette, font)
             if (panel == ActivePanel.EMOJI_SEARCH) EmojiSearchBar(state, actions, settings, palette, font)

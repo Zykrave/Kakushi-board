@@ -2617,15 +2617,15 @@ class ComposeKeyboardService : InputMethodService(),
             kb.aiPrompt = ""
             kb.symbolsPage = 0
         }
+        if (next == ActivePanel.VOICE) {
+            toggleVoice()
+            return
+        }
         kb.panel = next
         if (next == ActivePanel.KEYBOARD && old != ActivePanel.KEYBOARD) showToolsAfterPanel()
         else if (next != ActivePanel.KEYBOARD && toolsAfterPanel) {
             toolsAfterPanel = false
             kb.toolbarOpen = false
-        }
-        if (next == ActivePanel.VOICE) {
-            kb.rambler = false
-            voice.start(kb.language)
         }
         // подсказки переводчика или обычного поля — по тому, куда теперь печатаем
         if (next == ActivePanel.TRANSLATE || old == ActivePanel.TRANSLATE) schedulePredictions()
@@ -2633,16 +2633,21 @@ class ComposeKeyboardService : InputMethodService(),
 
     override fun toggleVoice() {
         HapticsEngine.keyPress(this, inputView, settings, true)
-        if (voice.listening) voice.stop() else voice.start(kb.language, kb.rambler)
+        if (voice.listening) {
+            voice.stop()
+        } else {
+            kb.rambler = false
+            kb.panel = ActivePanel.KEYBOARD
+            kb.toolbarOpen = false
+            voice.start(kb.language, rambler = false)
+        }
     }
 
     override fun rambler() {
         HapticsEngine.tick(this, inputView, settings)
-        val s = settings
-        val keys = AiKeys.of(s)
-        if (kb.panel == ActivePanel.VOICE) voice.stop()
+        if (voice.listening) voice.stop()
         kb.rambler = true
-        kb.panel = ActivePanel.VOICE
+        kb.panel = ActivePanel.KEYBOARD
         kb.toolbarOpen = false
         voice.start(kb.language, rambler = true)
     }
@@ -2894,7 +2899,7 @@ class ComposeKeyboardService : InputMethodService(),
         when (settings.spaceLongAction) {
             "AI_FIX" -> aiFix()
             "LANGUAGE" -> toggleLanguage()
-            "VOICE" -> togglePanel(ActivePanel.VOICE)
+            "VOICE" -> toggleVoice()
             "EMOJI" -> togglePanel(ActivePanel.EMOJI)
             "CLIPBOARD" -> togglePanel(ActivePanel.CLIPBOARD)
             "TOOLBAR" -> headerMenu()
@@ -3096,7 +3101,7 @@ class ComposeKeyboardService : InputMethodService(),
             "SYSTEM" -> (getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager)?.showInputMethodPicker()
             "EMOJI" -> togglePanel(ActivePanel.EMOJI)
             "CLIPBOARD" -> togglePanel(ActivePanel.CLIPBOARD)
-            "VOICE" -> togglePanel(ActivePanel.VOICE)
+            "VOICE" -> toggleVoice()
             "SETTINGS" -> openSettings()
             "ONE_HANDED" -> KeyboardPrefs.edit(this) { putString("one_handed", if (settings.oneHanded == "OFF") "RIGHT" else "OFF") }
         }

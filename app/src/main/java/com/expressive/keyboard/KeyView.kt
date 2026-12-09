@@ -403,7 +403,11 @@ internal fun KeyView(
     val speed2 = settings.pressAnimSpeed * settings.pressAnimSpeed
     val cSpeed2 by rememberUpdatedState(speed2)
     val weight = LocalKeyWeight.current
-    val hint = if (isChar && settings.showHints && !numberRow && style?.hideHint != true) upHint else null
+    val hint = when {
+        isChar && settings.showHints && !numberRow && style?.hideHint != true -> upHint
+        key.type == KeyType.GLOBE && settings.showHints && settings.globeLongPress == "LANGUAGES" -> "☺"
+        else -> null
+    }
 
     // клавиша видна модам: kb.keys(), kb.pressKey()
     val handle = remember(key, label) {
@@ -630,6 +634,38 @@ internal fun KeyView(
                                         if (inTranslator || cSettings.spaceLongTrackpad) {
                                             swiped = true
                                             trackpadActive = cSettings.spaceLongTrackpad && !inTranslator
+                                        } else if (cSettings.spaceLongAction == "LANGUAGES") {
+                                            val langs = Languages.enabled(cSettings).map { it.label }
+                                            if (langs.size > 1) {
+                                                picker = true
+                                                val a = anchor()
+                                                var sel = langs.indexOf(cLabel).coerceAtLeast(langs.size / 2)
+                                                if (a != null) popup.show(PopupState(holder, a.x, a.y, cLabel, langs, sel, true, 0))
+                                                val row = a?.let { an ->
+                                                    layer.coords?.let { popupRow(langs.size, an.x, it.size.width.toFloat(), density) }
+                                                }
+                                                while (true) {
+                                                    val ch2 = awaitPointerEvent().changes.firstOrNull { it.id == id } ?: break
+                                                    if (!ch2.pressed) {
+                                                        val chosen = langs.getOrElse(sel) { langs.first() }
+                                                        act.commitKey(KeyModel("globe", KeyType.GLOBE), chosen)
+                                                        break
+                                                    }
+                                                    val o = origin()
+                                                    if (row != null && o != null) {
+                                                        val idx = (((o.x + ch2.position.x) - row.first) / row.second).toInt().coerceIn(0, langs.lastIndex)
+                                                        if (idx != sel) {
+                                                            sel = idx
+                                                            a?.let { an -> popup.show(PopupState(holder, an.x, an.y, cLabel, langs, sel, true, 0)) }
+                                                        }
+                                                    }
+                                                }
+                                                popup.hide(holder)
+                                                break
+                                            } else {
+                                                picker = true
+                                                act.spaceHold()
+                                            }
                                         } else {
                                             picker = true
                                             act.spaceHold()

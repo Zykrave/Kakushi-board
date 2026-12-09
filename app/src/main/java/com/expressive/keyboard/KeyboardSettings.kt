@@ -252,7 +252,7 @@ data class KeyboardSettings(
     /** Пока есть подсказки слов, кнопки меню и микрофона прячутся — подсказкам вся ширина. */
     val suggestionsFullWidth: Boolean = false,
     val showEmojiKey: Boolean = true,
-    val showGlobeKey: Boolean = true,
+    val showGlobeKey: Boolean = false,
     val pressAnimation: Float = 1f,               // 0 = без анимации нажатия
     val panelAnimations: Boolean = true,
     /** Когда работает энергосбережение: SYSTEM — вместе с системой, ALWAYS — всегда, NEVER — никогда. */
@@ -272,9 +272,9 @@ data class KeyboardSettings(
     val pressAnimSpeed: Float = 1f,
     val panelAnimSpeed: Float = 1f,
     /** Появление подсказки над клавишей: POP | ZOOM | SLIDE | FADE | NONE */
-    val animPopup: String = "POP",
+    val animPopup: String = "NONE",
     /** Переход между панелями: SCALE | SLIDE | FADE | NONE */
-    val animPanel: String = "WAVE",
+    val animPanel: String = "NONE",
     /** Свои анимации нажатия (JSON-массив). */
     val customAnims: String = "",
     // --- ввод ---
@@ -337,10 +337,10 @@ data class KeyboardSettings(
     val swipeUpHint: Boolean = true,              // свайп вверх по клавише вводит символ-подсказку
     val flickDownSymbol: Boolean = true,          // свайп вниз по клавише вводит символ-подсказку (как в Gboard/PixelBoard)
     val autoSwitchAfterApostrophe: Boolean = true, // возвращаться к буквам после апострофа на странице символов
-    val spaceLongTrackpad: Boolean = true,        // удержание пробела включает режим трекпада (движение курсора)
+    val spaceLongTrackpad: Boolean = false,       // удержание пробела включает режим трекпада (движение курсора)
     val spaceLongPress: Boolean = true,           // удержание пробела включено
-    /** Удержание пробела: PICKER | AI_FIX | VOICE | EMOJI | CLIPBOARD | TOOLBAR | SETTINGS | OFF */
-    val spaceLongAction: String = "PICKER",
+    /** Удержание пробела: LANGUAGES | PICKER | AI_FIX | VOICE | EMOJI | CLIPBOARD | TOOLBAR | SETTINGS | OFF */
+    val spaceLongAction: String = "LANGUAGES",
     /** Свой звук нажатия: версия файла (0 — системный звук). */
     val customSoundVersion: Long = 0L,
     /** Звук нажатия: SYSTEM | SOFT | BUBBLE | WOOD | MECHANICAL | GLASS | CUSTOM (см. KeySoundStyle). */
@@ -356,8 +356,8 @@ data class KeyboardSettings(
     val autoCorrectStrength: String = "NORMAL",   // SAFE — только уверенные исправления | NORMAL — как Gboard
     val dictAutoDownload: Boolean = true,         // скачивать словарь языка при включении
     val punctuationKeys: Boolean = true,          // «,» и «.» по бокам пробела, как в Gboard
-    val spaceLeftKey: String = "",                // своя клавиша слева от пробела на буквах: "" — нет
-    val spaceRightKey: String = "",               // …и справа
+    val spaceLeftKey: String = ",",               // своя клавиша слева от пробела на буквах: "" — нет
+    val spaceRightKey: String = ".",              // …и справа
     val systemSpellcheck: Boolean = true,         // спрашивать системную проверку правописания (Gboard, Samsung)
     val smartPunctuation: Boolean = true,         // «слово ,» → «слово,»
     /** Пробел сам ставится после запятой, «!», «?», «;» и «:» за словом. */
@@ -655,7 +655,7 @@ object KeyboardPrefs {
             keyVariants = (p.getString(UserVariants.PREF, "") ?: "").also { UserVariants.update(it) },
             suggestionsFullWidth = p.getBoolean("suggestions_full_width", false),
             showEmojiKey = p.getBoolean("show_emoji_key", true),
-            showGlobeKey = p.getBoolean("show_globe_key", true),
+            showGlobeKey = p.getBoolean("show_globe_key", false),
             pressAnimation = p.getFloat("press_animation", 1f).coerceIn(0f, 2f),
             panelAnimations = p.getBoolean("panel_animations", true),
             ecoWhen = p.getString("eco_when", null) ?: if (p.getBoolean("eco_mode", true)) "SYSTEM" else "NEVER",
@@ -670,8 +670,8 @@ object KeyboardPrefs {
             animPress = p.getString("anim_press", "THEME") ?: "THEME",
             pressAnimSpeed = p.getFloat("press_anim_speed", p.getFloat("anim_speed", 1f)).coerceIn(0.5f, 2f),
             panelAnimSpeed = p.getFloat("panel_anim_speed", p.getFloat("anim_speed", 1f)).coerceIn(0.5f, 2f),
-            animPopup = p.getString("anim_popup", "POP") ?: "POP",
-            animPanel = p.getString("anim_panel", "WAVE") ?: "WAVE",
+            animPopup = p.getString("anim_popup", "NONE") ?: "NONE",
+            animPanel = p.getString("anim_panel", "NONE") ?: "NONE",
             customAnims = p.getString("custom_anims", "") ?: "",
             spaceSwipe = p.getString("space_swipe", "CURSOR") ?: "CURSOR",
             spaceSwipeVertical = p.getString("space_swipe_vertical", "OFF") ?: "OFF",
@@ -720,9 +720,9 @@ object KeyboardPrefs {
             swipeUpHint = p.getBoolean("swipe_up_hint", true),
             flickDownSymbol = p.getBoolean("flick_down_symbol", true),
             autoSwitchAfterApostrophe = p.getBoolean("auto_switch_after_apostrophe", true),
-            spaceLongTrackpad = p.getBoolean("space_long_trackpad", true),
+            spaceLongTrackpad = p.getBoolean("space_long_trackpad", false),
             spaceLongPress = p.getBoolean("space_long_press", true),
-            spaceLongAction = if (!p.getBoolean("space_long_press", true)) "OFF" else p.getString("space_long_action", "PICKER") ?: "PICKER",
+            spaceLongAction = if (!p.getBoolean("space_long_press", true)) "OFF" else p.getString("space_long_action", "LANGUAGES") ?: "LANGUAGES",
             customSoundVersion = p.getLong("custom_sound_version", 0L),
             // до выбора стилей свой файл включался сам, как только его загрузили
             soundStyle = p.getString("sound_style", null)
@@ -735,8 +735,8 @@ object KeyboardPrefs {
             autoCorrectStrength = p.getString("auto_correct_strength", "NORMAL") ?: "NORMAL",
             dictAutoDownload = p.getBoolean("dict_auto_download", true),
             punctuationKeys = p.getBoolean("punctuation_keys", true),
-            spaceLeftKey = p.getString("space_left_key", "") ?: "",
-            spaceRightKey = p.getString("space_right_key", "") ?: "",
+            spaceLeftKey = p.getString("space_left_key", ",") ?: ",",
+            spaceRightKey = p.getString("space_right_key", ".") ?: ".",
             systemSpellcheck = p.getBoolean("system_spellcheck", true),
             smartPunctuation = p.getBoolean("smart_punctuation", true),
             autoSpacePunct = p.getBoolean("auto_space_punct", true),

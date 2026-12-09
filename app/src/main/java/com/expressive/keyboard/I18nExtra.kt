@@ -177,7 +177,9 @@ internal val EN_EXTRA: Map<String, String> = hashMapOf(
     "Поезд (GIF)" to "Subway (GIF)",
     "Киберкомната" to "Cyber Room",
     "Комета" to "Comet Sky",
-    "Неоновый город" to "Neon City"
+    "Неоновый город" to "Neon City",
+    "Список языков" to "Language picker",
+    "Говорю…" to "Listening…"
 )
 
 internal val ES_EXTRA: Map<String, String> = hashMapOf(

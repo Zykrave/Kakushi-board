@@ -159,7 +159,8 @@ internal fun HeaderBar(
     settings: KeyboardSettings,
     palette: KeyPalette,
     font: FontFamily,
-    spec: WavySpec
+    spec: WavySpec,
+    voice: VoiceInput? = null
 ) {
     val panel = state.panel
     val candidates = state.candidates
@@ -265,7 +266,33 @@ internal fun HeaderBar(
                     HeaderMode.SUGGESTIONS -> SuggestionStrip(state.suggestions, actions, palette, font)
                 }
             }
-            if (settings.panelAnimations && mode != HeaderMode.INLINE) {
+            val listeningVoice = voice?.listening == true
+            if (listeningVoice) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(34.dp)
+                        .clip(RoundedCornerShape(17.dp))
+                        .background(palette.accentSoft)
+                        .clickable { actions.toggleVoice() }
+                        .padding(horizontal = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(Icons.Outlined.Mic, null, tint = palette.accent, modifier = Modifier.size(18.dp))
+                    Text(
+                        voice?.partial?.ifEmpty { if (state.rambler) "Rambler · ${tr("Говорю…")}" else tr("Говорю…") } ?: tr("Говорю…"),
+                        modifier = Modifier.weight(1f),
+                        color = palette.onAccentSoft,
+                        fontFamily = font,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Icon(Icons.Rounded.Stop, null, tint = palette.accent, modifier = Modifier.size(18.dp))
+                }
+            } else if (settings.panelAnimations && mode != HeaderMode.INLINE) {
                 AnimatedContent(
                     targetState = mode,
                     transitionSpec = {
@@ -290,11 +317,11 @@ internal fun HeaderBar(
                 "UNDO" -> { { actions.editKey("undo") } }
                 "HIDE" -> { { actions.hideKeyboard() } }
                 "LANG" -> { { actions.switchLanguage() } }
-                else -> { { actions.togglePanel(ActivePanel.VOICE) } }
+                else -> { { actions.toggleVoice() } }
             }
             // удержание — Rambler: диктовка без спешки, ИИ убирает «э-э», повторы и оговорки (у микрофона);
             // у других действий удержание — обычный голосовой ввод, чтобы он не потерялся совсем
-            val onRambler: () -> Unit = if (act == "VOICE") { { actions.rambler() } } else { { actions.togglePanel(ActivePanel.VOICE) } }
+            val onRambler: () -> Unit = if (act == "VOICE") { { actions.rambler() } } else { { actions.toggleVoice() } }
             val micIcon = when (act) {
                 "EMOJI" -> Icons.Rounded.EmojiEmotions
                 "CLIPBOARD" -> Icons.Rounded.ContentPaste
@@ -955,7 +982,7 @@ internal fun ToolsMenuPanel(
     val hiddenTrayIds = remember(catalog, topOrder) {
         catalog.map { it.id }.filter { it !in topOrder && it != "hide" }
     }
-    val pages = remember(gridIds) { gridIds.chunked(6) }
+    val pages = remember(gridIds) { gridIds.chunked(9) }
     val pagerState = rememberPagerState(pageCount = { max(1, pages.size) })
     val headerH = (if (settings.landscape) settings.headerHeightDp - 8f else settings.headerHeightDp).dp
     val btnSize = headerH - 2.dp
@@ -1144,7 +1171,7 @@ internal fun ToolsMenuPanel(
                 }
             }
         } else {
-            // 2-column grid of tool pills (6 per page) with page dots
+            // 3-column grid of tool pills (9 per page -> fits within 2 pages) with page dots
             HorizontalPager(
                 state = pagerState,
                 modifier = Modifier.fillMaxWidth().weight(1f)
@@ -1155,14 +1182,13 @@ internal fun ToolsMenuPanel(
                     verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically)
                 ) {
                     for (rowIdx in 0 until 3) {
-                        val left = pageItems.getOrNull(rowIdx * 2)
-                        val right = pageItems.getOrNull(rowIdx * 2 + 1)
-                        if (left == null && right == null) continue
+                        val cols = (0 until 3).map { colIdx -> pageItems.getOrNull(rowIdx * 3 + colIdx) }
+                        if (cols.all { it == null }) continue
                         Row(
                             modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            listOf(left, right).forEach { id ->
+                            cols.forEach { id ->
                                 if (id == null) {
                                     Spacer(Modifier.weight(1f))
                                 } else {
@@ -1172,21 +1198,21 @@ internal fun ToolsMenuPanel(
                                         val bg = if (active) palette.accent else palette.panel
                                         val fg = if (active) palette.onAccent else palette.onLetter
                                         Row(
-                                            modifier = Modifier.weight(1f).height(48.dp)
-                                                .clip(RoundedCornerShape(20.dp))
+                                            modifier = Modifier.weight(1f).height(44.dp)
+                                                .clip(RoundedCornerShape(16.dp))
                                                 .background(bg)
-                                                .border(1.dp, if (active) palette.accent else palette.outline, RoundedCornerShape(20.dp))
+                                                .border(1.dp, if (active) palette.accent else palette.outline, RoundedCornerShape(16.dp))
                                                 .clickable { Toolbar.run(id, context, actions, settings) }
-                                                .padding(horizontal = 14.dp),
+                                                .padding(horizontal = 10.dp),
                                             verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
                                         ) {
-                                            ToolDefIcon(def, fg, 20.dp)
+                                            ToolDefIcon(def, fg, 18.dp)
                                             Text(
                                                 def.title,
                                                 color = fg,
                                                 fontFamily = font,
-                                                fontSize = 13.sp,
+                                                fontSize = 12.sp,
                                                 fontWeight = FontWeight.Medium,
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis

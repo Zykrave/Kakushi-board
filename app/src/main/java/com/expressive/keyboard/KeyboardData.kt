@@ -335,7 +335,10 @@ object KeyboardLayouts {
         return KeyRow(
             buildList {
                 add(KeyModel(mode, KeyType.MODE_SYMBOLS, modeW, if (letters && !withPunct) punctuation else emptyList()))
-                if (globe) add(KeyModel("globe", KeyType.GLOBE, sideW, if (languages.size > 1) languages else emptyList()))
+                if (globe) add(KeyModel("globe", KeyType.GLOBE, sideW, buildList {
+                    if (languages.size > 1) addAll(languages)
+                    add(size / 2, POPUP_ACT_EMOJI)
+                }))
                 if (emoji) add(KeyModel("emoji", KeyType.STICKERS, sideW))
                 if (withPunct) add(
                     if (langId == "en") KeyModel(",", weight = sideW, customVariants = EN_COMMA_ACTIONS)
