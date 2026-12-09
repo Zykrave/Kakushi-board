@@ -343,7 +343,7 @@ object Languages {
         L("qu", "QU", "Runa Simi", "Кечуа", "qu-PE", listOf("qwertyuiop", "asdfghjklñ", "zxcvbnm"), dict = null),
         L("gn", "GN", "Avañeʼẽ", "Гуарани", "gn-PY", listOf("qwertyuiop", "asdfghjklñ", "zxcvbnmʼ"), "aã eẽ iĩ oõ uũ yỹ", dict = null),
         L("bn-bd", "BN", "বাংলা", "Бенгальский", "bn-BD", BENGALI_ROWS, accents = "আা ইি ঈী উু ঊূ এে ঐৈ ওো ঔৌ", shift = "আা ইি ঈী উু ঊূ এে ঐৈ ওো ঔৌ", dict = "bn", hasCase = false),
-        L("bn-phonetic", "বাং", "Avro-style", "বাংলা (ফোনেটিক)", "bn-BD", QWERTY, dict = null, hasCase = true, composer = Composer.AVRO, autoCorrect = false),
+        L("bn-phonetic", "বাং", "Avro-style", "বাংলা (ফোনেটিক)", "bn-BD", QWERTY, dict = "bn", hasCase = true, composer = Composer.AVRO, autoCorrect = false),
         L("zh", "中", "中文 · 拼音", "Китайский (пиньинь)", "zh-CN", QWERTY, dict = null, hasCase = false, composer = Composer.PINYIN, autoCorrect = false),
         L("zh-tw", "繁", "中文 · 繁體", "Китайский традиционный (пиньинь)", "zh-TW", QWERTY, dict = null, hasCase = false, composer = Composer.PINYIN, autoCorrect = false),
         L("ja", "あ", "日本語", "Японский (ромадзи → кана)", "ja-JP", QWERTY, dict = null, hasCase = false, composer = Composer.KANA, autoCorrect = false),
