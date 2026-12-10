@@ -179,7 +179,11 @@ data class KeyModel(
         return KeyVariantsCatalog.getVariantsFor(label, upper)
     }
 
-    private fun upperOf(s: String): String = if (s == label && upperLabel != null) upperLabel else s.uppercase()
+    private fun upperOf(s: String): String = when {
+        s.startsWith(POPUP_ACTION_PREFIX) -> s
+        s == label && upperLabel != null -> upperLabel
+        else -> s.uppercase()
+    }
 
     fun shownLabel(upper: Boolean): String = if (upper && type == KeyType.CHARACTER) upperLabel ?: label.uppercase() else label
 
