@@ -182,7 +182,8 @@ internal val EN_EXTRA: Map<String, String> = hashMapOf(
     "Говорю…" to "Listening…",
     "Недавние" to "Recent",
     "Умные подсказки эмодзи" to "Smart emoji suggestions",
-    "Предлагает подходящий эмодзи в строке подсказок во время набора слов" to "Suggests matching emojis in the suggestion bar as you type"
+    "Предлагает подходящий эмодзи в строке подсказок во время набора слов" to "Suggests matching emojis in the suggestion bar as you type",
+    "Скриншоты" to "Screenshots"
 )
 
 internal val ES_EXTRA: Map<String, String> = hashMapOf(

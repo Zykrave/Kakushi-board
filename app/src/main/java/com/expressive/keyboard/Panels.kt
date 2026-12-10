@@ -920,6 +920,10 @@ internal fun ClipboardPanel(state: KeyboardState, actions: KeyboardActions, sett
                     )
                 }
             }
+            val context = LocalContext.current
+            if (settings.clipScreenshots && !ClipStore.hasPhotoAccess(context)) {
+                PillButton(tr("Скриншоты"), palette.func, palette.onFunc, font) { actions.openSettings() }
+            }
             if (!activeOnlyPinned && items.size > pinned.size) {
                 PillButton(tr("Очистить"), palette.func, palette.onFunc, font) {
                     val textToRestore = unpinned.filterNot(ClipImages::isImage)

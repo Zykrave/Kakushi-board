@@ -738,74 +738,161 @@ private fun ResizePanel(
     animationScope: AnimatedVisibilityScope?
 ) {
     val context = LocalContext.current
+    val density = LocalDensity.current
     val maxKeyH = if (LocalConfiguration.current.smallestScreenWidthDp >= 600) 96f else 68f
+    var liveHeight by remember(settings.keyHeightDp) { mutableFloatStateOf(settings.keyHeightDp.coerceIn(32f, maxKeyH)) }
+    var liveScale by remember(settings.landscapeScale) { mutableFloatStateOf(settings.landscapeScale.coerceIn(0.7f, 1.8f)) }
+    var liveWidth by remember(settings.keyboardWidth) { mutableFloatStateOf(settings.keyboardWidth.coerceIn(0.55f, 1f)) }
+    var liveOffset by remember(settings.bottomOffsetDp) { mutableFloatStateOf(settings.bottomOffsetDp.coerceIn(0f, 80f)) }
+
     Box(Modifier.fillMaxSize()) {
         target.language?.let { lang ->
             KeyArea(target.page, state, lang, actions, settings, palette, font, popup, layer, glide, false, keyMotion, animationScope)
         }
-        Surface(
-            modifier = Modifier.align(Alignment.Center).fillMaxWidth().padding(horizontal = 12.dp),
-            shape = RoundedCornerShape(24.dp),
-            color = palette.panel.copy(alpha = 0.94f),
-            border = BorderStroke(1.dp, palette.outline),
-            shadowElevation = 6.dp
+        Box(
+            Modifier
+                .matchParentSize()
+                .clip(RoundedCornerShape(18.dp))
+                .background(Color.Black.copy(alpha = 0.42f))
+                .border(2.dp, palette.accent.copy(alpha = 0.85f), RoundedCornerShape(18.dp))
         ) {
-            Column(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+            // Top drag handle: drag up/down to resize keyboard height
+            Box(
+                Modifier
+                    .align(Alignment.TopCenter)
+                    .fillMaxWidth(0.5f)
+                    .height(28.dp)
+                    .pointerInput(settings.landscape, maxKeyH) {
+                        detectDragGestures(
+                            onDragEnd = {
+                                KeyboardPrefs.edit(context) {
+                                    if (settings.landscape) putFloat("landscape_scale", liveScale)
+                                    else putFloat("key_height_dp", liveHeight)
+                                }
+                            }
+                        ) { change, dragAmount ->
+                            change.consume()
+                            val deltaDp = with(density) { -dragAmount.y.toDp().value }
+                            if (settings.landscape) {
+                                liveScale = (liveScale + deltaDp / 160f).coerceIn(0.7f, 1.8f)
+                                KeyboardPrefs.edit(context) { putFloat("landscape_scale", liveScale) }
+                            } else {
+                                liveHeight = (liveHeight + deltaDp / 4f).coerceIn(32f, maxKeyH)
+                                KeyboardPrefs.edit(context) { putFloat("key_height_dp", liveHeight) }
+                            }
+                        }
+                    },
+                contentAlignment = Alignment.Center
             ) {
-                if (settings.landscape) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text(tr("Высота"), color = palette.onLetter, fontFamily = font, fontSize = 13.sp, fontWeight = FontWeight.Medium)
-                        Text("${(settings.landscapeScale * 100).roundToInt()}%", color = palette.muted, fontFamily = font, fontSize = 12.sp)
-                    }
-                    Slider(
-                        value = settings.landscapeScale,
-                        onValueChange = { v -> KeyboardPrefs.edit(context) { putFloat("landscape_scale", v) } },
-                        valueRange = 0.7f..1.8f,
-                        colors = SliderDefaults.colors(thumbColor = palette.accent, activeTrackColor = palette.accent)
-                    )
-                } else {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text(tr("Высота"), color = palette.onLetter, fontFamily = font, fontSize = 13.sp, fontWeight = FontWeight.Medium)
-                        Text("${settings.keyHeightDp.roundToInt()} dp", color = palette.muted, fontFamily = font, fontSize = 12.sp)
-                    }
-                    Slider(
-                        value = settings.keyHeightDp.coerceIn(32f, maxKeyH),
-                        onValueChange = { v -> KeyboardPrefs.edit(context) { putFloat("key_height_dp", v) } },
-                        valueRange = 32f..maxKeyH,
-                        colors = SliderDefaults.colors(thumbColor = palette.accent, activeTrackColor = palette.accent)
-                    )
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text(tr("Ширина"), color = palette.onLetter, fontFamily = font, fontSize = 13.sp, fontWeight = FontWeight.Medium)
-                    Text("${(settings.keyboardWidth * 100).roundToInt()}%", color = palette.muted, fontFamily = font, fontSize = 12.sp)
-                }
-                Slider(
-                    value = settings.keyboardWidth,
-                    onValueChange = { v -> KeyboardPrefs.edit(context) { putFloat("keyboard_width", if (v > 0.98f) 1f else v) } },
-                    valueRange = 0.5f..1f,
-                    colors = SliderDefaults.colors(thumbColor = palette.accent, activeTrackColor = palette.accent)
+                Box(
+                    Modifier
+                        .width(44.dp)
+                        .height(5.dp)
+                        .clip(CircleShape)
+                        .background(palette.accent)
                 )
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = {
+            }
+
+            // Center Gboard-style controls: Reset | 4-way Move | Done
+            Row(
+                modifier = Modifier.align(Alignment.Center),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Surface(
+                    shape = CircleShape,
+                    color = palette.accent,
+                    contentColor = palette.onAccent,
+                    shadowElevation = 4.dp,
+                    modifier = Modifier.clickable {
+                        liveHeight = 54f
+                        liveScale = 1f
+                        liveWidth = 1f
+                        liveOffset = 0f
                         KeyboardPrefs.edit(context) {
                             putFloat("key_height_dp", 54f)
                             putFloat("keyboard_width", 1f)
                             putFloat("landscape_scale", 1f)
+                            putFloat("bottom_offset_dp", 0f)
                         }
-                    }) {
-                        Text(tr("Сбросить"), color = palette.muted, fontFamily = font, fontWeight = FontWeight.Medium)
                     }
-                    Spacer(Modifier.width(8.dp))
-                    Button(
-                        onClick = { actions.togglePanel(ActivePanel.KEYBOARD) },
-                        shape = RoundedCornerShape(20.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = palette.accent, contentColor = palette.onAccent)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(tr("Готово"), fontFamily = font, fontWeight = FontWeight.Bold)
+                        Icon(Icons.Rounded.Refresh, null, modifier = Modifier.size(18.dp))
+                        Text(tr("Сбросить"), fontFamily = font, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                     }
                 }
+
+                Box(
+                    modifier = Modifier
+                        .size(44.dp)
+                        .clip(CircleShape)
+                        .background(Color(0xFF202226))
+                        .border(1.dp, Color.White.copy(alpha = 0.2f), CircleShape)
+                        .pointerInput(Unit) {
+                            detectDragGestures { change, dragAmount ->
+                                change.consume()
+                                val dyDp = with(density) { -dragAmount.y.toDp().value }
+                                val dxDp = with(density) { dragAmount.x.toDp().value }
+                                if (kotlin.math.abs(dyDp) >= kotlin.math.abs(dxDp)) {
+                                    liveOffset = (liveOffset + dyDp).coerceIn(0f, 80f)
+                                    KeyboardPrefs.edit(context) { putFloat("bottom_offset_dp", liveOffset) }
+                                } else {
+                                    liveWidth = (liveWidth + dxDp / 220f).coerceIn(0.55f, 1f)
+                                    KeyboardPrefs.edit(context) { putFloat("keyboard_width", if (liveWidth > 0.98f) 1f else liveWidth) }
+                                }
+                            }
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(Icons.Rounded.OpenWith, tr("Размер"), tint = Color.White, modifier = Modifier.size(20.dp))
+                }
+
+                Surface(
+                    shape = CircleShape,
+                    color = palette.accent,
+                    contentColor = palette.onAccent,
+                    shadowElevation = 4.dp,
+                    modifier = Modifier.clickable { actions.togglePanel(ActivePanel.KEYBOARD) }
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(Icons.Rounded.Check, null, modifier = Modifier.size(18.dp))
+                        Text(tr("Готово"), fontFamily = font, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                    }
+                }
+            }
+
+            // Bottom drag handle: drag up/down to adjust bottom offset
+            Box(
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth(0.5f)
+                    .height(28.dp)
+                    .pointerInput(Unit) {
+                        detectDragGestures { change, dragAmount ->
+                            change.consume()
+                            val dyDp = with(density) { -dragAmount.y.toDp().value }
+                            liveOffset = (liveOffset + dyDp).coerceIn(0f, 80f)
+                            KeyboardPrefs.edit(context) { putFloat("bottom_offset_dp", liveOffset) }
+                        }
+                    },
+                contentAlignment = Alignment.Center
+            ) {
+                Box(
+                    Modifier
+                        .width(44.dp)
+                        .height(5.dp)
+                        .clip(CircleShape)
+                        .background(palette.accent)
+                )
             }
         }
     }
