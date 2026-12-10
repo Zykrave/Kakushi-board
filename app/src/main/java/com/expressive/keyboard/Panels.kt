@@ -834,6 +834,19 @@ internal fun GifPanel(state: KeyboardState, actions: KeyboardActions, settings: 
     }
 }
 
+private fun clipTypeIcon(text: String): ImageVector? {
+    val trimmed = text.trim()
+    if (trimmed.isEmpty() || trimmed.contains('\n')) return null
+    return when {
+        trimmed.startsWith("http://", ignoreCase = true) ||
+            trimmed.startsWith("https://", ignoreCase = true) ||
+            android.util.Patterns.WEB_URL.matcher(trimmed).matches() -> Icons.Rounded.Link
+        android.util.Patterns.EMAIL_ADDRESS.matcher(trimmed).matches() -> Icons.Rounded.Email
+        trimmed.length in 7..20 && android.util.Patterns.PHONE.matcher(trimmed).matches() -> Icons.Rounded.Phone
+        else -> null
+    }
+}
+
 /** Нажатие — вставить, ✕ — удалить запись, 📌 (или долгое нажатие) — закрепить: закреплённые не стираются «Очистить». */
 @Composable
 internal fun ClipboardPanel(state: KeyboardState, actions: KeyboardActions, settings: KeyboardSettings, palette: KeyPalette, font: FontFamily) {
@@ -984,11 +997,24 @@ internal fun ClipboardPanel(state: KeyboardState, actions: KeyboardActions, sett
                                 // картинка — во всю плитку, как в Gboard
                                 ClipThumb(t, Modifier.fillMaxWidth().height(112.dp), palette.func)
                             } else {
-                                Text(
-                                    t, color = if (isPinned) palette.onAccentSoft else palette.onLetter, fontFamily = font, fontSize = 14.sp,
-                                    maxLines = 4, overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.padding(start = 12.dp, top = 12.dp, bottom = 12.dp, end = 34.dp)
-                                )
+                                val typeIcon = remember(t) { clipTypeIcon(t) }
+                                Column(
+                                    modifier = Modifier.padding(start = 12.dp, top = 12.dp, bottom = 12.dp, end = 34.dp),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    if (typeIcon != null) {
+                                        Icon(
+                                            typeIcon,
+                                            contentDescription = null,
+                                            tint = if (isPinned) palette.onAccentSoft.copy(alpha = 0.8f) else palette.muted,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                    }
+                                    Text(
+                                        t, color = if (isPinned) palette.onAccentSoft else palette.onLetter, fontFamily = font, fontSize = 14.sp,
+                                        maxLines = 4, overflow = TextOverflow.Ellipsis
+                                    )
+                                }
                             }
                             // на картинке значки — на тёмной подложке, чтобы читались на любом фоне
                             val badgeBg = if (image) Color.Black.copy(alpha = 0.45f) else Color.Transparent
