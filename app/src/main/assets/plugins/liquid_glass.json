@@ -14,20 +14,20 @@
         ],
         "angle": 90
       },
-      "windowBlur": 42,
-      "blurTint": "#3DEEF1F6",
-      "edge": "#668A93A8",
-      "trail": "#992F6BFF",
+      "windowBlur": 48,
+      "blurTint": "#38F5F7FA",
+      "edge": "#99FFFFFF",
+      "trail": "#990A84FF",
       "corner": 28,
       "orbs": [
         {
-          "color": "#59B4C6FF",
+          "color": "#339AC4FF",
           "x": 0.12,
           "y": 0.15,
           "r": 0.55
         },
         {
-          "color": "#4DFFC9DE",
+          "color": "#2EFFC9DE",
           "x": 0.9,
           "y": 0.45,
           "r": 0.5
@@ -47,46 +47,58 @@
       "*": {
         "material": "glass",
         "glass": {
-          "blur": 18,
-          "refraction": 0.78,
-          "dispersion": 0.22,
-          "highlight": 0.92,
-          "rim": 0.92,
-          "tint": "#48FFFFFF",
-          "grain": 0.02,
-          "frost": 0.08,
+          "blur": 22,
+          "refraction": 0.9,
+          "dispersion": 0.08,
+          "highlight": 0.58,
+          "rim": 0.68,
+          "tint": "#66FFFFFF",
+          "grain": 0.0,
+          "frost": 0.0,
           "liquid": 1.0
         },
-        "pressedBackground": "#FFFFFF",
-        "shadow": 5,
+        "pressedBackground": "#CCFFFFFF",
+        "shadow": 4,
         "shadowY": 2,
-        "shadowColor": "#1A1B2A4A",
+        "shadowColor": "#14151C28",
         "press": "jelly",
         "radius": 14,
-        "pressedRadius": 22
+        "pressedRadius": 20
       },
       "func": {
         "glass": {
-          "blur": 18,
-          "refraction": 0.78,
-          "dispersion": 0.22,
-          "highlight": 0.78,
-          "rim": 0.82,
-          "frost": 0.08,
-          "tint": "#2EFFFFFF",
-          "grain": 0.02,
+          "blur": 22,
+          "refraction": 0.9,
+          "dispersion": 0.08,
+          "highlight": 0.46,
+          "rim": 0.56,
+          "frost": 0.0,
+          "tint": "#44E8ECF4",
+          "grain": 0.0,
           "liquid": 1.0
         }
       },
       "enter": {
+        "material": "glass",
         "background": {
           "colors": [
-            "#E63D7BFF",
-            "#E62F5BFF"
+            "#D90A84FF",
+            "#D90066EE"
           ],
           "angle": 90
         },
-        "pressedBackground": "#5C8DFF",
+        "glass": {
+          "blur": 20,
+          "refraction": 0.75,
+          "dispersion": 0.05,
+          "highlight": 0.55,
+          "rim": 0.65,
+          "frost": 0.0,
+          "tint": "#CC0A84FF",
+          "grain": 0.0,
+          "liquid": 1.0
+        },
+        "pressedBackground": "#FF3B9BFF",
         "text": "#FFFFFF"
       }
     },
@@ -130,23 +142,23 @@
       "keyboard": {
         "background": {
           "colors": [
-            "#151925",
-            "#0E111A"
+            "#12151E",
+            "#0A0C12"
           ],
           "angle": 90
         },
-        "blurTint": "#4D10131C",
-        "edge": "#66FFFFFF",
+        "blurTint": "#380D1017",
+        "edge": "#4DFFFFFF",
         "trail": "#CCFFFFFF",
         "orbs": [
           {
-            "color": "#472E5BFF",
+            "color": "#2B2E5BFF",
             "x": 0.15,
             "y": 0.2,
             "r": 0.55
           },
           {
-            "color": "#388E4DFF",
+            "color": "#248E4DFF",
             "x": 0.85,
             "y": 0.4,
             "r": 0.5
@@ -154,70 +166,74 @@
         ]
       },
       "colors": {
-        "background": "#12151F",
-        "key": "#2A2E3A",
-        "keyText": "#F4F6FB",
-        "func": "#2A2E3A",
-        "funcText": "#F4F6FB",
-        "accent": "#5C8DFF",
+        "background": "#0E1118",
+        "key": "#242832",
+        "keyText": "#FFFFFF",
+        "func": "#1C2029",
+        "funcText": "#F2F4F8",
+        "accent": "#0A84FF",
         "accentText": "#FFFFFF"
       },
       "keys": {
         "*": {
           "glass": {
-            "blur": 18,
-            "refraction": 0.82,
-            "dispersion": 0.24,
-            "highlight": 0.85,
-            "rim": 0.88,
-            "tint": "#24FFFFFF",
-            "grain": 0.04,
-            "frost": 0.12,
+            "blur": 22,
+            "refraction": 0.9,
+            "dispersion": 0.08,
+            "highlight": 0.52,
+            "rim": 0.62,
+            "tint": "#1EFFFFFF",
+            "grain": 0.0,
+            "frost": 0.0,
             "liquid": 1.0
           },
-          "pressedBackground": "#73FFFFFF",
-          "shadowColor": "#59000000"
+          "pressedBackground": "#48FFFFFF",
+          "shadowColor": "#40000000"
         },
         "func": {
           "glass": {
-            "blur": 18,
-            "refraction": 0.82,
-            "dispersion": 0.24,
-            "highlight": 0.72,
-            "rim": 0.78,
-            "frost": 0.12,
-            "tint": "#14FFFFFF",
-            "grain": 0.04,
+            "blur": 22,
+            "refraction": 0.9,
+            "dispersion": 0.08,
+            "highlight": 0.4,
+            "rim": 0.5,
+            "frost": 0.0,
+            "tint": "#12FFFFFF",
+            "grain": 0.0,
             "liquid": 1.0
           }
         }
       },
       "popup": {
-        "background": "#B32A2E3A",
+        "background": "#CC222630",
         "text": "#FFFFFF",
-        "pressedBackground": "#5C8DFF"
+        "pressedBackground": "#0A84FF"
       },
       "chips": {
         "text": "#F4F6FB"
       },
       "buttons": {
         "glass": {
-          "blur": 16,
-          "refraction": 0.55,
-          "dispersion": 0.1,
-          "highlight": 0.55,
-          "rim": 0.65,
-          "tint": "#24FFFFFF"
+          "blur": 20,
+          "refraction": 0.65,
+          "dispersion": 0.05,
+          "highlight": 0.45,
+          "rim": 0.55,
+          "frost": 0.0,
+          "grain": 0.0,
+          "tint": "#1CFFFFFF"
         },
-        "text": "#E6E9F2"
+        "text": "#F2F4F8"
       },
       "panel": {
         "glass": {
-          "blur": 16,
-          "refraction": 0.15,
+          "blur": 20,
+          "refraction": 0.2,
           "dispersion": 0.0,
-          "highlight": 0.35,
-          "rim": 0.5,
+          "highlight": 0.28,
+          "rim": 0.45,
+          "frost": 0.0,
+          "grain": 0.0,
           "tint": "#14FFFFFF"
         }
       }
@@ -227,7 +243,7 @@
         "id": "orbs",
         "title": "Color blobs under glass",
         "type": "toggle",
-        "default": true,
+        "default": false,
         "off": {
           "keyboard": {
             "orbs": []
