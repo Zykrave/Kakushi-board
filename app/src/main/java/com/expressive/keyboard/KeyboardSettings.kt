@@ -359,6 +359,7 @@ data class KeyboardSettings(
     val spaceLeftKey: String = ",",               // своя клавиша слева от пробела на буквах: "" — нет
     val spaceRightKey: String = ".",              // …и справа
     val systemSpellcheck: Boolean = true,         // спрашивать системную проверку правописания (Gboard, Samsung)
+    val smartEmojiSuggestions: Boolean = true,    // умные подсказки эмодзи в строке подсказок при наборе слов
     val smartPunctuation: Boolean = true,         // «слово ,» → «слово,»
     /** Пробел сам ставится после запятой, «!», «?», «;» и «:» за словом. */
     val autoSpacePunct: Boolean = true,
@@ -738,6 +739,7 @@ object KeyboardPrefs {
             spaceLeftKey = p.getString("space_left_key", ",") ?: ",",
             spaceRightKey = p.getString("space_right_key", ".") ?: ".",
             systemSpellcheck = p.getBoolean("system_spellcheck", true),
+            smartEmojiSuggestions = p.getBoolean("smart_emoji_suggestions", true),
             smartPunctuation = p.getBoolean("smart_punctuation", true),
             autoSpacePunct = p.getBoolean("auto_space_punct", true),
             dashMerge = p.getBoolean("dash_merge", true),
@@ -799,7 +801,7 @@ object KeyboardPrefs {
             "show_hints", "show_header", "number_pad", "floating_keyboard", "liquid_glass", "glass_merge", "myanmar_visual", "show_suggestions", "enter_hold_send", "show_mic_button", "suggestions_full_width", "show_emoji_key", "show_globe_key", "panel_animations",
             "backspace_swipe", "fast_backspace_repeat", "swipe_down_hide", "clipboard_history", "clipboard_space_after_paste", "clipboard_pinned_top", "clipboard_hide_on_type", "classic_settings_ui", "show_keyboard_preview", "instant_input", "glide_typing", "glide_trail", "swipe_up_hint", "flick_down_symbol", "auto_switch_after_apostrophe", "space_long_trackpad",
             "space_long_press", "auto_pair", "incognito", "dict_auto_download", "punctuation_keys", "smart_punctuation", "static_photo_blur", "dynamic_shadows",
-            "system_spellcheck", "edit_bar", "auto_space_punct", "eco_mode", "eco_press", "eco_panels", "eco_blur", "eco_trail", "eco_preview", "eco_haptics", "eco_sound", "eco_suggestions", "dash_merge", "clip_screenshots", "correct_everywhere", "dynamic_zones", "ai_voice_cleanup", "tools_button", "pinned_tools", "landscape_split"
+            "system_spellcheck", "smart_emoji_suggestions", "edit_bar", "auto_space_punct", "eco_mode", "eco_press", "eco_panels", "eco_blur", "eco_trail", "eco_preview", "eco_haptics", "eco_sound", "eco_suggestions", "dash_merge", "clip_screenshots", "correct_everywhere", "dynamic_zones", "ai_voice_cleanup", "tools_button", "pinned_tools", "landscape_split"
         ).forEach { put(it, 'b') }
         listOf(
             "theme_mode", "accent_shape_preset", "haptic_mode", "font_style", "color_source", "bg_type", "bg_anim_style", "one_handed", "space_swipe", "space_swipe_vertical", "clipboard_offer_position", "clipboard_compact_offer", "photo_fit",

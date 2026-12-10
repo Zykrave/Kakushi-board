@@ -229,6 +229,55 @@ object EmojiCatalog {
         synchronized(cache) { cache[key] = result }
         return result
     }
+
+    private val WORD_EMOJI_ALIASES: Map<String, String> = mapOf(
+        "lol" to "😂", "lmao" to "🤣", "haha" to "😂", "hehe" to "😆",
+        "ty" to "🙏", "thx" to "🙏", "thanks" to "🙏", "thank" to "🙏",
+        "ok" to "👍", "okay" to "👌", "yes" to "✅", "yep" to "👍", "no" to "❌",
+        "hi" to "👋", "hey" to "👋", "hello" to "👋", "bye" to "👋",
+        "gn" to "🌙", "gm" to "☀️", "brb" to "⏳", "gg" to "🎮",
+        "congrats" to "🎉", "bday" to "🎂", "birthday" to "🎂",
+        "pls" to "🥺", "please" to "🥺", "sorry" to "😔",
+        "love" to "❤️", "ily" to "❤️", "miss" to "🥺", "kiss" to "😘",
+        "cool" to "😎", "lit" to "🔥", "fire" to "🔥", "bro" to "🫂",
+        "wtf" to "😳", "omg" to "😱", "wow" to "😮", "yay" to "🎉",
+        "oof" to "😬", "bruh" to "🗿", "sad" to "😢", "cry" to "😭",
+        "mad" to "😠", "angry" to "😡", "sleep" to "😴", "tired" to "🥱",
+        "hungry" to "😋", "yummy" to "😋", "coffee" to "☕", "tea" to "🍵",
+        "cake" to "🎂", "pizza" to "🍕", "burger" to "🍔", "party" to "🥳",
+        "money" to "💸", "rich" to "🤑", "work" to "💻", "code" to "💻",
+        "study" to "📚", "music" to "🎵", "gym" to "💪", "win" to "🏆",
+        "100" to "💯", "star" to "⭐", "moon" to "🌙", "sun" to "☀️",
+        "rain" to "🌧️", "snow" to "❄️", "cat" to "🐱", "dog" to "🐶",
+        "привет" to "👋", "пока" to "👋", "спасибо" to "🙏", "люблю" to "❤️",
+        "огонь" to "🔥", "класс" to "👍", "смешно" to "😂", "грустно" to "😢",
+        "утро" to "☀️", "ночь" to "🌙", "кофе" to "☕", "пицца" to "🍕",
+        "праздник" to "🎉", "деньги" to "💸"
+    )
+
+    /** Подбирает один подходящий эмодзи для набираемого или только что введённого слова. */
+    fun suggestForWord(word: String): String? {
+        val w = word.trim().lowercase()
+        if (w.length < 2) return null
+        WORD_EMOJI_ALIASES[w]?.let { return it }
+        val list = allItems
+        if (list.isEmpty()) return null
+        var best: EmojiItem? = null
+        var bestScore = Int.MAX_VALUE
+        for (it in list) {
+            val s = when {
+                it.nameEnLower == w || it.nameRuLower == w -> 0
+                it.haystack.contains(" $w ") -> 1
+                else -> continue
+            }
+            if (s < bestScore || (s == bestScore && it.index < (best?.index ?: Int.MAX_VALUE))) {
+                best = it
+                bestScore = s
+                if (s == 0) break
+            }
+        }
+        return best?.emoji
+    }
 }
 
 /** Встроенные стили эмодзи — картинки в листах 16×16, чтобы не скачивать шрифты. */

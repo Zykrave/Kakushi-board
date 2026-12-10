@@ -492,6 +492,12 @@ internal fun TypingPage(settings: KeyboardSettings, part: SettingsPage) {
         ToggleItem(Icons.Rounded.HorizontalRule, "Два дефиса — длинное тире", "«--» сразу превращается в «—»", settings.dashMerge) {
             KeyboardPrefs.edit(context) { putBoolean("dash_merge", it) }
         }
+        ToggleItem(
+            Icons.Rounded.EmojiEmotions,
+            "Умные подсказки эмодзи",
+            "Предлагает подходящий эмодзи в строке подсказок во время набора слов",
+            settings.smartEmojiSuggestions
+        ) { KeyboardPrefs.edit(context) { putBoolean("smart_emoji_suggestions", it) } }
     }
     if (part == SettingsPage.TYPING) SettingsSection("Приватность") {
         ToggleItem(Icons.Rounded.VisibilityOff, "Инкогнито", "Не учить новые слова и не запоминать буфер. Кнопка есть и на панели инструментов", settings.incognito) {

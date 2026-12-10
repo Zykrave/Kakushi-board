@@ -1275,6 +1275,13 @@ class ComposeKeyboardService : InputMethodService(),
             } else if (personalShortcut != null) {
                 // сокращение из личного словаря Android
                 chips[1] = SuggestionChipModel("→ " + personalShortcut.take(24), personalShortcut, isPrimary = true, isKeepExact = true)
+            } else if (s.smartEmojiSuggestions && !flags.isPassword && chips.none { it.isUndo }) {
+                val query = word.ifEmpty { prev }
+                val emoji = EmojiCatalog.suggestForWord(query)
+                    ?: if (word.length >= 3) chips.getOrNull(1)?.commitWord?.let { EmojiCatalog.suggestForWord(it) } else null
+                if (emoji != null && chips.none { it.commitWord == emoji }) {
+                    chips[2] = SuggestionChipModel(emoji, emoji)
+                }
             }
             kb.suggestions = chips
             precomputed = snap.autoCorrection
