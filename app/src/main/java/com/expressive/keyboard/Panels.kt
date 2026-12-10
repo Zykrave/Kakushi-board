@@ -924,66 +924,89 @@ internal fun ClipboardPanel(state: KeyboardState, actions: KeyboardActions, sett
                 Text(tr("Скопируйте текст или картинку — они появятся здесь"), color = palette.muted, fontFamily = font)
             }
         } else {
+            val sections: List<Pair<String, List<String>>> = when {
+                activeOnlyPinned -> listOf(tr("Закреплённые") to pinned)
+                settings.clipboardPinnedTop -> buildList {
+                    if (pinned.isNotEmpty()) add(tr("Закреплённые") to pinned)
+                    if (unpinned.isNotEmpty()) add(tr("Недавние") to unpinned)
+                }
+                else -> buildList {
+                    if (unpinned.isNotEmpty()) add(tr("Недавние") to unpinned)
+                    if (pinned.isNotEmpty()) add(tr("Закреплённые") to pinned)
+                }
+            }
             LazyVerticalGrid(
                 columns = GridCells.Fixed(2),
                 modifier = Modifier.weight(1f).fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                gridItems(items, key = { it }) { t ->
-                    val isPinned = t in pinned
-                    val image = ClipImages.isImage(t)
-                    val dragX = remember(t) { Animatable(0f) }
-                    Box(
-                        Modifier.fillMaxWidth().animateItem()
-                            .graphicsLayer {
-                                translationX = dragX.value
-                                alpha = (1f - kotlin.math.abs(dragX.value) / (swipeThresholdPx * 2f)).coerceIn(0.2f, 1f)
-                            }
-                            .draggable(
-                                orientation = androidx.compose.foundation.gestures.Orientation.Horizontal,
-                                state = androidx.compose.foundation.gestures.rememberDraggableState { delta ->
-                                    scope.launch { dragX.snapTo(dragX.value + delta) }
-                                },
-                                onDragStopped = {
-                                    if (kotlin.math.abs(dragX.value) >= swipeThresholdPx) {
-                                        deleteClip(t, isPinned)
-                                    } else {
-                                        scope.launch { dragX.animateTo(0f, spring(dampingRatio = 0.7f, stiffness = 500f)) }
-                                    }
+                sections.forEach { (sectionTitle, sectionItems) ->
+                    item(key = "hdr_$sectionTitle", span = { GridItemSpan(maxLineSpan) }) {
+                        Text(
+                            sectionTitle,
+                            color = palette.muted,
+                            fontFamily = font,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
+                        )
+                    }
+                    gridItems(sectionItems, key = { it }) { t ->
+                        val isPinned = t in pinned
+                        val image = ClipImages.isImage(t)
+                        val dragX = remember(t) { Animatable(0f) }
+                        Box(
+                            Modifier.fillMaxWidth().animateItem()
+                                .graphicsLayer {
+                                    translationX = dragX.value
+                                    alpha = (1f - kotlin.math.abs(dragX.value) / (swipeThresholdPx * 2f)).coerceIn(0.2f, 1f)
                                 }
-                            )
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(if (isPinned) palette.accentSoft else palette.onLetter.copy(alpha = 0.07f).compositeOver(palette.letter))
-                            .then(if (isPinned) Modifier.border(1.5.dp, palette.accent.copy(alpha = 0.6f), RoundedCornerShape(16.dp)) else Modifier)
-                            .combinedClickable(onLongClick = { actions.togglePinClip(t) }) { actions.commitClip(t) }
-                    ) {
-                        if (image) {
-                            // картинка — во всю плитку, как в Gboard
-                            ClipThumb(t, Modifier.fillMaxWidth().height(112.dp), palette.func)
-                        } else {
-                            Text(
-                                t, color = if (isPinned) palette.onAccentSoft else palette.onLetter, fontFamily = font, fontSize = 14.sp,
-                                maxLines = 4, overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.padding(start = 12.dp, top = 12.dp, bottom = 12.dp, end = 34.dp)
-                            )
-                        }
-                        // на картинке значки — на тёмной подложке, чтобы читались на любом фоне
-                        val badgeBg = if (image) Color.Black.copy(alpha = 0.45f) else Color.Transparent
-                        val badgeFg = if (image) Color.White else palette.muted
-                        Column(Modifier.align(Alignment.TopEnd).padding(4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Box(
-                                Modifier.size(28.dp).clip(CircleShape).background(badgeBg).clickable { deleteClip(t, isPinned) },
-                                contentAlignment = Alignment.Center
-                            ) { Icon(Icons.Rounded.Close, tr("Удалить"), tint = badgeFg, modifier = Modifier.size(16.dp)) }
-                            Box(
-                                Modifier.size(28.dp).clip(CircleShape).background(badgeBg).clickable { actions.togglePinClip(t) },
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    if (isPinned) Icons.Rounded.PushPin else Icons.Outlined.PushPin, tr("Закрепить"),
-                                    tint = if (isPinned) palette.accent else badgeFg, modifier = Modifier.size(16.dp)
+                                .draggable(
+                                    orientation = androidx.compose.foundation.gestures.Orientation.Horizontal,
+                                    state = androidx.compose.foundation.gestures.rememberDraggableState { delta ->
+                                        scope.launch { dragX.snapTo(dragX.value + delta) }
+                                    },
+                                    onDragStopped = {
+                                        if (kotlin.math.abs(dragX.value) >= swipeThresholdPx) {
+                                            deleteClip(t, isPinned)
+                                        } else {
+                                            scope.launch { dragX.animateTo(0f, spring(dampingRatio = 0.7f, stiffness = 500f)) }
+                                        }
+                                    }
                                 )
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(if (isPinned) palette.accentSoft else palette.onLetter.copy(alpha = 0.07f).compositeOver(palette.letter))
+                                .then(if (isPinned) Modifier.border(1.5.dp, palette.accent.copy(alpha = 0.6f), RoundedCornerShape(16.dp)) else Modifier)
+                                .combinedClickable(onLongClick = { actions.togglePinClip(t) }) { actions.commitClip(t) }
+                        ) {
+                            if (image) {
+                                // картинка — во всю плитку, как в Gboard
+                                ClipThumb(t, Modifier.fillMaxWidth().height(112.dp), palette.func)
+                            } else {
+                                Text(
+                                    t, color = if (isPinned) palette.onAccentSoft else palette.onLetter, fontFamily = font, fontSize = 14.sp,
+                                    maxLines = 4, overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.padding(start = 12.dp, top = 12.dp, bottom = 12.dp, end = 34.dp)
+                                )
+                            }
+                            // на картинке значки — на тёмной подложке, чтобы читались на любом фоне
+                            val badgeBg = if (image) Color.Black.copy(alpha = 0.45f) else Color.Transparent
+                            val badgeFg = if (image) Color.White else palette.muted
+                            Column(Modifier.align(Alignment.TopEnd).padding(4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Box(
+                                    Modifier.size(28.dp).clip(CircleShape).background(badgeBg).clickable { deleteClip(t, isPinned) },
+                                    contentAlignment = Alignment.Center
+                                ) { Icon(Icons.Rounded.Close, tr("Удалить"), tint = badgeFg, modifier = Modifier.size(16.dp)) }
+                                Box(
+                                    Modifier.size(28.dp).clip(CircleShape).background(badgeBg).clickable { actions.togglePinClip(t) },
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        if (isPinned) Icons.Rounded.PushPin else Icons.Outlined.PushPin, tr("Закрепить"),
+                                        tint = if (isPinned) palette.accent else badgeFg, modifier = Modifier.size(16.dp)
+                                    )
+                                }
                             }
                         }
                     }
