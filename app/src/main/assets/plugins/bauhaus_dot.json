@@ -1,0 +1,222 @@
+{
+  "id": "builtin.bauhaus_dot",
+  "name": "Bauhaus Dot",
+  "version": "1.0",
+  "author": "Kakushi-board",
+  "description": "Geometric Bauhaus blocks with dot-matrix typography, cobalt, ochre, and vermilion accents.",
+  "icon": "🎨",
+  "enabledByDefault": false,
+  "skin": {
+    "keyboard": {
+      "background": {
+        "pattern": "dots",
+        "colors": [
+          "#F4F1EA",
+          "#E2DDD2"
+        ],
+        "cell": 10
+      },
+      "trail": "#D6453A",
+      "corner": 24
+    },
+    "colors": {
+      "background": "#F4F1EA",
+      "key": "#FFFFFF",
+      "keyText": "#181A1F",
+      "func": "#24272E",
+      "funcText": "#F4F1EA",
+      "accent": "#D6453A",
+      "accentText": "#FFFFFF"
+    },
+    "keys": {
+      "*": {
+        "material": "solid",
+        "background": "#FFFFFF",
+        "pressedBackground": "#181A1F",
+        "text": "#181A1F",
+        "pressedText": "#FFFFFF",
+        "labelEffect": "dots",
+        "fontWeight": 700,
+        "fontScale": 1.15,
+        "radius": 10,
+        "pressedRadius": 14,
+        "press": "scale",
+        "pressScale": 0.95,
+        "inset": 1.5,
+        "hideHint": false
+      },
+      "key:q": { "background": "#E5A93B", "text": "#181A1F", "pressedBackground": "#C98F24", "pressedText": "#181A1F" },
+      "key:w": { "background": "#28559A", "text": "#FFFFFF", "pressedBackground": "#1D4078", "pressedText": "#FFFFFF" },
+      "key:t": { "background": "#D6453A", "text": "#FFFFFF", "pressedBackground": "#B5332A", "pressedText": "#FFFFFF" },
+      "key:u": { "background": "#24272E", "text": "#F4F1EA", "pressedBackground": "#3A3E48", "pressedText": "#FFFFFF" },
+      "key:o": { "background": "#E5A93B", "text": "#181A1F", "pressedBackground": "#C98F24", "pressedText": "#181A1F" },
+      "key:s": { "background": "#D6453A", "text": "#FFFFFF", "pressedBackground": "#B5332A", "pressedText": "#FFFFFF" },
+      "key:g": { "background": "#E5A93B", "text": "#181A1F", "pressedBackground": "#C98F24", "pressedText": "#181A1F" },
+      "key:k": { "background": "#28559A", "text": "#FFFFFF", "pressedBackground": "#1D4078", "pressedText": "#FFFFFF" },
+      "key:x": { "background": "#E5A93B", "text": "#181A1F", "pressedBackground": "#C98F24", "pressedText": "#181A1F" },
+      "key:b": { "background": "#28559A", "text": "#FFFFFF", "pressedBackground": "#1D4078", "pressedText": "#FFFFFF" },
+      "func": {
+        "background": "#24272E",
+        "pressedBackground": "#3A3E48",
+        "text": "#F4F1EA",
+        "labelEffect": "none",
+        "fontWeight": 600,
+        "fontScale": 0.95
+      },
+      "shift": {
+        "background": "#28559A",
+        "pressedBackground": "#1D4078",
+        "text": "#FFFFFF"
+      },
+      "enter": {
+        "background": "#D6453A",
+        "pressedBackground": "#B5332A",
+        "text": "#FFFFFF",
+        "labelEffect": "none"
+      },
+      "space": {
+        "background": "#FFFFFF",
+        "pressedBackground": "#E5E0D5",
+        "border": "#181A1F",
+        "borderWidth": 1.2,
+        "labelEffect": "none",
+        "fontScale": 0.85,
+        "fontWeight": 600,
+        "text": "#4B4E57"
+      }
+    },
+    "popup": {
+      "radius": 12,
+      "background": "#181A1F",
+      "text": "#F4F1EA",
+      "pressedBackground": "#D6453A",
+      "pressedText": "#FFFFFF"
+    },
+    "chips": {
+      "material": "none",
+      "text": "#181A1F"
+    },
+    "buttons": {
+      "material": "none",
+      "text": "#181A1F"
+    },
+    "panel": {
+      "material": "solid",
+      "background": "#FFFFFF",
+      "radius": 20
+    },
+    "dark": {
+      "keyboard": {
+        "background": {
+          "pattern": "dots",
+          "colors": [
+            "#08090B",
+            "#17191F"
+          ],
+          "cell": 10
+        }
+      },
+      "colors": {
+        "background": "#08090B",
+        "key": "#1D2026",
+        "keyText": "#F4F1EA",
+        "func": "#2A2E37",
+        "funcText": "#F4F1EA",
+        "accent": "#D6453A",
+        "accentText": "#FFFFFF"
+      },
+      "keys": {
+        "*": {
+          "background": "#1D2026",
+          "pressedBackground": "#F4F1EA",
+          "text": "#F4F1EA",
+          "pressedText": "#181A1F"
+        },
+        "key:q": { "background": "#E5A93B", "text": "#181A1F" },
+        "key:w": { "background": "#28559A", "text": "#FFFFFF" },
+        "key:t": { "background": "#D6453A", "text": "#FFFFFF" },
+        "key:u": { "background": "#EAE6E1", "text": "#181A1F" },
+        "key:o": { "background": "#E5A93B", "text": "#181A1F" },
+        "key:s": { "background": "#D6453A", "text": "#FFFFFF" },
+        "key:g": { "background": "#E5A93B", "text": "#181A1F" },
+        "key:k": { "background": "#28559A", "text": "#FFFFFF" },
+        "key:x": { "background": "#E5A93B", "text": "#181A1F" },
+        "key:b": { "background": "#28559A", "text": "#FFFFFF" },
+        "func": {
+          "background": "#2A2E37",
+          "text": "#F4F1EA"
+        },
+        "shift": {
+          "background": "#28559A",
+          "text": "#FFFFFF"
+        },
+        "enter": {
+          "background": "#D6453A",
+          "text": "#FFFFFF"
+        },
+        "space": {
+          "background": "#1D2026",
+          "border": "#E5A93B",
+          "borderWidth": 1.2,
+          "text": "#B9BCC4"
+        }
+      },
+      "popup": {
+        "background": "#F4F1EA",
+        "text": "#181A1F"
+      },
+      "chips": {
+        "text": "#F4F1EA"
+      },
+      "buttons": {
+        "text": "#F4F1EA"
+      },
+      "panel": {
+        "background": "#121418"
+      }
+    },
+    "options": [
+      {
+        "id": "dotLabels",
+        "title": "Dot-matrix letters",
+        "type": "toggle",
+        "default": true,
+        "off": {
+          "keys": {
+            "*": {
+              "labelEffect": "none",
+              "fontWeight": 600,
+              "fontScale": 1.0
+            }
+          }
+        }
+      },
+      {
+        "id": "grid",
+        "title": "Background",
+        "type": "choice",
+        "default": "dots",
+        "choices": [
+          {
+            "id": "dots",
+            "title": "Dot grid"
+          },
+          {
+            "id": "plain",
+            "title": "Solid",
+            "patch": {
+              "keyboard": {
+                "background": "#F4F1EA"
+              },
+              "dark": {
+                "keyboard": {
+                  "background": "#08090B"
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

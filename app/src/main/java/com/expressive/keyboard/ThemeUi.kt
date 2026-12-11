@@ -58,6 +58,7 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items as gridItems
@@ -628,11 +629,80 @@ internal fun ThemesPage(settings: KeyboardSettings, onNavigate: (SettingsPage) -
             categories.forEach { cat ->
                 val catItems = allItems.filter { themeCategory(it.third) == cat }
                 if (catItems.isNotEmpty()) {
+                    val rowState = rememberLazyListState()
+                    val canSwipe = rowState.canScrollForward || rowState.canScrollBackward
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        CreamInkSectionHeader(cat.title)
-                        LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            CreamInkSectionHeader(cat.title)
+                            if (canSwipe) {
+                                Row(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .clickable { selectedCategory = cat }
+                                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Icon(
+                                        Icons.Rounded.SwapHoriz,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(14.dp),
+                                        tint = cs.primary
+                                    )
+                                    Text(
+                                        "${tr("Swipe")} · ${catItems.size}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = cs.onSurfaceVariant
+                                    )
+                                    Icon(
+                                        Icons.Rounded.ChevronRight,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(14.dp),
+                                        tint = cs.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        }
+                        LazyRow(
+                            state = rowState,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
                             itemsIndexed(catItems, key = { _, it -> it.third }) { _, (title, subtitle, skinId) ->
                                 GalleryCard(title, subtitle, skinId, Modifier.width(172.dp))
+                            }
+                        }
+                        if (canSwipe) {
+                            val total = catItems.size
+                            val visible = rowState.layoutInfo.visibleItemsInfo.size.coerceAtLeast(1)
+                            val maxFirst = (total - visible).coerceAtLeast(1)
+                            val progress = (rowState.firstVisibleItemIndex.toFloat() / maxFirst).coerceIn(0f, 1f)
+                            val thumbFraction = (visible.toFloat() / total.toFloat()).coerceIn(0.22f, 0.75f)
+                            Box(
+                                modifier = Modifier.fillMaxWidth(),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                BoxWithConstraints(
+                                    modifier = Modifier
+                                        .width(56.dp)
+                                        .height(4.dp)
+                                        .clip(CircleShape)
+                                        .background(cs.surfaceVariant.copy(alpha = 0.6f))
+                                ) {
+                                    val thumbW = maxWidth * thumbFraction
+                                    val offsetX = (maxWidth - thumbW) * progress
+                                    Box(
+                                        modifier = Modifier
+                                            .offset(x = offsetX)
+                                            .width(thumbW)
+                                            .fillMaxHeight()
+                                            .clip(CircleShape)
+                                            .background(cs.primary)
+                                    )
+                                }
                             }
                         }
                     }

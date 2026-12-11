@@ -1,0 +1,168 @@
+{
+  "id": "builtin.velvet_aurora",
+  "name": "Velvet Aurora",
+  "version": "1.0",
+  "author": "Kakushi-board",
+  "description": "AMOLED pitch-black canvas with twilight plum keys and rose-violet aurora glow.",
+  "icon": "🌌",
+  "enabledByDefault": false,
+  "skin": {
+    "keyboard": {
+      "background": {
+        "colors": [
+          "#FDF4FF",
+          "#FCE7F3"
+        ],
+        "angle": 150
+      },
+      "font": "sans",
+      "corner": 24,
+      "trail": "#C026D3"
+    },
+    "colors": {
+      "background": "#FDF4FF",
+      "key": "#FFFFFF",
+      "keyText": "#3B0764",
+      "func": "#F3E8FF",
+      "funcText": "#581C87",
+      "accent": "#C026D3",
+      "accentText": "#FFFFFF"
+    },
+    "keys": {
+      "*": {
+        "material": "solid",
+        "background": "#FFFFFF",
+        "pressedBackground": "#F5D0FE",
+        "text": "#3B0764",
+        "pressedText": "#4A044E",
+        "border": "#E9D5FF",
+        "borderWidth": 1.0,
+        "radius": 15,
+        "pressedRadius": 20,
+        "shadow": 2,
+        "shadowColor": "#A855F724",
+        "press": "scale",
+        "pressScale": 0.95,
+        "fontWeight": 600,
+        "fontScale": 1.0,
+        "hideHint": false
+      },
+      "func": {
+        "background": "#F3E8FF",
+        "pressedBackground": "#E9D5FF",
+        "text": "#581C87",
+        "border": "#D8B4FE"
+      },
+      "space": {
+        "background": "#FAF5FF",
+        "pressedBackground": "#F3E8FF",
+        "text": "#7E22CE"
+      },
+      "enter": {
+        "background": {
+          "colors": [
+            "#C026D3",
+            "#EC4899"
+          ],
+          "angle": 135
+        },
+        "pressedBackground": "#A21CAF",
+        "text": "#FFFFFF",
+        "border": "#C026D3"
+      }
+    },
+    "popup": {
+      "radius": 14,
+      "background": "#3B0764",
+      "text": "#FAF5FF",
+      "pressedBackground": "#C026D3",
+      "pressedText": "#FFFFFF"
+    },
+    "chips": {
+      "material": "solid",
+      "background": "#FFFFFF",
+      "border": "#E9D5FF",
+      "borderWidth": 1.0,
+      "radius": 14,
+      "text": "#3B0764"
+    },
+    "buttons": {
+      "material": "none",
+      "text": "#581C87"
+    },
+    "panel": {
+      "material": "solid",
+      "background": "#FDF8FF",
+      "radius": 22
+    },
+    "dark": {
+      "keyboard": {
+        "background": "#000000",
+        "trail": "#E879F9"
+      },
+      "colors": {
+        "background": "#000000",
+        "key": "#160F1E",
+        "keyText": "#FAF5FF",
+        "func": "#100A16",
+        "funcText": "#E879F9",
+        "accent": "#D946EF",
+        "accentText": "#FFFFFF"
+      },
+      "keys": {
+        "*": {
+          "background": "#160F1E",
+          "pressedBackground": "#4A1D66",
+          "text": "#FAF5FF",
+          "pressedText": "#FFFFFF",
+          "border": "#2E1C40",
+          "borderWidth": 1.0,
+          "shadow": 0
+        },
+        "func": {
+          "background": "#100A16",
+          "pressedBackground": "#3B1552",
+          "text": "#E879F9",
+          "border": "#271636"
+        },
+        "space": {
+          "background": "#120C19",
+          "pressedBackground": "#4A1D66",
+          "text": "#C084FC",
+          "border": "#321F46"
+        },
+        "enter": {
+          "background": {
+            "colors": [
+              "#D946EF",
+              "#EC4899"
+            ],
+            "angle": 135
+          },
+          "pressedBackground": "#F472B6",
+          "text": "#FFFFFF",
+          "border": "#F0ABFC"
+        }
+      },
+      "popup": {
+        "background": "#1E132B",
+        "text": "#FAF5FF",
+        "border": "#E879F9",
+        "borderWidth": 1.2,
+        "pressedBackground": "#D946EF",
+        "pressedText": "#FFFFFF"
+      },
+      "chips": {
+        "background": "#160F1E",
+        "border": "#2E1C40",
+        "text": "#FAF5FF"
+      },
+      "buttons": {
+        "text": "#E879F9"
+      },
+      "panel": {
+        "background": "#09060D"
+      }
+    }
+  }
+}

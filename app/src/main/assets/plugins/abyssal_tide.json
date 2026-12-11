@@ -1,0 +1,174 @@
+{
+  "id": "builtin.abyssal_tide",
+  "name": "Abyssal Tide",
+  "version": "1.0",
+  "author": "Kakushi-board",
+  "description": "Deep ocean trench gradients with bioluminescent cyan rims and sea-glass accents.",
+  "icon": "🌊",
+  "enabledByDefault": false,
+  "skin": {
+    "keyboard": {
+      "background": {
+        "colors": [
+          "#EBF6F8",
+          "#D6ECEF"
+        ],
+        "angle": 160
+      },
+      "font": "sans",
+      "corner": 24,
+      "trail": "#0D9488"
+    },
+    "colors": {
+      "background": "#EBF6F8",
+      "key": "#FFFFFF",
+      "keyText": "#0B2B36",
+      "func": "#CBE6EB",
+      "funcText": "#0B2B36",
+      "accent": "#0D9488",
+      "accentText": "#FFFFFF"
+    },
+    "keys": {
+      "*": {
+        "material": "solid",
+        "background": "#FFFFFF",
+        "pressedBackground": "#99F6E4",
+        "text": "#0B2B36",
+        "pressedText": "#042F2E",
+        "border": "#A5D8E0",
+        "borderWidth": 1.0,
+        "radius": 14,
+        "pressedRadius": 18,
+        "shadow": 2,
+        "shadowColor": "#0E749022",
+        "press": "scale",
+        "pressScale": 0.95,
+        "fontWeight": 600,
+        "fontScale": 1.0,
+        "hideHint": false
+      },
+      "func": {
+        "background": "#CBE6EB",
+        "pressedBackground": "#99D5DF",
+        "text": "#0B2B36",
+        "border": "#8ECAD4"
+      },
+      "space": {
+        "background": "#F4FBFC",
+        "pressedBackground": "#CCFBF1",
+        "text": "#336B78"
+      },
+      "enter": {
+        "background": {
+          "colors": [
+            "#0D9488",
+            "#0284C7"
+          ],
+          "angle": 135
+        },
+        "pressedBackground": "#0F766E",
+        "text": "#FFFFFF",
+        "border": "#0D9488"
+      }
+    },
+    "popup": {
+      "radius": 14,
+      "background": "#0B2B36",
+      "text": "#ECFEFF",
+      "pressedBackground": "#0D9488",
+      "pressedText": "#FFFFFF"
+    },
+    "chips": {
+      "material": "solid",
+      "background": "#FFFFFF",
+      "border": "#A5D8E0",
+      "borderWidth": 1.0,
+      "radius": 12,
+      "text": "#0B2B36"
+    },
+    "buttons": {
+      "material": "none",
+      "text": "#0B2B36"
+    },
+    "panel": {
+      "material": "solid",
+      "background": "#F2FAFB",
+      "radius": 22
+    },
+    "dark": {
+      "keyboard": {
+        "background": {
+          "colors": [
+            "#040D14",
+            "#081F2D"
+          ],
+          "angle": 165
+        },
+        "trail": "#22D3EE"
+      },
+      "colors": {
+        "background": "#040D14",
+        "key": "#0E2433",
+        "keyText": "#E0F7FA",
+        "func": "#091925",
+        "funcText": "#7DD3FC",
+        "accent": "#14B8A6",
+        "accentText": "#02181B"
+      },
+      "keys": {
+        "*": {
+          "background": "#0E2433",
+          "pressedBackground": "#155E75",
+          "text": "#E0F7FA",
+          "pressedText": "#FFFFFF",
+          "border": "#1E4B63",
+          "borderWidth": 1.0,
+          "shadowColor": "#00000080"
+        },
+        "func": {
+          "background": "#091925",
+          "pressedBackground": "#164E63",
+          "text": "#7DD3FC",
+          "border": "#153A4E"
+        },
+        "space": {
+          "background": "#0B1E2B",
+          "pressedBackground": "#155E75",
+          "text": "#5EEAD4",
+          "border": "#164E63"
+        },
+        "enter": {
+          "background": {
+            "colors": [
+              "#14B8A6",
+              "#06B6D4"
+            ],
+            "angle": 135
+          },
+          "pressedBackground": "#22D3EE",
+          "text": "#02181B",
+          "border": "#2DD4BF"
+        }
+      },
+      "popup": {
+        "background": "#0E2433",
+        "text": "#E0F7FA",
+        "border": "#22D3EE",
+        "borderWidth": 1.2,
+        "pressedBackground": "#14B8A6",
+        "pressedText": "#02181B"
+      },
+      "chips": {
+        "background": "#0E2433",
+        "border": "#1E4B63",
+        "text": "#E0F7FA"
+      },
+      "buttons": {
+        "text": "#7DD3FC"
+      },
+      "panel": {
+        "background": "#06131D"
+      }
+    }
+  }
+}
