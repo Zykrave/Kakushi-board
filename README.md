@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher.webp" width="96" alt="Kakushi-board icon">
+  <img src="app/src/main/ic_launcher-playstore.png" alt="Kakushi-board icon" width="128">
 </p>
 
 <h1 align="center">Kakushi board</h1>
