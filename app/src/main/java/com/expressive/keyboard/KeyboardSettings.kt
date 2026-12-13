@@ -340,7 +340,7 @@ data class KeyboardSettings(
     val spaceLongTrackpad: Boolean = false,       // удержание пробела включает режим трекпада (движение курсора)
     val spaceLongPress: Boolean = true,           // удержание пробела включено
     /** Удержание пробела: LANGUAGES | PICKER | AI_FIX | VOICE | EMOJI | CLIPBOARD | TOOLBAR | SETTINGS | OFF */
-    val spaceLongAction: String = "LANGUAGES",
+    val spaceLongAction: String = "PICKER",
     /** Свой звук нажатия: версия файла (0 — системный звук). */
     val customSoundVersion: Long = 0L,
     /** Звук нажатия: SYSTEM | SOFT | BUBBLE | WOOD | MECHANICAL | GLASS | CUSTOM (см. KeySoundStyle). */
@@ -723,7 +723,7 @@ object KeyboardPrefs {
             autoSwitchAfterApostrophe = p.getBoolean("auto_switch_after_apostrophe", true),
             spaceLongTrackpad = p.getBoolean("space_long_trackpad", false),
             spaceLongPress = p.getBoolean("space_long_press", true),
-            spaceLongAction = if (!p.getBoolean("space_long_press", true)) "OFF" else p.getString("space_long_action", "LANGUAGES") ?: "LANGUAGES",
+            spaceLongAction = if (!p.getBoolean("space_long_press", true)) "OFF" else p.getString("space_long_action", "PICKER") ?: "PICKER",
             customSoundVersion = p.getLong("custom_sound_version", 0L),
             // до выбора стилей свой файл включался сам, как только его загрузили
             soundStyle = p.getString("sound_style", null)

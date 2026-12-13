@@ -221,10 +221,10 @@ object KeyVariantsCatalog {
         "j" to listOf("-", "j", "+"), "k" to listOf(":", "k", ";"), "l" to listOf("ł", "l", "/"),
         "x" to listOf("×", "x", "÷"), "v" to listOf("!", "v", "?"), "b" to listOf("\"", "b", "'"),
         "m" to listOf("µ", "m", "№"),
-        "1" to listOf("¹", "½", "⅓", "¼"), "2" to listOf("²", "⅔", "№"), "3" to listOf("³", "¾", "⅜"),
-        "4" to listOf("⁴", "₽", "$", "€"), "5" to listOf("⁵", "‰", "⅝"), "6" to listOf("⁶", "^", "↑"),
-        "7" to listOf("⁷", "&", "⅞"), "8" to listOf("⁸", "∞", "×"), "9" to listOf("⁹", "(", "«"),
-        "0" to listOf("°", "∅", "⁰"), "." to listOf("…", "!", "?", ",", ":"),
+        "1" to listOf("১", "¹", "½", "⅓", "¼"), "2" to listOf("২", "²", "⅔", "№"), "3" to listOf("৩", "³", "¾", "⅜"),
+        "4" to listOf("৪", "⁴", "৳", "$", "€"), "5" to listOf("৫", "⁵", "‰", "⅝"), "6" to listOf("৬", "⁶", "^", "↑"),
+        "7" to listOf("৭", "⁷", "&", "⅞"), "8" to listOf("৮", "⁸", "∞", "×"), "9" to listOf("৯", "⁹", "(", "«"),
+        "0" to listOf("০", "°", "∅", "⁰"), "." to listOf("…", "!", "?", ",", ":"),
         "," to listOf(";", "!", "?", "—", "…"),
         "-" to listOf("–", "—", "•", "±"), "+" to listOf("±", "×", "÷", "="),
         // сам знак стоит в середине — это вариант по умолчанию (ровно посередине выбирается при удержании и сдвиге);
@@ -433,9 +433,26 @@ object KeyboardLayouts {
         KeyRow(c("~", "`", "|", "•", "√", "π", "÷", "×", "¶", "∆")),
         KeyRow(c("£", "€", "$", "¥", "^", "°", "=", "{", "}", "\\")),
         // «<» и «>» в английской раскладке и в вариантах удержания недоступны, поэтому клавиши нужны здесь.
-        // «®» и «™» остаются доступны удержанием «р»/«т», «№» — удержанием «з»
-        KeyRow(listOf(KeyModel("?123", KeyType.SYMBOLS_PAGE, 1.45f)) + c("%", "©", "№", "[", "]", "<", ">") + back(1.5f))
+        // «⬚» — пустой/невидимый символ (ㅤ, Braille ⠀, ZWNJ, ZWJ)
+        KeyRow(
+            listOf(KeyModel("?123", KeyType.SYMBOLS_PAGE, 1.45f)) +
+                c("%", "©", "№", "[", "]", "<", ">") +
+                KeyModel("⬚", output = "\u3164", customVariants = listOf("\u3164", "\u2800", "\u200C", "\u200D")) +
+                back(1.5f)
+        )
     )
+
+    private val AVRO_BANGLA_DIGITS = mapOf(
+        "q" to "১", "w" to "২", "e" to "৩", "r" to "৪", "t" to "৫",
+        "y" to "৬", "u" to "৭", "i" to "৮", "o" to "৯", "p" to "০"
+    )
+
+    private fun withAvroBanglaDigits(rows: List<KeyRow>): List<KeyRow> = rows.map { r ->
+        KeyRow(r.keys.map { k ->
+            val bn = if (k.type == KeyType.CHARACTER) AVRO_BANGLA_DIGITS[k.label.lowercase()] else null
+            if (bn == null) k else k.copy(langVariants = (k.variants(false) + bn).distinct())
+        }, r.heightWeight)
+    }
 
     /** Ряды по языку и его буквам: своя раскладка того же языка — другой ключ. */
     private val languageRows = java.util.concurrent.ConcurrentHashMap<KeyboardLanguage, Pair<KeyboardLanguage, List<KeyRow>>>()
@@ -446,7 +463,11 @@ object KeyboardLayouts {
         else -> {
             val cached = languageRows[lang]
             if (cached?.first === lang) cached.second
-            else Languages.buildRows(lang).also { languageRows[lang] = lang to it }
+            else {
+                val base = Languages.buildRows(lang)
+                val built = if (lang.composer == Composer.AVRO) withAvroBanglaDigits(base) else base
+                built.also { languageRows[lang] = lang to it }
+            }
         }
     }
 

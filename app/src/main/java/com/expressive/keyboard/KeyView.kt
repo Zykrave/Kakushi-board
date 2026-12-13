@@ -317,17 +317,19 @@ internal fun KeyView(
     // с рядом цифр цифра под буквой верхнего ряда лишняя — она и так на виду
     // свои символы при удержании (настройка) важнее и режима «как в Gboard», и правила про цифры
     val userSet = remember(key.label, settings.keyVariants) { UserVariants.has(key.label) }
-    val noDigits = !userSet && settings.showNumberRow && !numberRow && key.type == KeyType.CHARACTER && key.label.firstOrNull()?.isLetter() == true
-    val hold = holdSymbol?.takeUnless { userSet || (noDigits && it.length == 1 && it[0].isDigit()) }
+    val hold = holdSymbol?.takeUnless { userSet }
     fun variantsFor(keyUpper: Boolean): List<String> =
-        if (hold == null) key.variants(keyUpper).let { v -> if (noDigits) v.filterNot { it.length == 1 && it[0].isDigit() } else v }
+        if (hold == null) key.variants(keyUpper)
         else {
-            // символ — по умолчанию (в середине), рядом только варианты самой буквы (ё, ъ, буквы с ударением)
-            val letters = key.variants(keyUpper).filter { v -> v.length == 1 && v[0].isLetter() && !v.equals(key.label, ignoreCase = true) }
+            // символ — по умолчанию (в середине), рядом варианты буквы и локальные цифры (напр. বাংলা সংখ্যা)
+            val letters = key.variants(keyUpper).filter { v ->
+                val ch = v.singleOrNull() ?: return@filter false
+                (ch.isLetter() && !v.equals(key.label, ignoreCase = true)) || (ch in '০'..'৯' && v != hold)
+            }
             val mid = (letters.size + 1) / 2
             letters.take(mid) + hold + letters.drop(mid)
         }
-    val variants = remember(key, upper, pluginState, hold, noDigits, settings.keyVariants) {
+    val variants = remember(key, upper, pluginState, hold, settings.keyVariants) {
         variantsFor(upper)
     }
     val output = remember(key, upper) { key.text(upper) }

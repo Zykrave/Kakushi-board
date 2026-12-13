@@ -392,6 +392,12 @@ class ComposeKeyboardService : InputMethodService(),
             .find(text.substring(0, cursor))?.groupValues?.get(1).orEmpty()
         val lang = Languages.withUser(kb.language)
         val s = settings
+        val avroRaw = if (lang.composer == Composer.AVRO && rawComposing.isNotEmpty() && word.isNotEmpty()) rawComposing else null
+        if (avroRaw != null) {
+            val previewChip = SuggestionChipModel(word, word, isPrimary = true, isKeepExact = true)
+            val rawChip = if (avroRaw != word) SuggestionChipModel(avroRaw, avroRaw, isKeepExact = true) else SuggestionChipModel.EMPTY
+            kb.suggestions = listOf(rawChip, previewChip, SuggestionChipModel.EMPTY)
+        }
         predictionJob = serviceScope.launch {
             val snap = withContext(Dispatchers.Default) {
                 val me = coroutineContext[Job]
@@ -407,8 +413,12 @@ class ComposeKeyboardService : InputMethodService(),
         }
     }
 
+    private fun isPanelComposeChar(ch: Char, comp: Composer): Boolean =
+        isWordLetter(ch) || (ch == '.' && comp == Composer.AVRO)
+
     /** Пробел в переводчике: в конце текста слово с ошибкой исправляется, ⌫ сразу после — отменяет. */
     private fun panelSpace(t: String) {
+        rawComposing = ""
         // поиск эмодзи, GIF и поле мода по-прежнему дописывают в конец
         if (kb.panel != ActivePanel.TRANSLATE) {
             panelInput = "$t "
@@ -1220,7 +1230,13 @@ class ComposeKeyboardService : InputMethodService(),
             val raw = rawComposing
             val lang = Languages.withUser(kb.language)
             kb.suggestions = SuggestionChipModel.EMPTY_ROW
-            predictionJob = serviceScope.launch {
+            val avroRaw = if (lang.composer == Composer.AVRO && rawComposing.isNotEmpty() && word.isNotEmpty()) rawComposing else null
+        if (avroRaw != null) {
+            val previewChip = SuggestionChipModel(word, word, isPrimary = true, isKeepExact = true)
+            val rawChip = if (avroRaw != word) SuggestionChipModel(avroRaw, avroRaw, isKeepExact = true) else SuggestionChipModel.EMPTY
+            kb.suggestions = listOf(rawChip, previewChip, SuggestionChipModel.EMPTY)
+        }
+        predictionJob = serviceScope.launch {
                 val list = withContext(Dispatchers.Default) { Cjk.candidates(lang, raw) }
                 cjk = list
                 cjkFor = raw
@@ -1255,6 +1271,12 @@ class ComposeKeyboardService : InputMethodService(),
             SystemSpell.request(this, lang, word, debounceMs = 90L)
             SystemSpell.cached(lang, word)
         } else null
+        val avroRaw = if (lang.composer == Composer.AVRO && rawComposing.isNotEmpty() && word.isNotEmpty()) rawComposing else null
+        if (avroRaw != null) {
+            val previewChip = SuggestionChipModel(word, word, isPrimary = true, isKeepExact = true)
+            val rawChip = if (avroRaw != word) SuggestionChipModel(avroRaw, avroRaw, isKeepExact = true) else SuggestionChipModel.EMPTY
+            kb.suggestions = listOf(rawChip, previewChip, SuggestionChipModel.EMPTY)
+        }
         predictionJob = serviceScope.launch {
             // Запрос контекста к приложению и выполнение модов не нужны для промежуточных нажатий.
             delay(24L)
@@ -1282,6 +1304,12 @@ class ComposeKeyboardService : InputMethodService(),
                 if (emoji != null && chips.none { it.commitWord == emoji }) {
                     chips[2] = SuggestionChipModel(emoji, emoji)
                 }
+            }
+            if (avroRaw != null && shortcut == null && personalShortcut == null) {
+                val alt = chips.firstOrNull { !it.isEmpty && it.commitWord != word && it.commitWord != avroRaw }
+                chips[1] = SuggestionChipModel(word, word, isPrimary = true, isKeepExact = true)
+                if (avroRaw != word) chips[0] = SuggestionChipModel(avroRaw, avroRaw, isKeepExact = true)
+                if (alt != null && chips[2].isEmpty) chips[2] = alt
             }
             kb.suggestions = chips
             precomputed = snap.autoCorrection
@@ -1331,6 +1359,12 @@ class ComposeKeyboardService : InputMethodService(),
             SystemSpell.cached(lang, tw.word)
         } else null
         // строку подсказок не очищаем заранее: пустая строка на миг, а потом варианты — мелькание
+        val avroRaw = if (lang.composer == Composer.AVRO && rawComposing.isNotEmpty() && word.isNotEmpty()) rawComposing else null
+        if (avroRaw != null) {
+            val previewChip = SuggestionChipModel(word, word, isPrimary = true, isKeepExact = true)
+            val rawChip = if (avroRaw != word) SuggestionChipModel(avroRaw, avroRaw, isKeepExact = true) else SuggestionChipModel.EMPTY
+            kb.suggestions = listOf(rawChip, previewChip, SuggestionChipModel.EMPTY)
+        }
         predictionJob = serviceScope.launch {
             val snap = withContext(Dispatchers.Default) {
                 val me = coroutineContext[Job]
@@ -1808,15 +1842,37 @@ class ComposeKeyboardService : InputMethodService(),
             val u = panelUndo
             panelUndo = null
             if (u != null && u.after == t) {
+                rawComposing = ""
                 kb.translatorCursor = u.cursor.coerceIn(0, u.before.length)
                 panelInput = u.before
-            } else if (kb.panel == ActivePanel.TRANSLATE) {
-                val c = translatorCursor()
-                if (c > 0) {
-                    kb.translatorCursor = c - 1
-                    panelInput = t.removeRange(c - 1, c)
+            } else {
+                val comp = kb.language.composer
+                if (comp != Composer.NONE && !Cjk.isCjk(comp) && rawComposing.isNotEmpty()) {
+                    val prevComposed = composeRaw(comp, rawComposing)
+                    if (kb.panel == ActivePanel.TRANSLATE) {
+                        val c = translatorCursor()
+                        if (c >= prevComposed.length && t.substring(c - prevComposed.length, c) == prevComposed) {
+                            rawComposing = rawComposing.dropLast(1)
+                            val nextComposed = if (rawComposing.isEmpty()) "" else composeRaw(comp, rawComposing)
+                            translatorReplace(c - prevComposed.length, c, nextComposed)
+                            return
+                        }
+                    } else if (t.endsWith(prevComposed)) {
+                        rawComposing = rawComposing.dropLast(1)
+                        val nextComposed = if (rawComposing.isEmpty()) "" else composeRaw(comp, rawComposing)
+                        panelInput = t.dropLast(prevComposed.length) + nextComposed
+                        return
+                    }
+                    rawComposing = ""
                 }
-            } else if (t.isNotEmpty()) panelInput = t.dropLast(1)
+                if (kb.panel == ActivePanel.TRANSLATE) {
+                    val c = translatorCursor()
+                    if (c > 0) {
+                        kb.translatorCursor = c - 1
+                        panelInput = t.removeRange(c - 1, c)
+                    }
+                } else if (t.isNotEmpty()) panelInput = t.dropLast(1)
+            }
             return
         }
         val ic = currentInputConnection ?: return
@@ -2153,22 +2209,47 @@ class ComposeKeyboardService : InputMethodService(),
                 val typed = text
                 if (typingShift == ShiftState.SINGLE && typed.any { isWordLetter(it) || it.isDigit() }) kb.shift = ShiftState.OFF
                 if (pi != null) {
-                    if (kb.panel == ActivePanel.TRANSLATE) {
-                        val c = translatorCursor()
-                        when {
-                            kb.language.id == "my" -> {
-                                val e = MyanmarInput.edit(pi.substring(0, c), text, settings.myanmarVisual, myanmarPending)
-                                myanmarPending = e.pending
-                                translatorReplace(c - e.delete, c, e.insert)
+                    val comp = kb.language.composer
+                    val ch = text.singleOrNull()
+                    if (comp != Composer.NONE && !Cjk.isCjk(comp) && ch != null && isPanelComposeChar(ch, comp)) {
+                        val prevComposed = if (rawComposing.isNotEmpty()) composeRaw(comp, rawComposing) else ""
+                        if (kb.panel == ActivePanel.TRANSLATE) {
+                            val c = translatorCursor()
+                            if (prevComposed.isNotEmpty() && c >= prevComposed.length && pi.substring(c - prevComposed.length, c) == prevComposed) {
+                                rawComposing += text
+                                translatorReplace(c - prevComposed.length, c, composeRaw(comp, rawComposing))
+                            } else {
+                                rawComposing = text
+                                translatorInsert(composeRaw(comp, rawComposing))
                             }
-                            text == "-" && c > 0 && pi[c - 1] == '-' && settings.dashMerge -> translatorReplace(c - 1, c, "—")
-                            else -> translatorInsert(text)
+                        } else {
+                            if (prevComposed.isNotEmpty() && pi.endsWith(prevComposed)) {
+                                rawComposing += text
+                                panelInput = pi.dropLast(prevComposed.length) + composeRaw(comp, rawComposing)
+                            } else {
+                                rawComposing = text
+                                panelInput = pi + composeRaw(comp, rawComposing)
+                            }
                         }
-                    } else panelInput = if (kb.language.id == "my") {
-                        val e = MyanmarInput.edit(pi, text, settings.myanmarVisual, myanmarPending)
-                        myanmarPending = e.pending
-                        pi.dropLast(e.delete) + e.insert
-                    } else if (text == "-" && pi.endsWith('-') && settings.dashMerge) pi.dropLast(1) + "—" else pi + text
+                    } else {
+                        rawComposing = ""
+                        if (kb.panel == ActivePanel.TRANSLATE) {
+                            val c = translatorCursor()
+                            when {
+                                kb.language.id == "my" -> {
+                                    val e = MyanmarInput.edit(pi.substring(0, c), text, settings.myanmarVisual, myanmarPending)
+                                    myanmarPending = e.pending
+                                    translatorReplace(c - e.delete, c, e.insert)
+                                }
+                                text == "-" && c > 0 && pi[c - 1] == '-' && settings.dashMerge -> translatorReplace(c - 1, c, "—")
+                                else -> translatorInsert(text)
+                            }
+                        } else panelInput = if (kb.language.id == "my") {
+                            val e = MyanmarInput.edit(pi, text, settings.myanmarVisual, myanmarPending)
+                            myanmarPending = e.pending
+                            pi.dropLast(e.delete) + e.insert
+                        } else if (text == "-" && pi.endsWith('-') && settings.dashMerge) pi.dropLast(1) + "—" else pi + text
+                    }
                 } else {
                     if (typed.isNotEmpty() && (kb.language.id != "my" || !typeMyanmar(typed))) typeCharacter(typed, pendingTouch, typingShift)
                 }
