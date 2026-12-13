@@ -10,13 +10,18 @@
 
 Kakushi board is a fork of [Expressive-Keyboard](https://github.com/kotlalipopus/Expressive-Keyboard) focused on a clean **Cream Ink** default design, rich theme customization, faster toolbar & media workflows, and Avro-style Bangla phonetic typing — without a JavaScript/mod runtime.
 
-<!-- Add screenshots here, for example:
+## Screenshots
+
 <p align="center">
-  <img src="screenshots/keyboard.png" width="240" alt="Keyboard">
-  <img src="screenshots/tools.png" width="240" alt="Tools menu">
-  <img src="screenshots/settings.png" width="240" alt="Settings">
+  <img src="screenshots/appearance_home.jpg" width="230" alt="Appearance Settings">
+  <img src="screenshots/themes_all.jpg" width="230" alt="Themes Gallery">
+  <img src="screenshots/themes_essentials.jpg" width="230" alt="Essentials Themes">
 </p>
--->
+<p align="center">
+  <img src="screenshots/themes_tactile_glass.jpg" width="230" alt="Tactile &amp; Glass Themes">
+  <img src="screenshots/themes_print_craft.jpg" width="230" alt="Print &amp; Craft Themes">
+  <img src="screenshots/themes_expressive.jpg" width="230" alt="Expressive Themes">
+</p>
 
 ## What is different from upstream
 
