@@ -1,0 +1,221 @@
+{
+  "id": "builtin.monochrome_dot",
+  "name": "Monochrome Dot",
+  "version": "1.0",
+  "author": "Kakushi-board",
+  "description": "Pure black, white, and slate monochrome with dot-matrix typography and zero color accents.",
+  "icon": "◼️",
+  "enabledByDefault": false,
+  "skin": {
+    "keyboard": {
+      "background": {
+        "pattern": "dots",
+        "colors": [
+          "#F5F5F5",
+          "#E2E2E2"
+        ],
+        "cell": 10
+      },
+      "trail": "#111111",
+      "corner": 24
+    },
+    "colors": {
+      "background": "#F5F5F5",
+      "key": "#FFFFFF",
+      "keyText": "#111111",
+      "func": "#E4E4E4",
+      "funcText": "#111111",
+      "accent": "#111111",
+      "accentText": "#FFFFFF"
+    },
+    "keys": {
+      "*": {
+        "material": "solid",
+        "background": "#FFFFFF",
+        "pressedBackground": "#111111",
+        "text": "#111111",
+        "pressedText": "#FFFFFF",
+        "border": "#DCDCDC",
+        "borderWidth": 1.0,
+        "labelEffect": "dots",
+        "fontWeight": 700,
+        "fontScale": 1.15,
+        "radius": 10,
+        "pressedRadius": 14,
+        "press": "scale",
+        "pressScale": 0.95,
+        "inset": 1.5,
+        "hideHint": false
+      },
+      "func": {
+        "background": "#E4E4E4",
+        "pressedBackground": "#111111",
+        "text": "#111111",
+        "pressedText": "#FFFFFF",
+        "border": "#CECECE",
+        "labelEffect": "none",
+        "fontWeight": 600,
+        "fontScale": 0.95
+      },
+      "shift": {
+        "background": "#262626",
+        "pressedBackground": "#000000",
+        "text": "#FFFFFF",
+        "border": "#262626"
+      },
+      "enter": {
+        "background": "#111111",
+        "pressedBackground": "#333333",
+        "text": "#FFFFFF",
+        "border": "#111111",
+        "labelEffect": "none"
+      },
+      "space": {
+        "background": "#FFFFFF",
+        "pressedBackground": "#E4E4E4",
+        "border": "#111111",
+        "borderWidth": 1.2,
+        "labelEffect": "none",
+        "fontScale": 0.85,
+        "fontWeight": 600,
+        "text": "#555555"
+      }
+    },
+    "popup": {
+      "radius": 12,
+      "background": "#111111",
+      "text": "#FFFFFF",
+      "pressedBackground": "#404040",
+      "pressedText": "#FFFFFF"
+    },
+    "chips": {
+      "material": "none",
+      "text": "#111111"
+    },
+    "buttons": {
+      "material": "none",
+      "text": "#111111"
+    },
+    "panel": {
+      "material": "solid",
+      "background": "#FFFFFF",
+      "radius": 20
+    },
+    "dark": {
+      "keyboard": {
+        "background": {
+          "pattern": "dots",
+          "colors": [
+            "#000000",
+            "#161616"
+          ],
+          "cell": 10
+        },
+        "trail": "#FFFFFF"
+      },
+      "colors": {
+        "background": "#000000",
+        "key": "#121212",
+        "keyText": "#FFFFFF",
+        "func": "#1E1E1E",
+        "funcText": "#E5E5E5",
+        "accent": "#FFFFFF",
+        "accentText": "#000000"
+      },
+      "keys": {
+        "*": {
+          "background": "#121212",
+          "pressedBackground": "#FFFFFF",
+          "text": "#FFFFFF",
+          "pressedText": "#000000",
+          "border": "#282828",
+          "borderWidth": 1.0
+        },
+        "func": {
+          "background": "#1E1E1E",
+          "pressedBackground": "#FFFFFF",
+          "text": "#E5E5E5",
+          "pressedText": "#000000",
+          "border": "#2E2E2E"
+        },
+        "shift": {
+          "background": "#E5E5E5",
+          "pressedBackground": "#FFFFFF",
+          "text": "#000000",
+          "border": "#E5E5E5"
+        },
+        "enter": {
+          "background": "#FFFFFF",
+          "pressedBackground": "#D4D4D4",
+          "text": "#000000",
+          "border": "#FFFFFF"
+        },
+        "space": {
+          "background": "#121212",
+          "pressedBackground": "#262626",
+          "border": "#525252",
+          "borderWidth": 1.2,
+          "text": "#A3A3A3"
+        }
+      },
+      "popup": {
+        "background": "#FFFFFF",
+        "text": "#000000",
+        "pressedBackground": "#D4D4D4",
+        "pressedText": "#000000"
+      },
+      "chips": {
+        "text": "#FFFFFF"
+      },
+      "buttons": {
+        "text": "#FFFFFF"
+      },
+      "panel": {
+        "background": "#0E0E0E"
+      }
+    },
+    "options": [
+      {
+        "id": "dotLabels",
+        "title": "Dot-matrix letters",
+        "type": "toggle",
+        "default": true,
+        "off": {
+          "keys": {
+            "*": {
+              "labelEffect": "none",
+              "fontWeight": 600,
+              "fontScale": 1.0
+            }
+          }
+        }
+      },
+      {
+        "id": "grid",
+        "title": "Background",
+        "type": "choice",
+        "default": "dots",
+        "choices": [
+          {
+            "id": "dots",
+            "title": "Dot grid"
+          },
+          {
+            "id": "plain",
+            "title": "Solid",
+            "patch": {
+              "keyboard": {
+                "background": "#F5F5F5"
+              },
+              "dark": {
+                "keyboard": {
+                  "background": "#000000"
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
