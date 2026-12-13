@@ -12,16 +12,18 @@ Kakushi board is a fork of [Expressive-Keyboard](https://github.com/kotlalipopus
 
 ## Screenshots
 
-<p align="center">
-  <img src="screenshots/appearance_home.jpg" width="230" alt="Appearance Settings">
-  <img src="screenshots/themes_all.jpg" width="230" alt="Themes Gallery">
-  <img src="screenshots/themes_essentials.jpg" width="230" alt="Essentials Themes">
-</p>
-<p align="center">
-  <img src="screenshots/themes_tactile_glass.jpg" width="230" alt="Tactile &amp; Glass Themes">
-  <img src="screenshots/themes_print_craft.jpg" width="230" alt="Print &amp; Craft Themes">
-  <img src="screenshots/themes_expressive.jpg" width="230" alt="Expressive Themes">
-</p>
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="screenshots/appearance_home.jpg" width="100%" alt="Appearance Settings"><br><sub><b>Appearance</b></sub></td>
+    <td align="center" width="33%"><img src="screenshots/themes_all.jpg" width="100%" alt="Themes Gallery"><br><sub><b>Themes Gallery</b></sub></td>
+    <td align="center" width="33%"><img src="screenshots/themes_essentials.jpg" width="100%" alt="Essentials Themes"><br><sub><b>Essentials</b></sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><img src="screenshots/themes_tactile_glass.jpg" width="100%" alt="Tactile &amp; Glass Themes"><br><sub><b>Tactile &amp; Glass</b></sub></td>
+    <td align="center" width="33%"><img src="screenshots/themes_print_craft.jpg" width="100%" alt="Print &amp; Craft Themes"><br><sub><b>Print &amp; Craft</b></sub></td>
+    <td align="center" width="33%"><img src="screenshots/themes_expressive.jpg" width="100%" alt="Expressive Themes"><br><sub><b>Expressive</b></sub></td>
+  </tr>
+</table>
 
 ## What is different from upstream
 
