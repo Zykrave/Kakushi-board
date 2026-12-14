@@ -25,3 +25,8 @@ keystore.properties
 *.apk
 *.aab
 captures/
+
+# Release build outputs
+app/release/
+release/
+output-metadata.json
