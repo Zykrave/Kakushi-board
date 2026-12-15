@@ -1,0 +1,153 @@
+{
+  "id": "builtin.catppuccin",
+  "name": "Catppuccin",
+  "version": "1.0",
+  "author": "Kakushi-board",
+  "description": "Soothing pastel Latte & Mocha palette with soft mauve and lavender highlights.",
+  "icon": "🐱",
+  "enabledByDefault": false,
+  "skin": {
+    "keyboard": {
+      "background": "#EFF1F5",
+      "font": "sans",
+      "corner": 24,
+      "trail": "#8839EF"
+    },
+    "colors": {
+      "background": "#EFF1F5",
+      "key": "#FFFFFF",
+      "keyText": "#4C4F69",
+      "func": "#CCD0DA",
+      "funcText": "#5C5F77",
+      "accent": "#8839EF",
+      "accentText": "#FFFFFF"
+    },
+    "keys": {
+      "*": {
+        "material": "solid",
+        "background": "#FFFFFF",
+        "pressedBackground": "#DCE0E8",
+        "text": "#4C4F69",
+        "pressedText": "#4C4F69",
+        "border": "#DCE0E8",
+        "borderWidth": 1.0,
+        "radius": 14,
+        "pressedRadius": 18,
+        "shadow": 2,
+        "shadowColor": "#4C4F6918",
+        "press": "scale",
+        "pressScale": 0.95,
+        "fontWeight": 600,
+        "fontScale": 1.0
+      },
+      "func": {
+        "background": "#CCD0DA",
+        "pressedBackground": "#BCC0CC",
+        "text": "#5C5F77"
+      },
+      "enter": {
+        "background": {
+          "colors": [
+            "#8839EF",
+            "#EA76CB"
+          ],
+          "angle": 135
+        },
+        "pressedBackground": "#722ED1",
+        "text": "#FFFFFF",
+        "border": "#8839EF"
+      }
+    },
+    "popup": {
+      "radius": 14,
+      "background": "#4C4F69",
+      "text": "#EFF1F5",
+      "pressedBackground": "#8839EF",
+      "pressedText": "#FFFFFF"
+    },
+    "chips": {
+      "material": "solid",
+      "background": "#FFFFFF",
+      "border": "#DCE0E8",
+      "borderWidth": 1.0,
+      "radius": 14,
+      "text": "#4C4F69"
+    },
+    "buttons": {
+      "material": "none",
+      "text": "#5C5F77"
+    },
+    "panel": {
+      "material": "solid",
+      "background": "#E6E9EF",
+      "radius": 22
+    },
+    "dark": {
+      "keyboard": {
+        "background": "#1E1E2E",
+        "trail": "#CBA6F7"
+      },
+      "colors": {
+        "background": "#1E1E2E",
+        "key": "#313244",
+        "keyText": "#CDD6F4",
+        "func": "#27273A",
+        "funcText": "#F5C2E7",
+        "accent": "#CBA6F7",
+        "accentText": "#1E1E2E"
+      },
+      "keys": {
+        "*": {
+          "background": "#313244",
+          "pressedBackground": "#45475A",
+          "text": "#CDD6F4",
+          "pressedText": "#FFFFFF",
+          "border": "#45475A",
+          "borderWidth": 1.0
+        },
+        "func": {
+          "background": "#27273A",
+          "pressedBackground": "#313244",
+          "text": "#F5C2E7",
+          "border": "#3B3C52"
+        },
+        "space": {
+          "background": "#2B2C3D",
+          "pressedBackground": "#45475A",
+          "text": "#BAC2DE"
+        },
+        "enter": {
+          "background": {
+            "colors": [
+              "#CBA6F7",
+              "#F5C2E7"
+            ],
+            "angle": 135
+          },
+          "pressedBackground": "#B4BEFE",
+          "text": "#1E1E2E",
+          "border": "#CBA6F7"
+        }
+      },
+      "popup": {
+        "background": "#181825",
+        "text": "#CDD6F4",
+        "border": "#CBA6F7",
+        "borderWidth": 1.0,
+        "pressedBackground": "#CBA6F7",
+        "pressedText": "#1E1E2E"
+      },
+      "chips": {
+        "background": "#313244",
+        "border": "#45475A",
+        "text": "#CDD6F4"
+      },
+      "buttons": {
+        "text": "#CBA6F7"
+      },
+      "panel": {
+        "background": "#181825"
+      }
+    }
+  }
+}

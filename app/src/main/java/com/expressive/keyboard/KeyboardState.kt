@@ -164,6 +164,7 @@ class KeyboardState {
         }
     /** Голосовая панель открыта удержанием микрофона — режим Rambler. */
     var rambler by mutableStateOf(false)
+    var fancyStyle by mutableStateOf(FancyStyle.NORMAL)
     var toolbarOpen by mutableStateOf(false)
     var suggestions by mutableStateOf(SuggestionChipModel.EMPTY_ROW)
     /** Варианты китайского/японского ввода: показываются лентой вместо трёх подсказок. */

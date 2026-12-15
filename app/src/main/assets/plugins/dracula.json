@@ -1,0 +1,154 @@
+{
+  "id": "builtin.dracula",
+  "name": "Dracula",
+  "version": "1.0",
+  "author": "Kakushi-board",
+  "description": "Iconic dark vampire palette with charcoal keys, violet Enter, and cyan-pink accents.",
+  "icon": "🧛",
+  "enabledByDefault": false,
+  "skin": {
+    "keyboard": {
+      "background": "#F8F8F2",
+      "font": "sans",
+      "corner": 22,
+      "trail": "#BD93F9"
+    },
+    "colors": {
+      "background": "#F8F8F2",
+      "key": "#FFFFFF",
+      "keyText": "#282A36",
+      "func": "#E6E4F0",
+      "funcText": "#44475A",
+      "accent": "#BD93F9",
+      "accentText": "#282A36"
+    },
+    "keys": {
+      "*": {
+        "material": "solid",
+        "background": "#FFFFFF",
+        "pressedBackground": "#BD93F9",
+        "text": "#282A36",
+        "pressedText": "#FFFFFF",
+        "border": "#D8D4E8",
+        "borderWidth": 1.0,
+        "radius": 12,
+        "pressedRadius": 16,
+        "shadow": 2,
+        "shadowColor": "#282A3618",
+        "press": "scale",
+        "pressScale": 0.95,
+        "fontWeight": 600,
+        "fontScale": 1.0
+      },
+      "func": {
+        "background": "#E6E4F0",
+        "pressedBackground": "#FF79C6",
+        "text": "#44475A",
+        "pressedText": "#FFFFFF"
+      },
+      "enter": {
+        "background": {
+          "colors": [
+            "#BD93F9",
+            "#FF79C6"
+          ],
+          "angle": 135
+        },
+        "pressedBackground": "#9B6BF2",
+        "text": "#FFFFFF",
+        "border": "#BD93F9"
+      }
+    },
+    "popup": {
+      "radius": 12,
+      "background": "#282A36",
+      "text": "#F8F8F2",
+      "pressedBackground": "#BD93F9",
+      "pressedText": "#282A36"
+    },
+    "chips": {
+      "material": "solid",
+      "background": "#FFFFFF",
+      "border": "#D8D4E8",
+      "borderWidth": 1.0,
+      "radius": 12,
+      "text": "#282A36"
+    },
+    "buttons": {
+      "material": "none",
+      "text": "#44475A"
+    },
+    "panel": {
+      "material": "solid",
+      "background": "#F4F3EE",
+      "radius": 20
+    },
+    "dark": {
+      "keyboard": {
+        "background": "#282A36",
+        "trail": "#FF79C6"
+      },
+      "colors": {
+        "background": "#282A36",
+        "key": "#44475A",
+        "keyText": "#F8F8F2",
+        "func": "#343746",
+        "funcText": "#8BE9FD",
+        "accent": "#BD93F9",
+        "accentText": "#282A36"
+      },
+      "keys": {
+        "*": {
+          "background": "#44475A",
+          "pressedBackground": "#6272A4",
+          "text": "#F8F8F2",
+          "pressedText": "#FFFFFF",
+          "border": "#50546B",
+          "borderWidth": 1.0
+        },
+        "func": {
+          "background": "#343746",
+          "pressedBackground": "#44475A",
+          "text": "#8BE9FD",
+          "border": "#44475A"
+        },
+        "space": {
+          "background": "#383B4B",
+          "pressedBackground": "#44475A",
+          "text": "#BD93F9"
+        },
+        "enter": {
+          "background": {
+            "colors": [
+              "#BD93F9",
+              "#FF79C6"
+            ],
+            "angle": 135
+          },
+          "pressedBackground": "#FF79C6",
+          "text": "#282A36",
+          "border": "#BD93F9"
+        }
+      },
+      "popup": {
+        "background": "#1E1F29",
+        "text": "#F8F8F2",
+        "border": "#BD93F9",
+        "borderWidth": 1.0,
+        "pressedBackground": "#BD93F9",
+        "pressedText": "#282A36"
+      },
+      "chips": {
+        "background": "#343746",
+        "border": "#44475A",
+        "text": "#F8F8F2"
+      },
+      "buttons": {
+        "text": "#8BE9FD"
+      },
+      "panel": {
+        "background": "#21222C"
+      }
+    }
+  }
+}

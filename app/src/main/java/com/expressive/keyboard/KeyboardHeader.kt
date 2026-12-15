@@ -699,6 +699,8 @@ object Toolbar {
         add(ToolDef("stickers", tr("Стикеры"), null, Icons.Rounded.StickyNote2, null))
         add(ToolDef("clipboard", tr("Буфер обмена"), "clipboard", Icons.Rounded.ContentPaste, null))
         add(ToolDef("emoji", tr("Эмодзи"), "emoji", Icons.Rounded.EmojiEmotions, null))
+        add(ToolDef("kaomoji", "Kaomoji", null, Icons.Rounded.SentimentSatisfiedAlt, null))
+        add(ToolDef("fancy_text", tr("Fancy Text"), null, Icons.Rounded.TextFormat, null))
         add(ToolDef("one_handed", tr("Одна рука"), "one_handed", Icons.Rounded.SwapHoriz, null))
         add(ToolDef("resize", tr("Размер"), null, Icons.Rounded.OpenInFull, null))
         add(ToolDef("theme", tr("Темы"), null, Icons.Rounded.Palette, null))
@@ -717,6 +719,8 @@ object Toolbar {
             id == "stickers" -> actions.togglePanel(ActivePanel.STICKERS)
             id == "clipboard" -> actions.togglePanel(ActivePanel.CLIPBOARD)
             id == "emoji" -> actions.togglePanel(ActivePanel.EMOJI)
+            id == "kaomoji" -> actions.togglePanel(ActivePanel.KAOMOJI)
+            id == "fancy_text" -> actions.togglePanel(ActivePanel.FANCY_TEXT)
             id == "one_handed" -> KeyboardPrefs.edit(context) { putString("one_handed", if (settings.oneHanded == "OFF") "RIGHT" else "OFF") }
             id == "resize" -> actions.togglePanel(ActivePanel.RESIZE)
             id == "theme" -> {
@@ -745,6 +749,8 @@ object Toolbar {
         "stickers" -> state.panel == ActivePanel.STICKERS || state.panel == ActivePanel.STICKERS_SEARCH
         "clipboard" -> state.panel == ActivePanel.CLIPBOARD
         "emoji" -> state.panel == ActivePanel.EMOJI || state.panel == ActivePanel.EMOJI_SEARCH
+        "kaomoji" -> state.panel == ActivePanel.KAOMOJI
+        "fancy_text" -> state.panel == ActivePanel.FANCY_TEXT || state.fancyStyle != FancyStyle.NORMAL
         "one_handed" -> settings.oneHanded != "OFF"
         "resize" -> state.panel == ActivePanel.RESIZE
         "floating" -> settings.floating

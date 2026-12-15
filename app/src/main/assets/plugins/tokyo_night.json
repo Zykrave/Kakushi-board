@@ -1,0 +1,153 @@
+{
+  "id": "builtin.tokyo_night",
+  "name": "Tokyo Night",
+  "version": "1.0",
+  "author": "Kakushi-board",
+  "description": "Neon-lit midnight indigo inspired by Tokyo skylines, with electric blue Enter.",
+  "icon": "🌃",
+  "enabledByDefault": false,
+  "skin": {
+    "keyboard": {
+      "background": "#E1E2E7",
+      "font": "sans",
+      "corner": 22,
+      "trail": "#2E7DE9"
+    },
+    "colors": {
+      "background": "#E1E2E7",
+      "key": "#F5F6FA",
+      "keyText": "#3760BF",
+      "func": "#D0D2DC",
+      "funcText": "#4C505E",
+      "accent": "#2E7DE9",
+      "accentText": "#FFFFFF"
+    },
+    "keys": {
+      "*": {
+        "material": "solid",
+        "background": "#F5F6FA",
+        "pressedBackground": "#C4C8DA",
+        "text": "#1F2335",
+        "pressedText": "#1F2335",
+        "border": "#C8CCD8",
+        "borderWidth": 1.0,
+        "radius": 12,
+        "pressedRadius": 16,
+        "shadow": 2,
+        "shadowColor": "#1A1B2618",
+        "press": "scale",
+        "pressScale": 0.95,
+        "fontWeight": 600,
+        "fontScale": 1.0
+      },
+      "func": {
+        "background": "#D0D2DC",
+        "pressedBackground": "#BFC2D0",
+        "text": "#3760BF"
+      },
+      "enter": {
+        "background": {
+          "colors": [
+            "#2E7DE9",
+            "#7847BD"
+          ],
+          "angle": 135
+        },
+        "pressedBackground": "#1D65C9",
+        "text": "#FFFFFF",
+        "border": "#2E7DE9"
+      }
+    },
+    "popup": {
+      "radius": 12,
+      "background": "#1A1B26",
+      "text": "#C0CAF5",
+      "pressedBackground": "#7AA2F7",
+      "pressedText": "#1A1B26"
+    },
+    "chips": {
+      "material": "solid",
+      "background": "#F5F6FA",
+      "border": "#C8CCD8",
+      "borderWidth": 1.0,
+      "radius": 12,
+      "text": "#1F2335"
+    },
+    "buttons": {
+      "material": "none",
+      "text": "#3760BF"
+    },
+    "panel": {
+      "material": "solid",
+      "background": "#D5D7E0",
+      "radius": 20
+    },
+    "dark": {
+      "keyboard": {
+        "background": "#1A1B26",
+        "trail": "#7AA2F7"
+      },
+      "colors": {
+        "background": "#1A1B26",
+        "key": "#24283B",
+        "keyText": "#C0CAF5",
+        "func": "#1F2335",
+        "funcText": "#7AA2F7",
+        "accent": "#7AA2F7",
+        "accentText": "#1A1B26"
+      },
+      "keys": {
+        "*": {
+          "background": "#24283B",
+          "pressedBackground": "#3B4261",
+          "text": "#C0CAF5",
+          "pressedText": "#FFFFFF",
+          "border": "#333852",
+          "borderWidth": 1.0
+        },
+        "func": {
+          "background": "#1F2335",
+          "pressedBackground": "#292E42",
+          "text": "#7AA2F7",
+          "border": "#2E334D"
+        },
+        "space": {
+          "background": "#202436",
+          "pressedBackground": "#3B4261",
+          "text": "#9AA5CE"
+        },
+        "enter": {
+          "background": {
+            "colors": [
+              "#7AA2F7",
+              "#BB9AF7"
+            ],
+            "angle": 135
+          },
+          "pressedBackground": "#7DCFFF",
+          "text": "#1A1B26",
+          "border": "#7AA2F7"
+        }
+      },
+      "popup": {
+        "background": "#16161E",
+        "text": "#C0CAF5",
+        "border": "#7AA2F7",
+        "borderWidth": 1.0,
+        "pressedBackground": "#7AA2F7",
+        "pressedText": "#1A1B26"
+      },
+      "chips": {
+        "background": "#24283B",
+        "border": "#333852",
+        "text": "#C0CAF5"
+      },
+      "buttons": {
+        "text": "#7AA2F7"
+      },
+      "panel": {
+        "background": "#16161E"
+      }
+    }
+  }
+}

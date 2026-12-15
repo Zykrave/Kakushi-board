@@ -1,0 +1,141 @@
+{
+  "id": "builtin.solarized",
+  "name": "Solarized",
+  "version": "1.0",
+  "author": "Kakushi-board",
+  "description": "Precision-balanced warm cream light and deep teal-slate dark palette.",
+  "icon": "☀️",
+  "enabledByDefault": false,
+  "skin": {
+    "keyboard": {
+      "background": "#FDF6E3",
+      "font": "sans",
+      "corner": 20,
+      "trail": "#268BD2"
+    },
+    "colors": {
+      "background": "#FDF6E3",
+      "key": "#EEE8D5",
+      "keyText": "#586E75",
+      "func": "#E2DAC4",
+      "funcText": "#657B83",
+      "accent": "#268BD2",
+      "accentText": "#FDF6E3"
+    },
+    "keys": {
+      "*": {
+        "material": "solid",
+        "background": "#EEE8D5",
+        "pressedBackground": "#93A1A1",
+        "text": "#586E75",
+        "pressedText": "#FDF6E3",
+        "border": "#DDD6C1",
+        "borderWidth": 1.0,
+        "radius": 11,
+        "pressedRadius": 15,
+        "shadow": 1,
+        "shadowColor": "#002B3618",
+        "press": "scale",
+        "pressScale": 0.95,
+        "fontWeight": 600,
+        "fontScale": 1.0
+      },
+      "func": {
+        "background": "#E2DAC4",
+        "pressedBackground": "#D3CBB2",
+        "text": "#657B83"
+      },
+      "enter": {
+        "background": "#268BD2",
+        "pressedBackground": "#1D6FA8",
+        "text": "#FDF6E3",
+        "border": "#268BD2"
+      }
+    },
+    "popup": {
+      "radius": 12,
+      "background": "#002B36",
+      "text": "#FDF6E3",
+      "pressedBackground": "#268BD2",
+      "pressedText": "#FDF6E3"
+    },
+    "chips": {
+      "material": "solid",
+      "background": "#EEE8D5",
+      "border": "#DDD6C1",
+      "borderWidth": 1.0,
+      "radius": 11,
+      "text": "#586E75"
+    },
+    "buttons": {
+      "material": "none",
+      "text": "#586E75"
+    },
+    "panel": {
+      "material": "solid",
+      "background": "#F5EEDB",
+      "radius": 18
+    },
+    "dark": {
+      "keyboard": {
+        "background": "#002B36",
+        "trail": "#2AA198"
+      },
+      "colors": {
+        "background": "#002B36",
+        "key": "#073642",
+        "keyText": "#93A1A1",
+        "func": "#052C36",
+        "funcText": "#2AA198",
+        "accent": "#2AA198",
+        "accentText": "#002B36"
+      },
+      "keys": {
+        "*": {
+          "background": "#073642",
+          "pressedBackground": "#586E75",
+          "text": "#EEE8D5",
+          "pressedText": "#002B36",
+          "border": "#0D4A59",
+          "borderWidth": 1.0
+        },
+        "func": {
+          "background": "#052C36",
+          "pressedBackground": "#0A4250",
+          "text": "#2AA198",
+          "border": "#0D4A59"
+        },
+        "space": {
+          "background": "#073642",
+          "pressedBackground": "#0B4654",
+          "text": "#839496"
+        },
+        "enter": {
+          "background": "#2AA198",
+          "pressedBackground": "#268BD2",
+          "text": "#002B36",
+          "border": "#2AA198"
+        }
+      },
+      "popup": {
+        "background": "#073642",
+        "text": "#FDF6E3",
+        "border": "#2AA198",
+        "borderWidth": 1.0,
+        "pressedBackground": "#2AA198",
+        "pressedText": "#002B36"
+      },
+      "chips": {
+        "background": "#073642",
+        "border": "#0D4A59",
+        "text": "#EEE8D5"
+      },
+      "buttons": {
+        "text": "#2AA198"
+      },
+      "panel": {
+        "background": "#00222B"
+      }
+    }
+  }
+}

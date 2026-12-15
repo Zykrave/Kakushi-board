@@ -1477,6 +1477,12 @@ class ComposeKeyboardService : InputMethodService(),
         if (ch != null && settings.autoPair && tryAutoPair(ic, ch)) return
         // «--» → «—» (не в паролях, адресах и почте: там два дефиса — это два дефиса)
         if (ch == '-' && flags.suggestions && settings.dashMerge && mergeDash(ic)) return
+        if (kb.fancyStyle != FancyStyle.NORMAL && comp == Composer.NONE) {
+            icCommit(ic, composing + FancyTextCatalog.transform(text, kb.fancyStyle))
+            undo = null
+            autoSpace = false
+            return
+        }
         if (flags.directTyping || (!flags.suggestions && (comp == Composer.NONE || Cjk.isCjk(comp)))) {
             icCommit(ic, composing + text)
             undo = null

@@ -555,7 +555,7 @@ internal fun EmojiPanel(recents: List<String>, actions: KeyboardActions, setting
 }
 
 @Composable
-private fun MediaBottomBar(active: ActivePanel, actions: KeyboardActions, palette: KeyPalette, font: FontFamily) {
+internal fun MediaBottomBar(active: ActivePanel, actions: KeyboardActions, palette: KeyPalette, font: FontFamily) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, bottom = 6.dp, top = 2.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -564,7 +564,7 @@ private fun MediaBottomBar(active: ActivePanel, actions: KeyboardActions, palett
         PillButton("ABC", palette.func, palette.onFunc, font) { actions.togglePanel(ActivePanel.KEYBOARD) }
         Row(
             modifier = Modifier.weight(1f),
-            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+            horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically
         ) {
             MediaModeTab(active == ActivePanel.EMOJI, palette, onClick = {
@@ -573,7 +573,16 @@ private fun MediaBottomBar(active: ActivePanel, actions: KeyboardActions, palett
                 Icon(
                     Icons.Rounded.EmojiEmotions, tr("Эмодзи"),
                     tint = if (active == ActivePanel.EMOJI) palette.onAccentSoft else palette.onFunc,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(19.dp)
+                )
+            }
+            MediaModeTab(active == ActivePanel.KAOMOJI, palette, onClick = {
+                if (active != ActivePanel.KAOMOJI) actions.togglePanel(ActivePanel.KAOMOJI)
+            }) {
+                Text(
+                    "^_^",
+                    color = if (active == ActivePanel.KAOMOJI) palette.onAccentSoft else palette.onFunc,
+                    fontFamily = font, fontWeight = FontWeight.Bold, fontSize = 12.sp
                 )
             }
             MediaModeTab(active == ActivePanel.GIF, palette, onClick = {
@@ -582,7 +591,7 @@ private fun MediaBottomBar(active: ActivePanel, actions: KeyboardActions, palett
                 Text(
                     "GIF",
                     color = if (active == ActivePanel.GIF) palette.onAccentSoft else palette.onFunc,
-                    fontFamily = font, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp
+                    fontFamily = font, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp
                 )
             }
             MediaModeTab(active == ActivePanel.STICKERS, palette, onClick = {
@@ -591,7 +600,7 @@ private fun MediaBottomBar(active: ActivePanel, actions: KeyboardActions, palett
                 Icon(
                     Icons.Rounded.StickyNote2, tr("Стикеры"),
                     tint = if (active == ActivePanel.STICKERS) palette.onAccentSoft else palette.onFunc,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(19.dp)
                 )
             }
         }
@@ -607,10 +616,10 @@ private fun MediaModeTab(
     content: @Composable BoxScope.() -> Unit
 ) {
     Box(
-        modifier = Modifier.height(36.dp).widthIn(min = 54.dp).clip(CircleShape)
+        modifier = Modifier.height(36.dp).widthIn(min = 42.dp).clip(CircleShape)
             .background(if (selected) palette.accentSoft else palette.func)
             .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp),
+            .padding(horizontal = 10.dp),
         contentAlignment = Alignment.Center,
         content = content
     )

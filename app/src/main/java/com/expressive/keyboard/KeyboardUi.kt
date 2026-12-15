@@ -539,7 +539,8 @@ internal fun KeyboardScreen(
             val panelH = if (panel == ActivePanel.TOOLS_MENU) bodyHeight + headerH + gap else bodyHeight
             Box(Modifier.fillMaxWidth().height(panelH)) {
                 val targetBody = when (panel) {
-                    ActivePanel.TOOLS_MENU, ActivePanel.EMOJI, ActivePanel.GIF, ActivePanel.STICKERS, ActivePanel.CLIPBOARD, ActivePanel.VOICE, ActivePanel.PLUGINS ->
+                    ActivePanel.TOOLS_MENU, ActivePanel.EMOJI, ActivePanel.KAOMOJI, ActivePanel.FANCY_TEXT,
+                    ActivePanel.GIF, ActivePanel.STICKERS, ActivePanel.CLIPBOARD, ActivePanel.VOICE, ActivePanel.PLUGINS ->
                         KeyboardBody(panel)
                     else -> KeyboardBody(panel, state.symbolsPage, lang)
                 }
@@ -710,6 +711,8 @@ private fun PanelBody(
         ActivePanel.TOOLS_MENU -> ToolsMenuPanel(state, actions, settings, palette, font, spec)
         ActivePanel.RESIZE -> ResizePanel(target, state, actions, settings, palette, font, popup, layer, glide, keyMotion, animationScope)
         ActivePanel.EMOJI -> EmojiPanel(state.emojiRecents, actions, settings, palette, font)
+        ActivePanel.KAOMOJI -> KaomojiPanel(actions, palette, font)
+        ActivePanel.FANCY_TEXT -> FancyTextPanel(state, actions, palette, font)
         ActivePanel.GIF -> GifPanel(state, actions, settings, palette, font)
         ActivePanel.STICKERS -> GifPanel(state, actions, settings, palette, font, stickers = true)
         ActivePanel.CLIPBOARD -> ClipboardPanel(state, actions, settings, palette, font)
