@@ -99,3 +99,6 @@ Kakushi board is licensed under the [MIT License](LICENSE).
 - **Fonts & Datasets:** **Manrope**, **Pixelify Sans**, **Courier Prime**, **Playfair Display**, and **Caveat** (SIL OFL 1.1), plus emoji and language datasets.
 
 See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the full list, commit hashes, and license texts.
+
+
+<div align="center"> This project supports palestine 🇵🇸 
