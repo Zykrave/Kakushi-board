@@ -275,7 +275,7 @@ internal fun FancyTextPanel(
                 Text(
                     if (state.fancyStyle == FancyStyle.NORMAL) tr("Pick a style to type in Unicode fonts")
                     else "${tr("Active")}: ${state.fancyStyle.sample}",
-                    color = palette.hint,
+                    color = palette.muted,
                     fontFamily = font,
                     fontSize = 11.sp
                 )
