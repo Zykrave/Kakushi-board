@@ -120,6 +120,16 @@ android {
             excludes += "DebugProbesKt.bin"
         }
     }
+
+    applicationVariants.all {
+        if (buildType.name == "release") {
+            val variant = this
+            outputs.all {
+                (this as com.android.build.gradle.internal.api.BaseVariantOutputImpl).outputFileName =
+                    "Kakushi-board.v${variant.versionName}.apk"
+            }
+        }
+    }
 }
 
 composeCompiler {
