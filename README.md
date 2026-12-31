@@ -37,7 +37,7 @@ Kakushi board is a fork of [Expressive-Keyboard](https://github.com/kotlalipopus
 
 ## Download & Installation
 
-1. Download the latest APK from [Releases](https://github.com/Zykrave/Kakushi-board/releases/latest).
+1. Download the latest APK from [Releases](https://github.com/Zykrave/Kakushi-board/releases/latest) or via [Orion Store](https://rookieenough.github.io/Orion-Data/app/?id=kakushi-board).
 2. Install the APK on Android 8.0 (API 26) or newer.
 3. Open **Kakushi board** and enable it in **System Settings → Languages & input**.
 4. Select **Kakushi board** as your active input method.
@@ -96,7 +96,7 @@ Kakushi board is licensed under the [MIT License](LICENSE).
   - [PixelBoard](https://github.com/Akshayykadam/PixelBoard) — inspiration for Shortcuts, Shift case-cycle on selected text, clipboard undo, and APK sharing
   - [gifsnap-android](https://github.com/rowixgroup/gifsnap-android) — MIT License (GIF & sticker catalog integration)
   - **Jolpai Keyboard** (Apache-2.0) & **OpenBangla `rupantor-rs`** (MPL-2.0) — Bangla phonetic engine & `AvroPhonetic.json` grammar
-- **Fonts & Datasets:** **Manrope**, **Pixelify Sans**, **Courier Prime**, **Playfair Display**, and **Caveat** (SIL OFL 1.1), plus emoji and language datasets.
+- **Fonts & Datasets:** **Manrope**, **Pixelify Sans**, **Courier Prime**, **Playfair Display**, and **Caveat** (SIL OFL 1.1), emoji and language datasets, and the bundled 50k Bangla frequency word list (`app/src/main/assets/dict/bn.txt`, filtered from `content/2018/bn/bn_full.txt` in [hermitdave/FrequencyWords](https://github.com/hermitdave/FrequencyWords)).
 
 See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the full list, commit hashes, and license texts.
 

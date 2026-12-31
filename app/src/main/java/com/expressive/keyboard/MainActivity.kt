@@ -1076,6 +1076,38 @@ internal fun AboutContent(
             }
         )
     }
+    SettingsSection("Community & Links") {
+        ActionItem(
+            Icons.Rounded.Wallpaper,
+            "Telegram wallpaper channel",
+            "t.me/Pixel_Purity",
+            onClick = { openUrl("https://t.me/Pixel_Purity") }
+        )
+        ActionItem(
+            Icons.Rounded.Forum,
+            "Discord community",
+            "discord.gg/nRMsPqwfES",
+            onClick = { openUrl("https://discord.gg/nRMsPqwfES") }
+        )
+        ActionItem(
+            Icons.AutoMirrored.Rounded.Send,
+            "Telegram community",
+            "t.me/Zykrave_omniverse",
+            onClick = { openUrl("https://t.me/Zykrave_omniverse") }
+        )
+        ActionItem(
+            Icons.Rounded.Favorite,
+            "Support on Patreon",
+            "patreon.com/Zykrave/membership",
+            onClick = { openUrl("https://www.patreon.com/Zykrave/membership") }
+        )
+        ActionItem(
+            Icons.Rounded.Feedback,
+            "Feedback form",
+            "forms.gle/Cb4SpjUZ7oD1K1Xg7",
+            onClick = { openUrl("https://forms.gle/Cb4SpjUZ7oD1K1Xg7") }
+        )
+    }
     var crash by remember { mutableStateOf(CrashLog.read(context)) }
     crash?.let { report ->
         SettingsSection("Последний сбой") {

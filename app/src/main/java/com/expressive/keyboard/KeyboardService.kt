@@ -155,7 +155,8 @@ internal data class FieldFlags(
     val suggestions: Boolean = true,
     val autoCorrect: Boolean = true,
     val autoCap: Boolean = false,
-    val directTyping: Boolean = false
+    val directTyping: Boolean = false,
+    val noPersonalizedLearning: Boolean = false
 )
 
 /** Подсказка «↶ …»: вернуть только что стёртый кусок текста. */
@@ -514,7 +515,7 @@ class ComposeKeyboardService : InputMethodService(),
     /** Новый скриншот: в историю буфера и, если он свежий, — предложение вставить над клавиатурой. */
     private fun onScreenshot(uri: Uri, mime: String, at: Long) {
         val s = settings
-        if (!s.clipboardHistory || !s.clipScreenshots || s.incognito) return
+        if (!s.clipboardHistory || !s.clipScreenshots || s.incognito || flags.noPersonalizedLearning) return
         serviceScope.launch {
             val entry = ClipImages.save(this@ComposeKeyboardService, uri, mime, at) ?: return@launch
             if (kb.clipboard.contains(entry) || kb.pinnedClips.contains(entry)) return@launch
@@ -905,6 +906,7 @@ class ComposeKeyboardService : InputMethodService(),
         // Minecraft's chat can retain the previous composing text when it is replaced.
         // Commit each key separately there so the editor never receives the prefix twice.
         val directTyping = info.packageName == "com.mojang.minecraftpe"
+        val noPersonalized = (info.imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) != 0
         val suggestions = text && !password && !addressLike && !directTyping
         return FieldFlags(
             isPassword = password,
@@ -913,7 +915,8 @@ class ComposeKeyboardService : InputMethodService(),
             // работали лишь в части приложений; по настройке исправляем везде, кроме паролей, почты и адресов
             autoCorrect = suggestions && (!noSuggest || settings.correctEverywhere),
             autoCap = text && !password && !addressLike && (type and capFlags) != 0,
-            directTyping = directTyping
+            directTyping = directTyping,
+            noPersonalizedLearning = noPersonalized
         )
     }
 
@@ -1128,6 +1131,7 @@ class ComposeKeyboardService : InputMethodService(),
     private fun selectionStart(): Int = if (expSelStart < 0) -1 else min(expSelStart, expSelEnd)
 
     private fun icSetComposing(ic: InputConnection, word: String) {
+        inputGeneration++
         tapWord = null
         if (composing.isEmpty() || composingStart < 0) composingStart = selectionStart()
         composing = word
@@ -1137,6 +1141,7 @@ class ComposeKeyboardService : InputMethodService(),
     }
 
     private fun icCommit(ic: InputConnection, text: String): Boolean {
+        inputGeneration++
         tapWord = null
         val base = if (composing.isNotEmpty()) composingStart else selectionStart()
         composing = ""
@@ -1150,6 +1155,7 @@ class ComposeKeyboardService : InputMethodService(),
     }
 
     private fun icDeleteBefore(ic: InputConnection, count: Int) {
+        inputGeneration++
         tapWord = null
         ic.deleteSurroundingText(count, 0)
         if (expSelStart >= 0 && expSelStart == expSelEnd) expect(max(0, expSelStart - count)) else expectUnknown()
@@ -1176,7 +1182,7 @@ class ComposeKeyboardService : InputMethodService(),
     /** Системная проверка правописания: не для паролей, инкогнито и письменностей без пробелов или со сборкой слогов. */
     private fun systemSpellAllowed(): Boolean {
         val s = settings
-        return s.systemSpellcheck && !s.incognito && flags.suggestions && !flags.isPassword &&
+        return s.systemSpellcheck && !s.incognito && !flags.noPersonalizedLearning && flags.suggestions && !flags.isPassword &&
             kb.language.autoCorrect && kb.language.composer == Composer.NONE
     }
 
@@ -1230,12 +1236,6 @@ class ComposeKeyboardService : InputMethodService(),
             val raw = rawComposing
             val lang = Languages.withUser(kb.language)
             kb.suggestions = SuggestionChipModel.EMPTY_ROW
-            val avroRaw = if (lang.composer == Composer.AVRO && rawComposing.isNotEmpty() && word.isNotEmpty()) rawComposing else null
-        if (avroRaw != null) {
-            val previewChip = SuggestionChipModel(word, word, isPrimary = true, isKeepExact = true)
-            val rawChip = if (avroRaw != word) SuggestionChipModel(avroRaw, avroRaw, isKeepExact = true) else SuggestionChipModel.EMPTY
-            kb.suggestions = listOf(rawChip, previewChip, SuggestionChipModel.EMPTY)
-        }
         predictionJob = serviceScope.launch {
                 val list = withContext(Dispatchers.Default) { Cjk.candidates(lang, raw) }
                 cjk = list
@@ -1359,12 +1359,6 @@ class ComposeKeyboardService : InputMethodService(),
             SystemSpell.cached(lang, tw.word)
         } else null
         // строку подсказок не очищаем заранее: пустая строка на миг, а потом варианты — мелькание
-        val avroRaw = if (lang.composer == Composer.AVRO && rawComposing.isNotEmpty() && word.isNotEmpty()) rawComposing else null
-        if (avroRaw != null) {
-            val previewChip = SuggestionChipModel(word, word, isPrimary = true, isKeepExact = true)
-            val rawChip = if (avroRaw != word) SuggestionChipModel(avroRaw, avroRaw, isKeepExact = true) else SuggestionChipModel.EMPTY
-            kb.suggestions = listOf(rawChip, previewChip, SuggestionChipModel.EMPTY)
-        }
         predictionJob = serviceScope.launch {
             val snap = withContext(Dispatchers.Default) {
                 val me = coroutineContext[Job]
@@ -1412,7 +1406,7 @@ class ComposeKeyboardService : InputMethodService(),
     private fun learn(previous: String, word: String, boost: Int = 1) {
         // латиница пиньиня/ромадзи — не слова языка
         if (Cjk.isCjk(kb.language.composer)) return
-        if (!flags.isPassword && flags.suggestions && !settings.incognito) {
+        if (!flags.isPassword && !flags.noPersonalizedLearning && flags.suggestions && !settings.incognito) {
             val prev2 = if (previous.isNotEmpty()) wordBeforePrevious(previous) else ""
             WordPredictorEngine.learn(kb.language, previous, word, boost, prev2)
         }
@@ -1498,7 +1492,8 @@ class ComposeKeyboardService : InputMethodService(),
             autoSpace = false
             if (comp != Composer.NONE) {
                 // слово собирается из нажатых клавиш: ㅎㅏㄴ → 한, tieengs → tiếng
-                if (composeRaw(comp, rawComposing) != composing) rawComposing = composing
+                if (composing.isEmpty()) rawComposing = ""
+                else if (composeRaw(comp, rawComposing) != composing) rawComposing = composing
                 rawComposing += text
                 icSetComposing(ic, composeRaw(comp, rawComposing))
             } else {
@@ -1621,7 +1616,7 @@ class ComposeKeyboardService : InputMethodService(),
         cjk = emptyList()
         cjkFor = ""
         // запомнить выбор: и кусок, и всю фразу, если её собирали по частям
-        if (!flags.isPassword && !settings.incognito) {
+        if (!flags.isPassword && !flags.noPersonalizedLearning && !settings.incognito) {
             val lang = kb.language
             val usedRaw = raw.substring(0, minOf(raw.length, raw.length - rest.length))
             if (c.text != raw) CjkUser.learn(lang, usedRaw.trimEnd('\''), c.text)
@@ -1991,6 +1986,7 @@ class ComposeKeyboardService : InputMethodService(),
                 ic.finishComposingText()
                 composing = ""
                 composingStart = -1
+                rawComposing = ""
             }
         }
         undo = null
@@ -2897,7 +2893,7 @@ class ComposeKeyboardService : InputMethodService(),
             dismissedClipText = ""
             dataPrefs().edit().remove("dismissed_clip_text").apply()
         }
-        if (!settings.incognito) ClipStore.save(this, kb.clipboard, immediate = true)
+        if (!settings.incognito && !flags.noPersonalizedLearning) ClipStore.save(this, kb.clipboard, immediate = true)
     }
 
     private fun markCurrentSystemClipDismissed() {
@@ -2934,7 +2930,7 @@ class ComposeKeyboardService : InputMethodService(),
             kb.clipboard.removeAt(i)
             kb.clipboard.add(0, entry)
         }
-        if (i >= 0 && !settings.incognito) ClipStore.save(this, kb.clipboard)
+        if (i >= 0 && !settings.incognito && !flags.noPersonalizedLearning) ClipStore.save(this, kb.clipboard)
     }
 
     override fun commitClip(entry: String) {
@@ -2967,7 +2963,7 @@ class ComposeKeyboardService : InputMethodService(),
         // пароль вставляется как есть: ни в историю, ни в «недавние»
         if (kb.clipOfferSecret) {
             if (commitEditorText(entry)) clearClipOffer()
-        } else if (settings.clipboardHistory && !flags.isPassword && !settings.incognito) commitClip(entry)
+        } else if (settings.clipboardHistory && !flags.isPassword && !flags.noPersonalizedLearning && !settings.incognito) commitClip(entry)
     }
 
     private fun commitPastedText(text: String): Boolean {
@@ -3300,7 +3296,7 @@ class ComposeKeyboardService : InputMethodService(),
 
     private fun syncClipboard() {
         val s = settings
-        if (s.incognito) return
+        if (s.incognito || flags.noPersonalizedLearning) return
         // пароль из менеджера паролей: в историю и к модам не попадает, но один раз предлагается вставить
         // (скрытым, как в Gboard) — в том числе в поле пароля
         if (offerSecretClip()) return

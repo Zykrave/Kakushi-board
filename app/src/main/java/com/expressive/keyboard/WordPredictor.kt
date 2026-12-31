@@ -1231,12 +1231,13 @@ object WordPredictorEngine {
         userWords[k] = (userWords[k] ?: 0) + boost
         val p = previous.trim().lowercase()
         if (p.isNotEmpty() && p.all(::isWordChar)) {
+            val nGramBoost = boost.coerceIn(1, 2)
             val key = "${lang.id}:$p|$w"
-            userBigrams[key] = (userBigrams[key] ?: 0) + 1
+            userBigrams[key] = (userBigrams[key] ?: 0) + nGramBoost
             val p2 = previous2.trim().lowercase()
             if (p2.isNotEmpty() && p2.all(::isWordChar)) {
                 val tKey = "${lang.id}:$p2|$p|$w"
-                userTrigrams[tKey] = (userTrigrams[tKey] ?: 0) + 1
+                userTrigrams[tKey] = (userTrigrams[tKey] ?: 0) + nGramBoost
             }
         }
         scheduleSave(3000L)
@@ -1298,7 +1299,7 @@ object WordPredictorEngine {
      * Похожее на опечатку частого слова («привит» рядом с «привет») становится своим только после стольких наборов:
      * раньше одной отмены исправления ⌫ хватало, чтобы опечатка навсегда перестала исправляться.
      */
-    const val LEARNED_TYPO = 8
+    const val LEARNED_TYPO = 4
     private val typoLike = ConcurrentHashMap<String, Boolean>()
 
     /** Слово выучено: набрано достаточно раз (опечатке частого слова — заметно больше). */
